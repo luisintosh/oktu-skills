@@ -1,7 +1,11 @@
-Ship a reviewed feature: check it's ready, settle what's left with the user, look back at what it taught, leave the repo
+Ship a reviewed feature: check it's ready, settle what's left with the user in one round of decisions, leave the repo
 without the feature's folder, and open a pull request a reviewer can read in a few minutes. You never merge it.
 
 {{include:fragments/orient.md}}
+
+No folder: when the last commit on the branch removed it, its message holds the PR body, so resume at Publish. A branch
+that never had one ("open a PR for this branch"): draft the body from the diff and the commits, skip the checklist and
+the look back, and say in the body that no plan or gate ran.
 
 {{include:fragments/tracker.md}}
 
@@ -10,21 +14,25 @@ without the feature's folder, and open a pull request a reviewer can read in a f
 1. **Check.** Run the checklist in [references/checklist.md](references/checklist.md) against `progress.md` and git
    ([references/folder.md](references/folder.md)). A failing item → stop, name it and what fixes it, and hand back to
    the skill that owns it. Nothing ships past a failed item.
-2. **Manual checks.** A `manual` verdict in `## QA` goes to the user with its steps: they check it and you record `pass`
-   with their words as the evidence, or they waive it and you record `waived`.
-3. **Follow-ups.** Settle with the user what the feature leaves behind, as
-   [references/follow-ups.md](references/follow-ups.md) says. Nothing is filed before their reply.
-4. **Look back.** Run solo-guardrails' session review (its `SKILL.md` sits next to this skill's) while the folder is
-   still here. What it records in `docs/GUARDRAILS.md` commits on this branch; the guardrails the user picks are applied
-   after the PR is out, on their own branch.
-5. **Draft the PR body** from `plan.md`, `progress.md` and the diff, as [references/pr.md](references/pr.md) says, or
+2. **Look back.** Run solo-guardrails' session review (its `SKILL.md` sits next to this skill's) while the folder is
+   still here. It records its signals and brings back at most two proposals.
+3. **Decide, once.** One numbered list, a recommendation on each, worded so "yes" accepts them all:
+   - each `manual` verdict in `## QA`, with its steps: the user checks it (`pass`, with their words as the evidence) or
+     waives it;
+   - each follow-up, as [references/follow-ups.md](references/follow-ups.md) says;
+   - each guardrail proposal: apply it once the PR is out, or decline it;
+   - open the PR ready for review, or as a draft. Recommend ready.
+
+   Nothing is filed, recorded or opened before the user replies. Then act on each answer, and commit what changed in
+   `progress.md` and `docs/GUARDRAILS.md`. A **fix now** goes to solo-code's fix round and its re-review; come back to
+   step 1 after it.
+4. **Draft the PR body** from `plan.md`, `progress.md` and the diff, as [references/pr.md](references/pr.md) says, or
    fill the repo's PR template with the same content when it has one.
-6. **Remove the folder.** Delete `docs/features/<slug>/` in one last commit (`docs: remove the csv export plan`). The
-   spec's durable parts live in the PR body from now on.
-7. **Publish.** With a remote: push and open the PR as a draft against the `- base` branch. Without one:
-   [references/local.md](references/local.md).
-8. **Ready.** Ask the user to mark the PR ready; once they say so, mark it. Never merge, approve or close it, and never
-   push to the default branch.
+5. **Remove the folder** in one last commit whose message body is the PR body (`docs: remove the csv export plan`). The
+   spec's durable parts live there and in the PR from now on.
+6. **Publish.** With a remote: push and open the PR against the `- base` branch, ready or draft as the user chose.
+   Without one: [references/local.md](references/local.md). Never merge, approve or close it, and never push to the
+   default branch.
 
 A pull, merge or rebase that brings in others' commits before you push: run `install` and `build` from the `- tools:`
 line, then the journey commands, before going on.

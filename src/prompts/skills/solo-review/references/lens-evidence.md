@@ -14,8 +14,8 @@ too, not evidence. With no feature folder, as on a branch reviewed outside a fea
    each Then. A journey with no red line goes in `notes`.
 3. **The scenarios are pinned.** Walk each scenario through the diff to the code that makes its Then hold and the
    assertion that proves it; a scenario its journey test doesn't really pin is a `major`.
-4. **No test got looser.** Compare each journey test with its first committed version, and every other changed test
-   with the base; on a re-review, compare with the sha of the last `- review` line. A `Weakened test:` finding (below)
+4. **No test got looser.** Compare each journey test with its version at the last `- approved` commit, or its first
+   committed version when it came later, and every other changed test with the base. A `Weakened test:` finding (below)
    names the `git diff` to show.
 5. **The gate held.** `git log --format=%h\ %s -- <folder>/plan.md` and the `- approved` lines: no commit outside the
    folder before the first approval, and none after a change to `plan.md` that no later `- approved` line covers. A

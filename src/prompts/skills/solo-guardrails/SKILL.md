@@ -6,12 +6,14 @@ and retire the ones that stopped paying. You propose; the user picks; only what 
 The record is `docs/GUARDRAILS.md` (or the path the repo's AGENTS.md names), linked from AGENTS.md: the phase, every
 guardrail's verdict, and the signals that justify them. Its format: [references/file.md](references/file.md).
 
-## Two modes
+## Modes
 
+- **Picked rows waiting**: `## Next` has rows marked `picked <date>` (solo-ship's look back records them). Apply those,
+  as the last section says, and skip the audit.
 - **Session review**: solo-ship runs it before it removes the feature's folder, or the user asks "what should we add
   after this?". Look back at this feature only.
-- **Full audit**: when the user asks about linters, CI, tests, code quality or conventions, or runs `/solo-guardrails`
-  with no feature behind it.
+- **Full audit**: when the user asks about linters, test setup or coverage, CI, code quality or conventions, or runs
+  `/solo-guardrails` with no feature behind it.
 
 ## Session review
 
@@ -24,10 +26,10 @@ Read what the feature went through: this session and its `progress.md`. Look for
 
 Add one line per piece of evidence to `## Signals`. Propose at most two guardrails, each naming its evidence ("@S3's
 null crash: `strictNullChecks` catches this"), from the catalog. A phase change → suggest a full audit. A declined item
-comes back only with evidence from a session after its decline, saying when and why it was declined, so the user can weigh that reason against the new evidence. No evidence → say "No new guardrails from this feature"
-in one line, add nothing, and stop. Inside solo-ship, commit the `docs/GUARDRAILS.md` change (signals, declines) on the
-feature's branch, so it ships with the feature, and hand back to solo-ship; the guardrails the user picked are applied
-once the PR is out. Outside it, the change goes on the guardrails branch below.
+comes back only with evidence from a session after its decline, saying when and why it was declined. No evidence →
+"No new guardrails from this feature", and nothing else. Inside solo-ship, ask nothing: hand your proposals back for its
+single round of decisions, where a pick becomes `picked <date>` in `## Next` and a no goes under `## Declined`; the file
+commits on the feature's branch, so it ships with the feature. Outside it, ask the user and record the same way.
 
 ## Full audit
 
@@ -46,7 +48,8 @@ once the PR is out. Outside it, the change goes on the guardrails branch below.
 
 ## Applying what the user picks
 
-On its own branch (`chore/guardrails-<date>`) and PR, separate from any feature:
+On its own branch (`chore/guardrails-<date>`), cut from the base once the feature it came from has merged, else from
+that feature's branch, and its own PR; with no remote, a branch ready to merge locally:
 
 - **Where it runs:** the earliest point it fits: an AI-tool hook after an edit (under 5 seconds), pre-commit (under 30
   seconds), PR CI (under 10 minutes), the deploy pipeline, production. A slow one moves later instead of being dropped.
@@ -58,8 +61,8 @@ On its own branch (`chore/guardrails-<date>`) and PR, separate from any feature:
   code side (SDK setup, a health endpoint, structured logging), never accounts or infrastructure.
 - **Proven:** run each new check once and show its output; one that fails on the existing code without a baseline isn't
   done.
-- Update `docs/GUARDRAILS.md` and, when a command changed, AGENTS.md's commands list. A declined item goes under
-  `## Declined` with the date and the user's reason.
+- Update `docs/GUARDRAILS.md` (an applied row moves to `## In place`) and, when a command changed, AGENTS.md's commands
+  list. A declined item goes under `## Declined` with the date and the user's reason. Commit both on this branch.
 
 {{include:fragments/report.md}}
 

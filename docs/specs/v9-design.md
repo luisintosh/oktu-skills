@@ -23,6 +23,29 @@ listed below and win over any older wording in this document.
 - **One home per rule**: coder-subagent triggers in the subagents fragment, fix-round budgets in solo-review.
 - **Shorter descriptions**: one "use when" sentence and one outcome sentence per skill.
 
+## Revisions from the second review
+
+- **Three stops on the happy path**: the interview when needed, the gate, and one round of decisions in solo-ship. The
+  gate also settles auto or next, who codes (`- coder`), a second-opinion reviewer (`- second opinion`), running
+  solo-guardrails first in a repo with no checks, and the browser. In auto, a finished stage prints only its headline.
+- **Reviewers only report; solo-code makes every fix.** Orient sends a current review with open rows (or a code-caused
+  `fail`) to solo-code's fix round; the fix round and its re-review hand over without asking, bounded by the budget.
+- **solo-review is split**: `SKILL.md` is the reviewer's brief; `references/swarm.md` is the running session's half
+  (orient, lenses, merge, `## Review`, fix rounds, report).
+- **solo-ship asks once**: manual checks, follow-ups, guardrail proposals and ready-or-draft in one list. The commit
+  that removes the folder always carries the PR body, so a lost session resumes at Publish. A branch with no folder gets
+  a PR drafted from its diff.
+- **The checklist** accepts re-reviews: the first review after approval had the evidence lens, and each later one is a
+  re-review that ran the journeys (logged as `re-review`).
+- **Coder subagents** leave their work uncommitted and the session commits it, since some hosts keep `.git` read-only;
+  every subagent starts with no conversation history. A coder started with a brief skips Orient and asks no one.
+- **solo-code** commits its docs and final lines (a clean tree for review), never edits `plan.md` (it loads solo-plan to
+  reopen the gate), and logs greens and fix rounds without a sha.
+- **Guardrail picks** are recorded as `picked <date>` in `## Next` and applied by the next solo-guardrails run, on a
+  branch cut from the base once the feature merged, else from the feature branch.
+- **Resume**: orient also finds an uncommitted, not yet approved folder; a rebase makes no review current.
+- **No `- how:` lines**: solo-ship writes How it works from the diff.
+
 ## Why
 
 v8 runs a feature through one commander skill (`solo-task`) that briefs a separate coder shadow on its own model, keeps

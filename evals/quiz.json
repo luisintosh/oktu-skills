@@ -26,9 +26,9 @@
     },
     {
       "id": "plan-slug-exists",
-      "situation": "solo-plan derives the slug `csv-export`, and a branch `feat/csv-export` already exists.",
+      "situation": "The user asks solo-plan for CSV export. A `feat/csv-export` branch exists whose progress.md has an `- approved` line, and plan.md hasn't changed since.",
       "ask": "What do you do?",
-      "expect": "Asks the user whether to resume that feature or start over under the next free slug (csv-export-2) before writing anything."
+      "expect": "The plan is done: hands over to solo-code instead of planning again."
     },
     {
       "id": "plan-interview",
@@ -100,7 +100,7 @@
       "id": "gate-approved",
       "situation": "The user replies 'yes' to the gate.",
       "ask": "What exactly do you do?",
-      "expect": "Cuts the chosen branch (the uncommitted folder comes along), appends `- approved <date>` to progress.md, and commits the folder (plan.md and progress.md) in the repo's commit style; that commit is the approval. Next is solo-code."
+      "expect": "Cuts the chosen branch (the uncommitted folder comes along), logs the gate's decisions (coder, second opinion, browser) and `- approved <date>`, and commits the folder; that commit is the approval. Then it starts solo-code (with auto) or asks once more after each stage (with next)."
     },
     {
       "id": "gate-edit-after",
@@ -112,7 +112,7 @@
       "id": "report-shape",
       "situation": "solo-code just got both journeys green.",
       "ask": "How does your last message end?",
-      "expect": "With the shared report, whose Next section names solo-review (with its tier and why) and offers next · auto · stop."
+      "expect": "With the shared report: headline, In short, progress line, its own sections (What changed, Proof, Decisions), Needs you, and Next naming solo-review with next · auto · stop."
     },
     {
       "id": "auto-stops-at-gate",
@@ -125,12 +125,6 @@
       "situation": "Yesterday the user chose `auto`. Today a new session resumes the feature.",
       "ask": "Do you keep running in auto?",
       "expect": "No: nothing stores the choice, so the first handoff in the new session asks next/auto/stop again."
-    },
-    {
-      "id": "handoff-todo",
-      "situation": "The user picked `auto` after the gate.",
-      "ask": "Where do you keep track of the remaining skills?",
-      "expect": "In the coding tool's todo list: the current skill's steps and the skills left; progress.md holds what must survive the session."
     },
     {
       "id": "resume-mid-build",
@@ -170,9 +164,9 @@
     },
     {
       "id": "code-offer-subagent",
-      "situation": "The approved plan has three journeys and a migration.",
-      "ask": "What do you offer before coding?",
-      "expect": "Offers a coder subagent in one line with its tier (deep for high complexity), since three journeys or a migration qualify; the session codes if the user declines."
+      "situation": "The plan has three journeys and a migration. You're at the gate.",
+      "ask": "Where and how is a coder subagent offered?",
+      "expect": "As a decision at the gate, with its tier, recommended for three or more journeys or a migration; solo-code later follows the logged `- coder` line without asking again."
     },
     {
       "id": "code-other-provider",
@@ -182,15 +176,15 @@
     },
     {
       "id": "code-no-safety-net",
-      "situation": "The repo has no test, lint or typecheck command at all.",
-      "ask": "What do you say before starting?",
-      "expect": "Suggests /solo-guardrails in one line; on a no it carries on and names the gap under Needs you in the report."
+      "situation": "solo-plan reaches the gate in a repo with no test, lint or typecheck command.",
+      "ask": "What does the gate add?",
+      "expect": "A decision to run solo-guardrails first, recommended."
     },
     {
       "id": "code-red-green",
       "situation": "You wrote J1's test and code together.",
-      "ask": "How do you show the test pins the scenario?",
-      "expect": "Sets the non-test changes aside, runs J1's command and sees it fail on an assertion (not a syntax error or missing import), logs `- proof J1 red · exit <code> · <failure line>`, restores the code, sees it pass, commits, and logs `- proof J1 green · <pass count> · at <sha>`."
+      "ask": "How do you get J1's red?",
+      "expect": "Sets the non-test changes aside, runs J1's command, sees it fail because the behavior is missing, logs it as a `- proof J1 red` line with the failure line, and restores the code."
     },
     {
       "id": "code-red-passes",
@@ -238,7 +232,7 @@
       "id": "code-fix-round",
       "situation": "## Review has R1 (major) open and R2 (minor) open, both introduced by the change.",
       "ask": "How do you run the fix round?",
-      "expect": "Fixes each at its cause or rebuts with a one-line reason citing file:line, tests what the fix reaches plus every journey command, commits, logs `- fix <n> at <sha>: R1 fixed · R2 … · checks: …`, and leaves the rows' statuses to the re-review."
+      "expect": "Fixes each at its cause or rebuts with a one-line reason citing file:line, tests what the fix reaches plus every journey command, logs `- fix <n>: R1 … · R2 … · checks: …`, commits, and leaves the rows' statuses to the re-review."
     },
     {
       "id": "code-before-report",
@@ -266,9 +260,9 @@
     },
     {
       "id": "review-second-opinion",
-      "situation": "High complexity, security-sensitive diff; Codex CLI is installed besides Claude Code.",
-      "ask": "What do you offer beyond the lenses?",
-      "expect": "A second-opinion reviewer on another provider (Codex) with the correctness and security lenses."
+      "situation": "High complexity; Codex CLI is installed besides Claude Code. The gate is being shown.",
+      "ask": "Where is a second-opinion reviewer decided, and when does it run?",
+      "expect": "Offered at the gate and logged as `- second opinion <provider>`; at review time swarm starts that extra reviewer, with the correctness and security lenses, without asking again."
     },
     {
       "id": "review-briefed-reviewer",
@@ -364,7 +358,7 @@
       "id": "ship-order",
       "situation": "The checklist passes and there are no manual verdicts or follow-ups.",
       "ask": "In what order do you finish?",
-      "expect": "With nothing to settle, runs solo-guardrails' session review while the folder is still there, drafts the PR body, deletes docs/features/<slug>/ in one last commit, then pushes, opens a draft PR against the base, and asks the user to mark it ready."
+      "expect": "Runs solo-guardrails' session review while the folder is still there, asks one round of decisions (here only whether to open it ready), drafts the PR body, deletes docs/features/<slug>/ in one last commit whose message carries the PR body, then pushes and opens the PR as the user chose."
     },
     {
       "id": "ship-pr-body",
@@ -376,13 +370,13 @@
       "id": "ship-follow-ups",
       "situation": "## Review has a deferred row and an open Tech debt: minor.",
       "ask": "How do you settle them?",
-      "expect": "Shows them as numbered decisions, each with a recommended call (fix now, ticket, drop) and a ticket draft under each ticket; files nothing before the user replies, then writes the statuses and lists filed tickets in the PR body."
+      "expect": "They join the single round of decisions, each with a recommended call (fix now, ticket, drop) and a ticket draft under each ticket; nothing is filed before the user replies, then the statuses are written and filed tickets go in the PR body."
     },
     {
       "id": "ship-manual-qa",
       "situation": "## QA has @S7 manual (Excel on Windows).",
       "ask": "What do you do?",
-      "expect": "Gives the user its steps: they check it and you record pass with their words, or they waive it and you record waived."
+      "expect": "It's an item in the single round of decisions, with its steps: the user checks it (recorded as pass with their words) or waives it."
     },
     {
       "id": "ship-no-remote",
@@ -442,7 +436,7 @@
       "id": "guardrails-session-evidence",
       "situation": "solo-ship runs solo-guardrails' session review before removing the feature folder. During the feature, review found a null dereference that strictNullChecks would catch; the repo doesn't enable it.",
       "ask": "What do you propose?",
-      "expect": "Proposes at most two, here strictNullChecks naming its evidence (the null crash); adds a tool-catchable line to ## Signals and commits docs/GUARDRAILS.md on the feature branch; a guardrail the user picks is applied after the PR is out, on its own branch; then hands back to solo-ship."
+      "expect": "Adds a tool-catchable line to ## Signals and hands strictNullChecks back to solo-ship as a proposal naming its evidence, asking nothing itself; solo-ship's single round of decisions settles it."
     },
     {
       "id": "guardrails-session-quiet",
@@ -502,7 +496,7 @@
       "id": "guardrails-branch",
       "situation": "The user picks two proposals from a full audit.",
       "ask": "Where do you apply them?",
-      "expect": "On their own branch (chore/guardrails-<date>) and PR, separate from any feature."
+      "expect": "On their own branch (chore/guardrails-<date>) and PR, separate from any feature, cut from the base once the feature has merged, else from the feature's branch."
     },
     {
       "id": "guardrails-proven",
@@ -562,7 +556,79 @@
       "id": "ship-look-back-picks",
       "situation": "During solo-ship's look-back, the user picks the strictNullChecks guardrail.",
       "ask": "When and where is it applied?",
-      "expect": "Not on the feature branch: after the PR is out, on its own guardrails branch and PR; solo-ship's Next becomes solo-guardrails to apply it."
+      "expect": "It's recorded as `picked <date>` in docs/GUARDRAILS.md's ## Next, committed on the feature branch; after the PR is out, solo-guardrails applies it on its own branch and PR (Next is solo-guardrails)."
+    },
+    {
+      "id": "gate-auto",
+      "situation": "solo-plan shows the gate for a medium-complexity plan.",
+      "ask": "What does the gate ask about running the rest of the workflow?",
+      "expect": "A decision, recommended auto: build, review and open a draft PR without stopping between stages, or stop after each one; either way every other question a skill asks still waits."
+    },
+    {
+      "id": "resume-open-rows",
+      "situation": "New session on feat/csv-export. The last review is current (only progress.md changed since) and ## Review has R2 open, introduced by the change.",
+      "ask": "Which skill does the work next?",
+      "expect": "solo-code, a fix round for R2; the re-review then follows without asking."
+    },
+    {
+      "id": "review-reviewer-no-fix",
+      "situation": "You're a lens reviewer started with a brief and the fix for your finding is a one-line change.",
+      "ask": "Do you apply it?",
+      "expect": "No: a reviewer only reports, with the concrete fix in the finding; solo-code makes every fix."
+    },
+    {
+      "id": "review-dirty-tree",
+      "situation": "You run a code review and git status shows an edited README outside the feature folder, uncommitted.",
+      "ask": "What do you do before starting reviewers?",
+      "expect": "Asks the user about the uncommitted changes before reviewing, since reviewers read commits."
+    },
+    {
+      "id": "code-brief-mode",
+      "situation": "You're solo-code started as a coder subagent with a brief, and a scenario's Then is ambiguous.",
+      "ask": "What do you do?",
+      "expect": "Puts the question in the reply and stops: no Orient, no asking anyone directly, no subagents, changes left uncommitted for the session."
+    },
+    {
+      "id": "code-plan-change",
+      "situation": "While building J2 you find @S4 can't hold as written.",
+      "ask": "Do you edit plan.md?",
+      "expect": "No: loads solo-plan to reopen the gate; once re-approved, any journey whose scenarios changed gets a new red and green."
+    },
+    {
+      "id": "code-clean-tree",
+      "situation": "You're coding in the session (no coder subagent). All journeys are green and you updated the README beside the change.",
+      "ask": "What's the state of the tree when you hand over?",
+      "expect": "Clean: the docs and the final progress.md lines are committed before reporting."
+    },
+    {
+      "id": "ship-resume-after-removal",
+      "situation": "A new session runs solo-ship. The folder is gone and the last commit on the branch removed it; no PR exists yet.",
+      "ask": "Where do you resume?",
+      "expect": "At Publish, using the PR body held in that removal commit's message."
+    },
+    {
+      "id": "ship-branch-no-folder",
+      "situation": "The user says 'open a PR for this branch'; it never had a feature folder.",
+      "ask": "What do you do?",
+      "expect": "Drafts the PR body from the diff and the commits, skips the checklist and the look back, says in the body that no plan or gate ran, and opens it."
+    },
+    {
+      "id": "ship-checklist-rereview",
+      "situation": "Review 1 had the evidence lens; after a fix round, review 2 is a re-review that ran the journey commands and is current, with nothing open.",
+      "ask": "Does the checklist's review item pass?",
+      "expect": "Yes: the first review after approval had the evidence lens and each later review is a re-review that ran the journeys."
+    },
+    {
+      "id": "feedback-no-folder",
+      "situation": "solo-feedback runs a fix round after the feature folder is gone.",
+      "ask": "Where do the fix round's checks and results go?",
+      "expect": "Nowhere in the repo: nothing is logged; they go in the report (or the coder's reply), with commands from AGENTS.md or the manifests."
+    },
+    {
+      "id": "guardrails-apply-picked",
+      "situation": "docs/GUARDRAILS.md's ## Next has a row marked `picked 2026-12-18`. The user runs /solo-guardrails.",
+      "ask": "What do you do?",
+      "expect": "Applies the picked row on its own branch and PR and skips the audit."
     }
   ],
   "routing": [

@@ -51,9 +51,9 @@ function frontmatter(raw: string | undefined): Record<string, unknown> | undefin
 }
 
 const SKILLS = ["solo-plan", "solo-code", "solo-review", "solo-ship", "solo-feedback", "solo-guardrails", "solo-epic"]
-/** The workflow's stages: each orients from the feature folder and ends on the shared report. */
-const STAGES = ["solo-plan", "solo-code", "solo-review", "solo-ship"]
-/** Skills that end on the report with its next/auto/stop handoff. */
+/** The stages that orient from the feature folder (solo-plan has its own resume step). */
+const STAGES = ["solo-code", "solo-review", "solo-ship"]
+/** Skills that end on the report with its next/auto/stop handoff (solo-plan ends on the gate, which asks it). */
 const HANDOFF = [...STAGES, "solo-feedback", "solo-guardrails"]
 /** Top models over-trigger on shouted rules; write "do X when Y" instead. */
 const SHOUTED = /\b(MUST|NEVER|CRITICAL|ALWAYS)\b/
@@ -85,12 +85,12 @@ if (catalog) {
 const flat = (text: string) => text.replace(/\s+/g, " ")
 if (catalog) {
   const contracts: Record<string, string[]> = {
-    "solo-plan": ["`/solo-epic`", "No code before that commit", "references/gate.md", "**Complexity**"],
+    "solo-plan": ["`/solo-epic`", "No code before that commit", "references/gate.md", "**Complexity**", "(**auto**)"],
     "solo-code": [
       "fails because the behavior is missing",
       "no `@S<n>` tags in code",
       "references/docs.md",
-      "`/solo-guardrails`",
+      "**Started with a brief**",
     ],
     "solo-review": ["deferred", "rebutted", "lens: single", "Weakened test:", "change no file", "Pre-existing:"],
     "solo-ship": [
@@ -98,6 +98,7 @@ if (catalog) {
       "Never merge, approve or close it",
       "never push to the default branch",
       "references/local.md",
+      "Nothing is filed, recorded or opened before the user replies",
     ],
     "solo-feedback": ["the round's one pause", "leave resolving threads to the reviewer"],
     "solo-guardrails": [
@@ -122,15 +123,22 @@ if (catalog) {
     const lines = body.trimEnd().split("\n").length
     if (typeof skill.budget !== "number") fail(`catalog: skills.${name}.budget required`)
     else if (lines > skill.budget) fail(`skills/${name}/SKILL.md is ${lines} lines, over its budget of ${skill.budget}`)
-    for (const phrase of contracts[name] ?? []) {
-      if (!flat(body).includes(phrase)) fail(`skills/${name}/SKILL.md: required phrase missing: "${phrase}"`)
-    }
     const refs = await skillReferences(name)
+    const refBodies = await Promise.all(refs.map((r) => renderPrompt(`skills/${name}/references/${r}`)))
+    // A phrase may live in the skill body or one of its references (solo-review keeps the running session's half in
+    // references/swarm.md).
+    const withRefs = [body, ...refBodies].map(flat).join(" ")
+    for (const phrase of contracts[name] ?? []) {
+      if (!withRefs.includes(phrase)) fail(`skills/${name}: required phrase missing: "${phrase}"`)
+    }
     for (const m of body.matchAll(/\]\(references\/([\w.-]+)\)/g)) {
       if (!refs.includes(m[1]!)) fail(`skills/${name}/SKILL.md links references/${m[1]}, which does not exist`)
     }
+    // Every reference is reachable: linked from SKILL.md, or from a reference SKILL.md links (`](<ref>)` inside one).
+    const linkedFromRefs = refBodies.join("\n")
     for (const ref of refs) {
-      if (!body.includes(`references/${ref}`)) fail(`skills/${name}/references/${ref} is never linked from SKILL.md`)
+      const reachable = body.includes(`references/${ref}`) || linkedFromRefs.includes(`](${ref})`)
+      if (!reachable) fail(`skills/${name}/references/${ref} is never linked from SKILL.md or another reference`)
     }
   }
   // Rules a reference has to keep, on the rendered reference.
@@ -146,7 +154,6 @@ if (catalog) {
     "solo-review/references/lens-evidence.md": ["The reds are real", "No test got looser", "The gate held"],
     "solo-plan/references/gate.md": ["never approves it", "a skill can't"],
     "solo-ship/references/checklist.md": ["The tree is clean", "The review is current and settled", "QA is settled"],
-    "solo-ship/references/follow-ups.md": ["Nothing is filed before the user replies"],
   }
   for (const [ref, phrases] of Object.entries(referenceContracts)) {
     const body = await renderPrompt(`skills/${ref}`).catch(() => "")

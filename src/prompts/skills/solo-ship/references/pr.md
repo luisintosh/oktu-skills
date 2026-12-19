@@ -74,8 +74,8 @@ Written by solo-review: 3 reviewers (evidence, correctness, security); 2 finding
 - **First line:** what the feature does in one bold sentence, then the forge's or tracker's closing reference for a
   ticket (`Closes #<n>`, `Closes PROJ-12`).
 - **Why:** the problem from `## Spec`, two lines at most.
-- **How it works:** the path one request takes, from the `- how` lines, numbered `file:symbol` steps; a fenced diagram
-  only when the flow branches.
+- **How it works:** the path one request takes through the diff, numbered `file:symbol` steps; a fenced diagram only
+  when the flow branches.
 - **Review guide:** where to start, the one spot worth a careful look and why, and a row per file that matters, with its
   risk.
 - **How to try it:** how to start (the `dev` command, the URL or entry point, the account or data needed), then per

@@ -1,7 +1,11 @@
 Turn a request or ticket into a plan the user approves at the gate: `plan.md`, the spec and its plan, in the feature's
 folder in the repo. You write documents, not code.
 
-{{include:fragments/orient.md}}
+## Resume first
+
+A folder for this feature already exists (committed on its `feat/<slug>` branch, or uncommitted under
+`docs/features/`): read its `progress.md`. Approved and unchanged since → the plan is done; hand over to solo-code, whose
+`SKILL.md` sits next to this skill's. Otherwise pick up where it stopped.
 
 ## Size it first
 
@@ -10,8 +14,8 @@ with no plan. A request holding several features: suggest `/solo-epic`. Go on wh
 
 ## Start
 
-Derive the slug from the request, or from a ticket's `F<n>: <name>` title. A `feat/<slug>` branch that already exists →
-ask: resume it, or start over as `<slug>-2`. Write `docs/features/<slug>/progress.md` (folder and line formats:
+Derive the slug from the request, or from a ticket's `F<n>: <name>` title. A `feat/<slug>` branch for a different
+feature already exists → ask: start over as `<slug>-2`, or is it the same one. Write `docs/features/<slug>/progress.md` (folder and line formats:
 [references/folder.md](references/folder.md)): `## Request` with the request word for word (a ticket's title and body),
 `- base <branch>` (the branch the PR will target: the default branch, or the feature branch this builds on), and the
 `- tools:` line, from AGENTS.md or however the repo defines its commands; ask when candidates conflict.
@@ -70,12 +74,8 @@ findings you agree with and bring the rest to the gate. Otherwise say at the gat
 
 ## Gate
 
-Show the gate as [references/gate.md](references/gate.md) says and wait. Approval is the user's own reply in this
-session. On approval: cut the branch, add `- approved <date>`, commit the folder. No code before that commit.
-
-{{include:fragments/report.md}}
-
-For this skill the gate is the report: its own sections are the feature summary and the decisions, and Next is
-**solo-code**, once the user approves.
+Show the gate as [references/gate.md](references/gate.md) says and wait; it is this skill's last message, so it ends on
+the gate, not a report. Approval is the user's own reply in this session. On approval: cut the branch, log the gate's
+decisions and `- approved <date>`, commit the folder, and start solo-code. No code before that commit.
 
 {{include:fragments/boundaries.md}}

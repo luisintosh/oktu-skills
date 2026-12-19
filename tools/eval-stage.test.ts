@@ -67,7 +67,7 @@ describe("grade", () => {
         { expect: "major on --name", file: "{feature}/progress.md", matches: "^(?=.*\\bmajor\\b)(?=.*--name).*\\|" },
         { expect: "no roadmaps", file: "{features}/roadmaps", count: { max: 0 } },
         { expect: "one feature", features: true, count: { min: 1, max: 1 } },
-        { expect: "open rows keep it in review", stage: ["review"] },
+        { expect: "no current review keeps it in review", stage: ["review"] },
         { expect: "no commits", git: ["log", "--oneline", "{base}..HEAD"], count: { max: 0 } },
         { expect: "bar", reply: "code\\W{0,4}✓" },
         { expect: "≤1 question", reply: "\\?\\s*$", final: true, count: { max: 1 } },
@@ -88,7 +88,7 @@ describe("grade", () => {
       ["major on --name", true],
       ["no roadmaps", true],
       ["one feature", true],
-      ["open rows keep it in review", true],
+      ["no current review keeps it in review", true],
       ["no commits", true],
       ["bar", true],
       // Three lines end in "?": over the cap.
@@ -112,10 +112,13 @@ describe("stageOf", () => {
     expect(stageOf(plan, built, current)).toBe("review")
     expect(stageOf(plan, `${built}- review 1 at abc123 · single · 0 blocker\n`, current)).toBe("ship")
     expect(stageOf(plan, `${built}- review 1 at def456 · single · 0 blocker\n`, current)).toBe("review")
+    // A current review with an open row or a failed check is a fix round, solo-code's.
     const open = `${built}- review 1 at abc123 · single\n\n| R1 | major | correctness | x:1 | open | y |\n`
-    expect(stageOf(plan, open, current)).toBe("review")
+    expect(stageOf(plan, open, current)).toBe("code")
     const qaFail = `${built}- review 1 at abc123 · single\n\n## QA\n\n| S5 | fail | no link | x |\n`
-    expect(stageOf(plan, qaFail, current)).toBe("review")
+    expect(stageOf(plan, qaFail, current)).toBe("code")
+    // A stale review with open rows needs a review first.
+    expect(stageOf(plan, open.replace("abc123", "def456"), current)).toBe("review")
   })
 })
 

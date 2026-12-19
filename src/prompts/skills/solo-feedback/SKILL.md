@@ -29,11 +29,11 @@ and its answers in replies; nothing else records it.
    bot, only confirmed blockers and majors. A claim you couldn't confirm is a recommended push-back. A bare "yes"
    accepts every recommendation; the user can edit any.
 4. **Fix.** The items to fix are solo-code's fix round, each with the reviewer's words verbatim, in this session or its
-   coder subagent, tests run as its fix rounds do. When the round held a blocker or major, a solo-review re-review,
+   coder subagent, run as its fix rounds do without a feature folder: nothing logged, the checks in its report. When the round held a blocker or major, a solo-review re-review,
    `lens: single`, on the diff since the sha from step 1; a security item adds a `lens: security` reviewer in the same
    turn. The fix-round budget is solo-review's; what's still open after it goes to the user. The coder pushing back on an item the user
    said to fix → ask the user before anything about it is posted.
-5. **Close.** Push. With a PR, reply in each thread taken in, and leave resolving threads to the reviewer. Edit the PR
+5. **Close.** Push when there's a remote. With a PR, reply in each thread taken in, and leave resolving threads to the reviewer. Edit the PR
    description only where a fix made it untrue. A new follow-up gets the user's call (ticket or drop) and, once filed,
    a line under the description's `## Follow-ups`.
 

@@ -9,7 +9,11 @@ cost more than the tests. A run that covers several journeys logs a green line f
 
 ## Logging
 
-Once the round's tests pass, commit it, then log `- fix <n> at <sha>: R1 fixed · R3 rebutted: <reason> · checks: <command>:
-exit <code>, …` naming each command you ran. Leave the rows' statuses in `## Review` to the re-review, which judges
-your claims. Update `- how:` and `- try` lines only when the fix
-changed the path a request takes or the way to see it work. Commit `progress.md` with the round.
+Once the round's tests pass, log `- fix <n>: R1 fixed · R3 rebutted: <reason> · checks: <command>: exit <code>, …`
+naming each command you ran, update a `- try` line only when the fix changed the way to see it work, and commit the
+round with `progress.md`. Leave the rows' statuses to the re-review, which judges your claims.
+
+## Without a feature folder
+
+A fix round for solo-feedback, after the folder is gone: log nothing. The items, the checks you ran and their results go
+in your report, or in your reply when you were started with a brief; commands come from AGENTS.md or the manifests.

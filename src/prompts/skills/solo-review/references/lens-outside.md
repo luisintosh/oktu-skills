@@ -6,7 +6,7 @@ tree, and reply with a verdict for each. Their Given/When/Then is in `plan.md`. 
 Exercise the real path and capture, at each step, evidence that its Then holds, enough for a reader to replay: for UI,
 the browser tool your brief names (the `- browser` line), with a screenshot per step, or a saved page snapshot if it
 can't take one; for an API, request and response (status, body up to 20 lines); for a CLI, invocation, output and exit
-code; for config, data or logs, the command that validates it. Use throwaway data and a local dev server, nothing
+code; for config, data or logs, the command that validates it. Use throwaway data and a local dev server on a free port, so it doesn't collide with the tests running beside you, nothing
 destructive, and keep outputs in a scratch folder outside the repo. A scenario you can't automate gets `manual`, with a
 person's steps as its evidence. So does a UI scenario when the brief says `browser none` or you can't reach that tool:
 install nothing, and say why in your headline.

@@ -48,10 +48,12 @@ solo-plan ──▶ GATE ──▶ solo-code ⇄ solo-review ──▶ solo-ship
                               └── solo-feedback ◀── your reviewers' comments
 ```
 
-One session, on the model you picked, does the work. Only reviewers always run in fresh subagents, so the code is never
-judged by the context that wrote it. Each skill ends on a short report (what it did, what needs you, what's next) and
-offers **next**, **auto** (run the rest without asking) or **stop**. Auto answers only that question: everything else a
-skill asks you, from the gate to marking the PR ready, still waits for you.
+One session, on the model you picked, does the work. Reviewers always run in fresh subagents and only report, so the
+code is never judged by the context that wrote it; every fix goes back to `solo-code`. A typical feature asks you three
+times: the interview (only when something is unclear), the gate, and one round of decisions before the PR opens. The
+gate settles the rest up front: approve the plan, the branch, who codes, and whether to run on its own (**auto**) or
+stop after each stage. Auto never answers anything else for you: a spent budget, a weakened test or a spec gap still
+stops and asks.
 
 | Skill             | Use it when you…                                   | It leaves                                                 |
 | ----------------- | -------------------------------------------------- | --------------------------------------------------------- |

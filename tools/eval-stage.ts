@@ -120,9 +120,11 @@ export function stageOf(plan: string, progress: string, current: (sha: string) =
   const journeys = [...plan.matchAll(/^\s*- id: (J\d+)/gm)].map((m) => m[1]!)
   if (journeys.some((j) => !new RegExp(`^- proof ${j} green`, "m").test(progress))) return "code"
   const last = [...progress.matchAll(/^- review \d+ at ([0-9a-f]+)/gm)].at(-1)?.[1]
+  if (!last || !current(last)) return "review"
   const open = /^\|\s*R\d+\s*\|[^\n]*\|\s*open\s*\|/m.test(progress)
   const failed = /^\|\s*@?S\d+\s*\|\s*fail\s*\|/m.test(progress)
-  return last && current(last) && !open && !failed ? "ship" : "review"
+  // A current review with an open row or a failed check is a fix round: solo-code's.
+  return open || failed ? "code" : "ship"
 }
 
 /** A review at `sha` is current when nothing outside the feature folder changed since. */
@@ -175,17 +177,17 @@ async function setup(stage: Stage): Promise<{ ws: string; base: string }> {
   if (await isDir(path.join(dir, "code"))) {
     for (const j of await journeys()) await log(`- proof ${j} red · exit 1 · 1 failed`)
     await copyDir(path.join(dir, "code"), ws)
-    const sha = commit(ws, `feat: ${stage.slug ?? stage.id}`)
-    for (const j of await journeys()) await log(`- proof ${j} green · 1 passed · at ${sha}`)
+    commit(ws, `feat: ${stage.slug ?? stage.id}`)
+    for (const j of await journeys()) await log(`- proof ${j} green · 1 passed`)
     if (feature) commit(ws, `docs: log ${stage.slug} proof`)
   }
   // A fix round on top of the code, for stages that start at a re-review.
   if (await isDir(path.join(dir, "fix"))) {
     await copyDir(path.join(dir, "fix"), ws)
-    const sha = commit(ws, `fix: ${stage.slug ?? stage.id} review findings`)
+    commit(ws, `fix: ${stage.slug ?? stage.id} review findings`)
     if (feature) {
-      await log(`- fix 1 at ${sha}: see ## Review`)
-      for (const j of await journeys()) await log(`- proof ${j} green · 1 passed · at ${sha}`)
+      await log("- fix 1: see ## Review")
+      for (const j of await journeys()) await log(`- proof ${j} green · 1 passed`)
       commit(ws, `docs: log ${stage.slug} fix round`)
     }
   }
