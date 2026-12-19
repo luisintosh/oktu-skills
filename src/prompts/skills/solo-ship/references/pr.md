@@ -61,10 +61,10 @@ lint passed · typecheck passed · 142 tests passed
 
 Written by solo-review: 3 reviewers (evidence, correctness, security); 2 findings fixed, none open.
 
-| scenario | verdict | evidence                                     | repro                                |
-| -------- | ------- | -------------------------------------------- | ------------------------------------ |
-| @S6      | pass    | the browser downloaded `report-1.csv`, 4 KB  | Reports → any report → Export CSV    |
-| @S7      | manual  | Excel on Windows: accents and columns hold   | open the file in Excel on Windows    |
+| scenario | verdict | evidence                                    | repro                             |
+| -------- | ------- | ------------------------------------------- | --------------------------------- |
+| @S6      | pass    | the browser downloaded `report-1.csv`, 4 KB | Reports → any report → Export CSV |
+| @S7      | manual  | Excel on Windows: accents and columns hold  | open the file in Excel on Windows |
 
 </details>
 ```

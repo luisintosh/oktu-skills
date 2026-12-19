@@ -37,8 +37,8 @@ that still passes doesn't pin its scenarios yet, so fix it first. Write to the l
 line traces to a scenario or to a finding you were sent.
 
 Commit each journey once it's green, with the `progress.md` lines it added
-([references/folder.md](references/folder.md)), in the repo's commit style. Log a choice the
-plan left open as a `- decision` line; one a scenario would observe is a question for the user instead.
+([references/folder.md](references/folder.md)), in the repo's commit style. Log a choice the plan left open as a
+`- decision` line; one a scenario would observe is a question for the user instead.
 
 ## Docs
 
@@ -52,20 +52,21 @@ focusing, deleting or loosening one isn't done. A test or scenario that seems wr
 
 ## Fix rounds
 
-Findings are the open rows in `progress.md`'s `## Review` (`R<n>`) and the `fail` rows in `## QA` (`S<n>`). Fix each
-at its cause, wherever that cause is, or rebut it with a one-line reason citing `file:line`. Test, log and commit as
+Findings are the open rows in `progress.md`'s `## Review` (`R<n>`) and the `fail` rows in `## QA` (`S<n>`). Fix each at
+its cause, wherever that cause is, or rebut it with a one-line reason citing `file:line`. Test, log and commit as
 [references/fix-rounds.md](references/fix-rounds.md) says.
 
 ## Before you report
 
-Run typecheck and lint, then the tests (in a fix round, the ones fix-rounds.md names), then each journey's command, logging its green after your last edit, then the
-guardrails `docs/GUARDRAILS.md` lists as in place that run as their own command. Fix every failure your change causes,
-in whatever file it shows; only mention one it didn't cause. Log a `- try S<n>:` per scenario (the command or steps and
-data you used, and what shows). Commit the docs and these lines: hand over a clean tree.
+Run typecheck and lint, then the tests (in a fix round, the ones fix-rounds.md names), then each journey's command,
+logging its green after your last edit, then the guardrails `docs/GUARDRAILS.md` lists as in place that run as their own
+command. Fix every failure your change causes, in whatever file it shows; only mention one it didn't cause. Log a
+`- try S<n>:` per scenario (the command or steps and data you used, and what shows). Commit the docs and these lines:
+hand over a clean tree.
 
 **Budget:** three attempts at the implementation, an attempt being a report after which a journey has no green, logged
-as `- attempt <n>: <why>`; fix rounds have theirs in solo-review. A spent budget goes to the user: retry fresh, a coder on a stronger tier, a second
-opinion from another provider, or take over.
+as `- attempt <n>: <why>`; fix rounds have theirs in solo-review. A spent budget goes to the user: retry fresh, a coder
+on a stronger tier, a second opinion from another provider, or take over.
 
 {{include:fragments/report.md}}
 

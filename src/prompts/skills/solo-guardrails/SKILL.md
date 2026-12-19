@@ -25,8 +25,8 @@ Read what the feature went through: this session and its `progress.md`. Look for
 
 Add one line per piece of evidence to `## Signals`. Propose at most two guardrails, each naming its evidence ("@S3's
 null crash: `strictNullChecks` catches this"), from the catalog. A phase change → suggest a full audit. A declined item
-comes back only with evidence from a session after its decline, saying when and why it was declined. No evidence →
-"No new guardrails from this feature", and nothing else. Inside solo-ship, ask nothing: hand your proposals back for its
+comes back only with evidence from a session after its decline, saying when and why it was declined. No evidence → "No
+new guardrails from this feature", and nothing else. Inside solo-ship, ask nothing: hand your proposals back for its
 single round of decisions, where a pick becomes `picked <date>` in `## Next` and a no goes under `## Declined`; the file
 commits on the feature's branch, so it ships with the feature. Outside it, ask the user and record the same way.
 
@@ -41,7 +41,8 @@ commits on the feature's branch, so it ships with the feature. Outside it, ask t
    not assumed. Count repeats in `## Signals`: the same tool-catchable finding twice makes its guardrail `next`; a
    guardrail with misfires and no catches is a `retire` candidate.
 4. **Propose** at most three, the most value for the least cost first, never ahead of the phase; retiring one is a
-   proposal too, removed only when the user picks it. Each says why now, what it costs (config, dependencies, run time, money), where it runs, and whether you set it up or only recommend it.
+   proposal too, removed only when the user picks it. Each says why now, what it costs (config, dependencies, run time,
+   money), where it runs, and whether you set it up or only recommend it.
 
 ## Applying what the user picks
 

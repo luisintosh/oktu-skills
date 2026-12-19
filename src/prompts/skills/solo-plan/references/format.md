@@ -14,7 +14,8 @@
   answers become requirements or assumptions. Drop the answered ones.
 - `### Acceptance`: Given/When/Then scenarios, each tagged `@S1`, `@S2`, …. Ids are append-only: a removed scenario
   leaves a gap, and a new one takes the next number.
-- `### Blocked`, only when a scenario waits on another ticket: per ticket, its id and title, then each scenario it holds.
+- `### Blocked`, only when a scenario waits on another ticket: per ticket, its id and title, then each scenario it
+  holds.
 - `Complexity: low | medium | high`, with its reasons in a line.
 
 Give each happy path its counterparts where they apply: empty or missing input, permission denied, a duplicate or
@@ -56,5 +57,5 @@ three the most; justify each extra one in a line. `command` runs that one file, 
 new test dependency, such as Playwright, is named in the plan, and approving the gate approves it.
 
 `uncovered` lists scenarios no test can reasonably reach, often a UI path; solo-review's outside checks exercise them.
-Every scenario is claimed, by a journey or as uncovered. Leave out file-by-file steps, reading lists and done-when lines:
-the scenarios are the bar.
+Every scenario is claimed, by a journey or as uncovered. Leave out file-by-file steps, reading lists and done-when
+lines: the scenarios are the bar.

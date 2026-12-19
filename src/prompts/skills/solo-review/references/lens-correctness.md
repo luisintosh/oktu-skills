@@ -1,9 +1,8 @@
 # Correctness lens
 
 Read each changed function as its callers will use it, with the inputs the feature will really see: empty, missing,
-duplicate, large, concurrent, and name the input that breaks it. Search the repo for
-every caller of a shared symbol the diff changes. When no security lens runs in this review, also check
-[lens-security.md](lens-security.md)'s list: a change judged not sensitive can still log a token or pass input to a
-shell.
+duplicate, large, concurrent, and name the input that breaks it. Search the repo for every caller of a shared symbol the
+diff changes. When no security lens runs in this review, also check [lens-security.md](lens-security.md)'s list: a
+change judged not sensitive can still log a token or pass input to a shell.
 
 {{include:fragments/practices-correctness.md}}

@@ -1,5 +1,5 @@
-dist/
-skills/
+/dist/
+/skills/
 node_modules/
 test/fixture-repo/node_modules/
 pnpm-lock.yaml

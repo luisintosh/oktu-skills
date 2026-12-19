@@ -41,8 +41,7 @@ Find variables in your diff, not from memory. Every variable the feature reads g
 ```
 
 External services get the setup a human does outside the repo, copied from the plan's `### Setup`; never invent steps,
-URLs or keys. Every `file:symbol` you cite resolves
-in the current tree.
+URLs or keys. Every `file:symbol` you cite resolves in the current tree.
 
 ## Repo docs
 
@@ -53,7 +52,7 @@ exists: only when a command or a constraint changed; keep it short. Create neith
 ## Writing docs
 
 - **Current state only.** No changelog, dates, "updated because", "previously this used", or feature and PR references.
-- **Every line earns its place.** Cut intros, restatements and "note that". A named symbol, path, command or number beats
-  an adjective; "fast", "robust" and "handled properly" say nothing.
+- **Every line earns its place.** Cut intros, restatements and "note that". A named symbol, path, command or number
+  beats an adjective; "fast", "robust" and "handled properly" say nothing.
 - **One owner per fact.** Link instead of copying; two copies drift apart. Omit an empty section instead of writing
   "N/A".

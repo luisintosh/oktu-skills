@@ -2,7 +2,7 @@
 /**
  * Hygiene checks (run after `pnpm run build`):
  *   1. catalog.yaml shape and a prompt folder per skill
- *   2. prompt rules: skill line budgets, no capitalized MUST/NEVER/CRITICAL/ALWAYS, required phrases, reference links
+ *   2. prompt rules: skill word budgets, no capitalized MUST/NEVER/CRITICAL/ALWAYS, required phrases, reference links
  *   3. dist/product skills and references match the catalog; skills carry no model id and bundle no script
  *   4. README names every skill
  *   5. dist/product holds only what a release ships
@@ -119,9 +119,9 @@ if (catalog) {
       continue
     }
     if (!skill.description?.trim()) fail(`catalog: skills.${name}.description required`)
-    const lines = body.trimEnd().split("\n").length
+    const words = body.trim().split(/\s+/).length
     if (typeof skill.budget !== "number") fail(`catalog: skills.${name}.budget required`)
-    else if (lines > skill.budget) fail(`skills/${name}/SKILL.md is ${lines} lines, over its budget of ${skill.budget}`)
+    else if (words > skill.budget) fail(`skills/${name}/SKILL.md is ${words} words, over its budget of ${skill.budget}`)
     const refs = await skillReferences(name)
     const refBodies = await Promise.all(refs.map((r) => renderPrompt(`skills/${name}/references/${r}`)))
     // A phrase may live in the skill body or one of its references (solo-review keeps the running session's half in

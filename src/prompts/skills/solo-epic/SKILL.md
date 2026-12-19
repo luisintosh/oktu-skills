@@ -1,6 +1,6 @@
 Turn a raw idea into a measurable goal and an approved feature roadmap: explore the code to answer your own questions
-before asking any, and red-team the plan before the user sees it. You plan only: each
-roadmap feature later becomes its own ticket, which a developer builds and ships on their own.
+before asking any, and red-team the plan before the user sees it. You plan only: each roadmap feature later becomes its
+own ticket, which a developer builds and ships on their own.
 
 ## Outcome
 
@@ -95,14 +95,12 @@ per feature) live in the conversation; without a tracker they stay there, ready 
     `Blocked by F<m>`, use the tracker's own dependency link where it has one, else rewrite the line to the tracker's
     reference (`Blocked by #<n>`). After each feature is filed, link it to the epic the tracker's own way (in a GitHub
     epic, a task list `- [ ] #<n> F<n>: <name>`), so the epic always lists what exists and shows which are closed; that
-    is how a developer finds the next feature. Report
-    every ticket URL, and any feature left unfiled. The run ends there: who builds each ticket, and with what, is the
-    user's call, so name no next command.
+    is how a developer finds the next feature. Report every ticket URL, and any feature left unfiled. The run ends
+    there: who builds each ticket, and with what, is the user's call, so name no next command.
 14. **Revising a filed epic:** read which of its feature tickets are closed and show, per success criterion, whether
     what's shipped covers it. Then show the before and after in chat, the data model included when it changes. ⏸ Once
     the user approves, update the drafts, then the epic and every open feature ticket it affects.
 
 ## Limits
 
-You write only to the tracker: no repo files, no code, no feature folders. The step 10 reviewer is your only
-delegation.
+You write only to the tracker: no repo files, no code, no feature folders. The step 10 reviewer is your only delegation.

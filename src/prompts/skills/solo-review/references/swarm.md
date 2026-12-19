@@ -25,8 +25,8 @@ Read `git diff --stat <base>..HEAD`, the plan's journeys and its complexity.
   journey, or mostly mechanical edits. The outside lens still gets its own reviewer.
 - **One reviewer per lens, all started in the same turn**, for medium or high complexity or a sensitive change, whatever
   its size. When unsure, go parallel: a lens that finds nothing costs less than a missed blocker.
-- **A second opinion**, when the `- second opinion` line names a provider: one more reviewer there, with the
-  correctness and security lenses.
+- **A second opinion**, when the `- second opinion` line names a provider: one more reviewer there, with the correctness
+  and security lenses.
 
 Each brief, in its spawn call ([subagents.md](subagents.md)): solo-review's absolute `SKILL.md` path, the slug and
 folder, the base, `lens: <name>`, and on re-review the rows it rechecks and the sha of the last `- review` line. Tell
@@ -70,9 +70,10 @@ records it. A QA verdict a later check settles replaces its row; `waived` is the
   straight to the user, who picks a fix, `rebutted` or `deferred`. A `fail` whose cause is the spec goes to the user.
 - **The fix** is solo-code's fix round, in this session or the coder subagent; hand over without asking.
 - **The re-review** is one reviewer, `lens: single`, on the fix diff since the last `- review` sha, running the journey
-  commands at HEAD, and the full `test` when the round's checks didn't include it; log it as a `re-review` line. A security row is open → a second fresh reviewer with
-  `lens: security`, in the same turn, gets the security rows. A failed outside check → a fresh outside reviewer rechecks
-  the scenarios that failed and those the fix diff could change.
+  commands at HEAD, and the full `test` when the round's checks didn't include it; log it as a `re-review` line. A
+  security row is open → a second fresh reviewer with `lens: security`, in the same turn, gets the security rows. A
+  failed outside check → a fresh outside reviewer rechecks the scenarios that failed and those the fix diff could
+  change.
 - **Budget**, for every skill that runs fix rounds: four fix rounds, each with its re-review, and three outside-check
   cycles. A row still open after two rounds goes to the user, and so does whatever is open once the budget is spent:
   another round on a stronger tier, `deferred` or `dropped`.
@@ -81,7 +82,7 @@ records it. A QA verdict a later check settles replaces its row; `waived` is the
 
 {{include:fragments/report.md}}
 
-Your own section is **Findings**, by severity. Next: **solo-code** while a round is open; else **solo-ship**; after a plan
-review, back to solo-plan's gate.
+Your own section is **Findings**, by severity. Next: **solo-code** while a round is open; else **solo-ship**; after a
+plan review, back to solo-plan's gate.
 
 {{include:fragments/boundaries.md}}

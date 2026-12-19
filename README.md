@@ -114,7 +114,7 @@ flowchart LR
 - **Markdown only.** The skills bundle no script: what you install is what you can read.
 - **Prompts are tested like software.** A quiz of decision scenarios and routing queries runs after every prompt change,
   and stage evals run real workflow steps headless, graded by scripts on what reached git.
-- **Lean.** Each skill has a line budget enforced in CI, and detail loads only when a step needs it.
+- **Lean.** Each skill has a word budget enforced in CI, and detail loads only when a step needs it.
 
 Source, evals and build: [`src/`](src), [`evals/`](evals) and [`tools/`](tools), with the contributor guide in
 [CONTRIBUTING.md](CONTRIBUTING.md).

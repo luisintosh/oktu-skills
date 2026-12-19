@@ -26,7 +26,7 @@ fails on any other commit that touches it.
 
 ## Generation model
 
-`src/catalog.yaml` (the skills, their line budgets, descriptions and argument hints) and `src/prompts/**` are the
+`src/catalog.yaml` (the skills, their word budgets, descriptions and argument hints) and `src/prompts/**` are the
 **only** sources of truth. `tools/transpile.ts` emits the skills into `dist/product/skills`.
 
 - `dist/` is generated and untracked: fix the catalog or the prompt body, then `pnpm run build`.

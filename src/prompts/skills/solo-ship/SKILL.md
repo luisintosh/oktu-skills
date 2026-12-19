@@ -4,9 +4,9 @@ without the feature's folder, and open a pull request a reviewer can read in a f
 {{include:fragments/orient.md}}
 
 No folder: when the last commit on the branch removed it, its message holds the PR body and its parent still holds
-`progress.md` (`git show HEAD~1:<folder>/progress.md`), so resume at Publish. A branch
-that never had one ("open a PR for this branch"): draft the body from the diff and the commits, skip the checklist and
-the look back, and say in the body that no plan or gate ran.
+`progress.md` (`git show HEAD~1:<folder>/progress.md`), so resume at Publish. A branch that never had one ("open a PR
+for this branch"): draft the body from the diff and the commits, skip the checklist and the look back, and say in the
+body that no plan or gate ran.
 
 {{include:fragments/tracker.md}}
 
@@ -26,6 +26,7 @@ the look back, and say in the body that no plan or gate ran.
    Nothing is filed, recorded or opened before the user replies. Then act on each answer, and commit what changed in
    `progress.md` and `docs/GUARDRAILS.md`. A **fix now** goes to solo-code's fix round and its re-review; come back to
    step 1 after it.
+
 4. **Draft the PR body** from `plan.md`, `progress.md` and the diff, as [references/pr.md](references/pr.md) says, or
    fill the repo's PR template with the same content when it has one.
 5. **Remove the folder** in one last commit whose message body is the PR body (`docs: remove the csv export plan`). The
