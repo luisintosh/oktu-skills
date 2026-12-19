@@ -1,7 +1,7 @@
 # Running a review
 
 You run the review in the user's session: you start the reviewers, merge what they report, and write it down. You fix
-nothing; every fix is solo-code's. A reviewer started from a brief never reads this.
+nothing; every fix is solo-code's.
 
 {{include:fragments/orient.md}}
 
@@ -50,11 +50,17 @@ the user the choice in one line:
 | id  | severity | lens        | location         | status | finding                                                    |
 | --- | -------- | ----------- | ---------------- | ------ | ---------------------------------------------------------- |
 | R1  | major    | correctness | src/export.ts:42 | open   | Swallows the write error; return it so @S3's message shows |
+
+## QA
+
+| scenario | verdict | evidence                                                          | repro                             |
+| -------- | ------- | ----------------------------------------------------------------- | --------------------------------- |
+| S5       | pass    | `/tmp/qa-csv-export/s5.png`: the download link shows after export | Accounts → Export → open the link |
 ```
 
 A new row takes the next free id, status `open`. `deferred` and `dropped` are the user's decisions, and so is `rebutted`
 on a `Weakened test:` row: leave those as they are. A clean review leaves the header row alone; its `- review` line
-records it.
+records it. A QA verdict a later check settles replaces its row; `waived` is the user's.
 
 ## Fix rounds and re-review
 
@@ -64,7 +70,7 @@ records it.
   straight to the user, who picks a fix, `rebutted` or `deferred`. A `fail` whose cause is the spec goes to the user.
 - **The fix** is solo-code's fix round, in this session or the coder subagent; hand over without asking.
 - **The re-review** is one reviewer, `lens: single`, on the fix diff since the last `- review` sha, running the journey
-  commands at HEAD; log it as a `re-review` line. A security row is open → a second fresh reviewer with
+  commands at HEAD, and the full `test` when the round's checks didn't include it; log it as a `re-review` line. A security row is open → a second fresh reviewer with
   `lens: security`, in the same turn, gets the security rows. A failed outside check → a fresh outside reviewer rechecks
   the scenarios that failed and those the fix diff could change.
 - **Budget**, for every skill that runs fix rounds: four fix rounds, each with its re-review, and three outside-check
@@ -75,5 +81,7 @@ records it.
 
 {{include:fragments/report.md}}
 
-Your own section is **Findings**, by severity. Next: **solo-code** for a fix round, handed over without asking, while a
-round is open; else **solo-ship**; after a plan review, back to solo-plan's gate.
+Your own section is **Findings**, by severity. Next: **solo-code** while a round is open; else **solo-ship**; after a plan
+review, back to solo-plan's gate.
+
+{{include:fragments/boundaries.md}}

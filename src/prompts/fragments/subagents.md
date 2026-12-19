@@ -17,4 +17,5 @@ off.
   plugin that runs one, and launch it headless in this worktree, able to edit the repo and run its commands. Its brief
   starts "Use the `<skill>` skill at <absolute SKILL.md path>"; its reply is what the carrier returns. It can't start,
   stalls or ends without a reply → ask the user: run it here instead, or wait.
-- After a subagent runs, check `git status`: revert what a reviewer changed, and tell the user.
+- After a subagent runs, check `git status`: revert what a reviewer changed and any change a coder made to `plan.md`,
+  and tell the user.

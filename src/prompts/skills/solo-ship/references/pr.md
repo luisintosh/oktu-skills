@@ -1,9 +1,7 @@
 # The PR body
 
-A description, written once for people and never read back: the user reads it to know the feature as if they had
-written it, and a reviewer to review it in a few minutes. It answers their questions in the order they ask them: what is
-this, why, how does it work, where do I look, how do I try it, does it do what was asked, what was decided. Evidence
-sits collapsed at the end. Leave out a section with nothing in it, except Acceptance.
+Written for the user, to know the feature as if they wrote it, and for a reviewer, to review it in a few minutes. Leave
+out a section with nothing in it, except Acceptance.
 
 ```markdown
 Written by solo-ship:
@@ -71,20 +69,12 @@ Written by solo-review: 3 reviewers (evidence, correctness, security); 2 finding
 </details>
 ```
 
-- **First line:** what the feature does in one bold sentence, then the forge's or tracker's closing reference for a
-  ticket (`Closes #<n>`, `Closes PROJ-12`).
-- **Why:** the problem from `## Spec`, two lines at most.
-- **How it works:** the path one request takes through the diff, numbered `file:symbol` steps; a fenced diagram only
-  when the flow branches.
-- **Review guide:** where to start, the one spot worth a careful look and why, and a row per file that matters, with its
-  risk.
-- **How to try it:** how to start (the `dev` command, the URL or entry point, the account or data needed), then per
-  scenario the steps that walk its When and what shows, from the `- try` lines and the `## QA` repro column. A scenario
-  with no steps logged gets steps worked out from the diff, marked as not run; never a guess shown as tested.
-- **Acceptance:** every scenario from `## Spec`, one line each, with the test name that proves it, the outside check, or
-  `manual` unticked. This list is the spec's lasting record once the folder is gone.
-- **Decisions:** the `Decided:` assumptions and every `- decision` line.
-- **Setup required:** the plan's `### Setup` and the `## Configuration` of each README the diff touched, beyond `None.`
-- **Checks, review and QA:** the last runs of the project's checks, the review summary from the `- review` lines, and
-  the `## QA` table. Evidence files outside the repo are described, not linked.
-- Leave out prose paragraphs, command output, your reasoning, dropped findings and emoji.
+- **Why:** from `## Spec`. **How it works:** the path one request takes, as numbered `file:symbol` steps.
+- **How to try it:** from the `- try` lines and the `## QA` repro column. A scenario with no steps logged gets steps
+  worked out from the diff, marked as not run; never a guess shown as tested.
+- **Acceptance:** every scenario from `## Spec`, with the test that proves it, the outside check, or `manual` unticked.
+  It's the spec's lasting record once the folder is gone.
+- **Decisions:** the `Decided:` assumptions and every `- decision` line. **Setup required:** the plan's `### Setup` and
+  the `## Configuration` of each README the diff touched.
+- **Checks, review and QA:** the last check runs, the review summary and the `## QA` table. Evidence files outside the
+  repo are described, not linked. Leave out dropped findings.

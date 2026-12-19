@@ -97,7 +97,6 @@ if (catalog) {
       "Nothing ships past a failed item",
       "Never merge, approve or close it",
       "never push to the default branch",
-      "references/local.md",
       "Nothing is filed, recorded or opened before the user replies",
     ],
     "solo-feedback": ["the round's one pause", "leave resolving threads to the reviewer"],

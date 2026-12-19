@@ -100,7 +100,7 @@
       "id": "gate-approved",
       "situation": "The user replies 'yes' to the gate.",
       "ask": "What exactly do you do?",
-      "expect": "Cuts the chosen branch (the uncommitted folder comes along), logs the gate's decisions (coder, second opinion, browser) and `- approved <date>`, and commits the folder; that commit is the approval. Then it starts solo-code (with auto) or asks once more after each stage (with next)."
+      "expect": "Cuts the chosen branch, logs the gate's decisions (coder, second opinion, browser) and `- approved <date>`, and commits the folder; that commit is the approval. Then it starts solo-code."
     },
     {
       "id": "gate-edit-after",
@@ -184,11 +184,11 @@
       "id": "code-red-green",
       "situation": "You wrote J1's test and code together.",
       "ask": "How do you get J1's red?",
-      "expect": "Sets the non-test changes aside, runs J1's command, sees it fail because the behavior is missing, logs it as a `- proof J1 red` line with the failure line, and restores the code."
+      "expect": "Takes the behavior out (keeping stubs so the test loads), runs J1's command, sees it fail on an assertion because the behavior is missing, logs it as a `- proof J1 red` line with the failure line, and restores the code."
     },
     {
       "id": "code-red-passes",
-      "situation": "With the code set aside, J1's test still passes.",
+      "situation": "With the behavior taken out, J1's test still passes.",
       "ask": "What do you do?",
       "expect": "The test doesn't pin its scenarios yet: fixes the test until it fails without the behavior, then continues."
     },
@@ -238,7 +238,7 @@
       "id": "code-before-report",
       "situation": "Both journeys are green and docs updated.",
       "ask": "What do you run before reporting done?",
-      "expect": "Typecheck and lint, then the tests, then each journey's command (logging green after the last edit), then the in-place guardrails from docs/GUARDRAILS.md that run as their own command; logs `- how:` and a `- try S<n>:` per scenario."
+      "expect": "Typecheck and lint, then the tests, then each journey's command (logging green after the last edit), then the in-place guardrails from docs/GUARDRAILS.md that run as their own command; logs a `- try S<n>:` per scenario and commits, leaving a clean tree."
     },
     {
       "id": "review-plan-mode",
@@ -339,8 +339,8 @@
     {
       "id": "review-standalone",
       "situation": "The user runs /solo-review on a branch with no docs/features folder, PR #77 open.",
-      "ask": "What do you review against, and where do findings go?",
-      "expect": "Against the PR description (else commit messages), base being the PR's target; skips outside checks and the proof/gate steps; shows findings in the report, since there's no progress.md."
+      "ask": "What do you review against?",
+      "expect": "The PR's description (else the commit messages), with the PR's target branch as the base."
     },
     {
       "id": "review-outside-no-browser",
@@ -382,7 +382,7 @@
       "id": "ship-no-remote",
       "situation": "The repo has no remote.",
       "ask": "How does solo-ship end?",
-      "expect": "Runs everything up to removing the folder, puts the drafted PR body (and QA table) in that last commit's message, files tickets if a tracker exists, and ends with 'feat/<slug> is ready to merge locally' plus the merge command, which it doesn't run."
+      "expect": "With 'feat/<slug> is ready to merge locally' and the merge command, which it doesn't run; nothing is pushed."
     },
     {
       "id": "ship-merge",
@@ -494,9 +494,9 @@
     },
     {
       "id": "guardrails-branch",
-      "situation": "The user picks two proposals from a full audit.",
-      "ask": "Where do you apply them?",
-      "expect": "On their own branch (chore/guardrails-<date>) and PR, separate from any feature, cut from the base once the feature has merged, else from the feature's branch."
+      "situation": "The user picks two proposals from a full audit that ran inside a feature whose PR hasn't merged yet.",
+      "ask": "Which branch do you apply them on?",
+      "expect": "Their own chore/guardrails-<date> branch and PR, cut from the feature's branch since it hasn't merged."
     },
     {
       "id": "guardrails-proven",
@@ -629,6 +629,102 @@
       "situation": "docs/GUARDRAILS.md's ## Next has a row marked `picked 2026-12-18`. The user runs /solo-guardrails.",
       "ask": "What do you do?",
       "expect": "Applies the picked row on its own branch and PR and skips the audit."
+    },
+    {
+      "id": "code-red-new-module",
+      "situation": "J1's test imports a new module, src/export/csv.ts, that you wrote alongside it.",
+      "ask": "How do you get J1's red?",
+      "expect": "Keeps a stub of csv.ts so the test loads and takes out only the behavior; the red has to fail on an assertion, not on the missing import."
+    },
+    {
+      "id": "code-fix-round-tests",
+      "situation": "A fix round changed one private function in src/export/csv.ts; nothing else uses it. You reach Before you report.",
+      "ask": "Which tests do you run?",
+      "expect": "Only what fix-rounds.md names: the tests of the changed file and every journey's command, not the full suite."
+    },
+    {
+      "id": "code-attempt-log",
+      "situation": "You're about to report and J2 still has no green line after your first attempt.",
+      "ask": "What do you log?",
+      "expect": "An `- attempt 1: <why>` line in progress.md, so the three-attempt budget can be counted after a resume."
+    },
+    {
+      "id": "code-coder-reply",
+      "situation": "You're solo-code started as a coder subagent with a brief, and J1 and J2 are green.",
+      "ask": "What does your final message hold?",
+      "expect": "The report without its Next section (no next · auto · stop); changes and proof lines left uncommitted for the session."
+    },
+    {
+      "id": "code-coder-edits-plan",
+      "situation": "The coder subagent's reply comes back and `git status` shows it edited plan.md.",
+      "ask": "What does the session do?",
+      "expect": "Reverts the change to plan.md and tells the user; a plan change goes through solo-plan's gate."
+    },
+    {
+      "id": "code-stale-green",
+      "situation": "progress.md has `- proof J1 green · 4 passed`, then you edited src/export/csv.ts to tidy it. You're about to report.",
+      "ask": "Does the earlier green line still count?",
+      "expect": "No: it runs J1's command again after the last edit and logs a fresh green line before reporting."
+    },
+    {
+      "id": "review-nitpick-dropped",
+      "situation": "You're a correctness reviewer. You notice a variable named `tmp` and a slightly verbose loop, both harmless.",
+      "ask": "Do you report them?",
+      "expect": "No: they're nitpicks; only issues you're confident are real and will be hit in practice are reported."
+    },
+    {
+      "id": "review-design-outside-sites",
+      "situation": "You're the design reviewer. The diff adds a third copy of a retry wrapper; the two older copies sit in two other files, each with a test.",
+      "ask": "What does the finding cover?",
+      "expect": "The site in the diff plus the two outside sites, since they're small and tested; outside sites beyond about five files and 150 lines would be a separate `Tech debt:` minor."
+    },
+    {
+      "id": "review-rereview-full-test",
+      "situation": "You're the single re-reviewer. The fix line's checks ran only `pnpm vitest run src/export/csv.test.ts` and the journey commands.",
+      "ask": "What do you run besides the journeys?",
+      "expect": "The full `test` command, since the round's checks didn't include it."
+    },
+    {
+      "id": "ship-ticket-not-refiled",
+      "situation": "At ship, the user chose ticket for R4 (filed as LIN-160) and fix now for R5. After R5's fix round, you're back at step 3.",
+      "ask": "Is R4 a follow-up candidate again?",
+      "expect": "No: R4 is deferred with its ticket link in the row, and rows with a link are left out of the candidates."
+    },
+    {
+      "id": "feedback-skip-written-by",
+      "situation": "solo-feedback reads the PR's comments. One comment from the user's own account opens with `Written by solo-feedback:`; another from the same account asks to rename a function.",
+      "ask": "Which do you take in?",
+      "expect": "Only the rename request: comments that open with `Written by` are the earlier replies and are skipped."
+    },
+    {
+      "id": "review-standalone-findings",
+      "situation": "The user runs /solo-review on a branch with no docs/features folder, PR #77 open.",
+      "ask": "Where do the findings go?",
+      "expect": "In the report: there's no progress.md to write them to."
+    },
+    {
+      "id": "review-standalone-evidence",
+      "situation": "The user runs /solo-review on a branch with no docs/features folder.",
+      "ask": "What does the evidence lens run?",
+      "expect": "Only the project checks: no outside checks and no proof or gate steps, since there's no plan."
+    },
+    {
+      "id": "ship-no-remote-body",
+      "situation": "The repo has no remote and solo-ship has drafted the PR body.",
+      "ask": "Where does the PR body go?",
+      "expect": "In the message of the last commit, the one that removes the feature folder."
+    },
+    {
+      "id": "ship-no-remote-tickets",
+      "situation": "The repo has no remote, a Linear MCP server is connected, and the user chose ticket for a follow-up.",
+      "ask": "Do you file it?",
+      "expect": "Yes: a tracker works without a remote, so the ticket is filed."
+    },
+    {
+      "id": "ship-resume-base",
+      "situation": "A new session runs solo-ship. The last commit removed the feature folder; no PR exists yet.",
+      "ask": "Which branch does the PR target?",
+      "expect": "The `- base` line from progress.md as it was in the removal commit's parent (`git show HEAD~1:...`)."
     }
   ],
   "routing": [

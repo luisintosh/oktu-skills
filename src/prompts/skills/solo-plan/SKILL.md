@@ -10,7 +10,8 @@ A folder for this feature already exists (committed on its `feat/<slug>` branch,
 ## Size it first
 
 A one-line fix, a trivial change or a well-defined small task: say so in one line and offer to make the change directly,
-with no plan. A request holding several features: suggest `/solo-epic`. Go on when the user still wants a plan.
+with no plan. A request holding several features, or questions that keep multiplying: suggest `/solo-epic`. Go on when
+the user still wants a plan.
 
 ## Start
 
@@ -47,21 +48,17 @@ Assumptions (veto by number):
 1. <the default you picked> - if wrong: <what breaks>
 ```
 
-Look facts up yourself and ask only for decisions; after each round, re-read what the answers point at. A question no
-one can answer without seeing something (a layout, a flow's feel) gets a source from the user or a rough ASCII sketch.
-An answer, a "yes" included, becomes a requirement or a `Decided:` assumption; a default you picked without asking
-stays a plain assumption. Stop when every question is answered or listed under open questions with who answers it. When
-the questions keep multiplying, suggest splitting the feature with `/solo-epic`.
+Look facts up yourself and ask only for decisions. A question no one can answer without seeing something (a layout, a
+flow's feel) gets a source from the user or a rough ASCII sketch. Stop when every question is answered or listed under
+open questions with who answers it.
 
 ## plan.md
 
-Write it as [references/format.md](references/format.md) says: `## Spec` with what and why, the `@S<n>` scenarios and
-the complexity, then `## Plan` with the approach and the `journeys:` block, `uncovered` listing what no test can reach.
+Write it as [references/format.md](references/format.md) says.
 
-**Complexity**, with its reasons in a line: `high` when the plan changes a data schema or adds a migration, touches auth
-or security, changes behavior callers rely on (a public API, a wire format), or adds a dependency; `medium` for more than
-one journey or a change across layers; `low` otherwise. Every later skill reads it: the reviewers it starts, the tiers
-of subagents, the advice on your own model.
+**Complexity**: `high` when the plan changes a data schema or adds a migration, touches auth or security, changes
+behavior callers rely on (a public API, a wire format), or adds a dependency; `medium` for more than one journey or a
+change across layers; `low` otherwise.
 
 Before the gate: every requirement has a scenario and every scenario traces to a requirement, and `plan.md` describes
 the current state, with no history in it.
@@ -74,8 +71,7 @@ findings you agree with and bring the rest to the gate. Otherwise say at the gat
 
 ## Gate
 
-Show the gate as [references/gate.md](references/gate.md) says and wait; it is this skill's last message, so it ends on
-the gate, not a report. Approval is the user's own reply in this session. On approval: cut the branch, log the gate's
-decisions and `- approved <date>`, commit the folder, and start solo-code. No code before that commit.
+Show the gate as [references/gate.md](references/gate.md) says and wait; this skill ends on the gate, not a report.
+No code before that commit: the approval commit gate.md describes.
 
 {{include:fragments/boundaries.md}}

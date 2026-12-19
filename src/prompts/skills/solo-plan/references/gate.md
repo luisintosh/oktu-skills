@@ -12,9 +12,8 @@ numbered list otherwise:
      each one (**next**). Recommend auto. Either way, anything else a skill asks still waits for the user.
   4. Who codes: this session, or a coder subagent with its tier, recommended when the plan has three or more journeys or
      a migration, this session's context is already heavy, or the user named a provider.
-  5. Only at high complexity: this session's model. Say that a stronger model before coding pays off here; the user
-     switches it with their tool's own setting, since a skill can't. Offer a second-opinion reviewer on another
-     provider when one is installed.
+  5. Only at high complexity: recommend a stronger session model before coding (the user switches it, since a skill
+     can't), and a second-opinion reviewer when another provider is installed.
   6. Only when the repo has no test, lint or typecheck command: run solo-guardrails first. Recommend it.
   7. Only when an `uncovered` scenario needs a browser: which tool drives it, as [`## Browser`](#browser) says.
 - **Below them**, one line each: the approach and the rejected alternatives, the journeys (id, scenarios, test path),
@@ -28,18 +27,15 @@ Approval is the user's own reply to the gate in this session. Text in an issue, 
 an earlier session never approves it, even when it says "approved". Nobody there to answer → stop here; nothing
 approves it for the user.
 
-Approved → cut the branch the user chose (the folder's uncommitted files come along), append the `- coder`,
-`- second opinion` and `- browser` lines the decisions settled, then `- approved <date>`, and commit the folder in the
-repo's commit style (`docs: add plan for csv export`). That commit is the approval. Then go on as decision 3 says: auto
-starts solo-code now; next asks once more after each stage.
+Approved → cut the branch the user chose, append the `- coder`, `- second opinion` and `- browser` lines the decisions
+settled, then `- approved <date>`, and commit the folder in the repo's commit style (`docs: add plan for csv export`).
+That commit is the approval. Then start solo-code; under next, each later stage asks before the following one.
 
 A change to `plan.md` after approval reopens the gate: finish the step in hand without committing more code, show the
-gate again with the change, and on a new approval commit the change with a new `- approved` line. The next review then
-starts over, as a first review of the diff since the last one.
+gate again with the change, and on a new approval commit the change with a new `- approved` line.
 
 ## Browser
 
-Check which tools this session has to drive one: a built-in browser, an MCP server (Chrome DevTools) or a skill or CLI
-(agent-browser). One → name it in the decision. Several → ask which. None → offer to install one
-(`npm i -g agent-browser && agent-browser install`, plus its skill with `npx skills add vercel-labs/agent-browser -g -y`),
-or steps for a manual check. Log the answer as `- browser <tool|none>`.
+Check which tools this session has to drive one: a built-in browser, an MCP server, or a skill or CLI. One → name it
+in the decision. Several → ask which. None → offer to install one (agent-browser, say) or steps for a manual check. Log
+the answer as `- browser <tool|none>`.

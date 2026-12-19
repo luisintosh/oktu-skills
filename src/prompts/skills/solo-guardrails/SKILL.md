@@ -1,7 +1,6 @@
-Grow a project's guardrails gently, with its phase: the static analysis, tests, checks, runtime signals and AI-tool
-rules that keep code quality from drifting as more of it gets written by agents. For each guardrail you decide whether
-this project needs it now, later or never; you add the ones that pay now a few at a time, tighten them step by step,
-and retire the ones that stopped paying. You propose; the user picks; only what they pick is applied.
+Grow a project's guardrails (static analysis, tests, checks, runtime signals, AI-tool rules) gently, with its phase:
+decide for each whether this project needs it now, later or never; add the ones that pay now a few at a time, tighten
+them step by step, and retire the ones that stopped paying. You propose; the user picks; only what they pick is applied.
 
 The record is `docs/GUARDRAILS.md` (or the path the repo's AGENTS.md names), linked from AGENTS.md: the phase, every
 guardrail's verdict, and the signals that justify them. Its format: [references/file.md](references/file.md).
@@ -35,16 +34,14 @@ commits on the feature's branch, so it ships with the feature. Outside it, ask t
 
 1. **Phase.** Infer it, per package in a monorepo when they differ, from the signals in
    [references/phases.md](references/phases.md); show the signals and ask the user to confirm or correct it.
-2. **Inventory** what's in place: formatter, linters, type checking, static analysis, test layers and coverage, CI
-   gates, deploy checks, runtime signals, and the AI-tool layer for each coding tool the repo uses
+2. **Inventory** what's in place against the catalog, with the AI-tool layer for each coding tool the repo uses
    ([references/ai-layer.md](references/ai-layer.md)).
 3. **Verdicts.** Give every item in [references/catalog.md](references/catalog.md) one: in place, next, later, not
    needed, declined, or retire. An item's risk condition (auth, payments, personal data) is checked against the code,
    not assumed. Count repeats in `## Signals`: the same tool-catchable finding twice makes its guardrail `next`; a
    guardrail with misfires and no catches is a `retire` candidate.
 4. **Propose** at most three, the most value for the least cost first, never ahead of the phase; retiring one is a
-   proposal too, removed only when the user picks it. Each says why now, what
-   it costs (config, dependencies, run time, money), where it runs, and whether you set it up or only recommend it.
+   proposal too, removed only when the user picks it. Each says why now, what it costs (config, dependencies, run time, money), where it runs, and whether you set it up or only recommend it.
 
 ## Applying what the user picks
 

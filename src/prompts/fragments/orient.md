@@ -14,8 +14,7 @@ makes none current.
 | a current review with an open row the change introduced, or a `fail` caused by code | `solo-code`, a fix round |
 | a current review with those settled                                                 | `solo-ship`              |
 
-A request that fits this skill on purpose goes ahead whatever the stage, such as a plan review before the gate. When it
-doesn't (a "continue" that lands here, shipping before the review), say so in one line and load the skill that owns the
-stage instead; its `SKILL.md` sits in the folder next to this skill's. Commands come from `progress.md`'s `- tools:`
-line, else the repo's AGENTS.md, else its manifests; judge each by its output, not only its exit code. The base is the
-`- base` line, never a guess from `origin`.
+A request aimed at this skill goes ahead whatever the stage, such as a plan review before the gate; otherwise (a
+"continue" that lands here, shipping before the review) say so in one line and load the skill that owns the stage, from
+the folder next to this skill's. Commands come from `progress.md`'s `- tools:` line, else the repo's AGENTS.md, else its
+manifests. The base is the `- base` line, never a guess from `origin`.

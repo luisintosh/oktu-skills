@@ -4,10 +4,9 @@ A feature's state lives in the repo while it's built, in `docs/features/<slug>/`
 names), and nowhere else: not in PR bodies, PR comments or tickets. It holds two files.
 
 - **`plan.md`**: `## Spec` (what and why, the `@S<n>` scenarios, the complexity) and `## Plan` (approach, journeys, what
-  no test covers). Written by solo-plan; any later change to it reopens the gate.
-- **`progress.md`**: `## Request`, then log lines, then `## Review` (the findings table) and `## QA` (the verdicts). Add
-  log lines at the end of the log, above `## Review`; never rewrite earlier ones. Each exists because a later step reads
-  it:
+  no test covers). Written by solo-plan.
+- **`progress.md`**: `## Request`, then log lines, then `## Review` (the findings table) and `## QA` (the verdicts). Log
+  only these lines, appended above `## Review`; never rewrite earlier ones:
 
 ```text
 - base <branch the PR targets>
@@ -27,6 +26,5 @@ names), and nowhere else: not in PR bodies, PR comments or tickets. It holds two
 ```
 
 `n/a` stands for a command the repo doesn't have. Commit the folder at each milestone, in the repo's commit style: the
-approval, each passing journey with its code, each review, each fix round. The approval commit adds both files with the
-`- approved` line; a later commit touching `plan.md` needs a new `- approved` line before more code. solo-ship deletes
-the folder in the feature's last commit.
+approval, each passing journey with its code, each review, each fix round. A commit that changes `plan.md` after
+approval needs a new `- approved` line before more code. solo-ship deletes the folder in the feature's last commit.

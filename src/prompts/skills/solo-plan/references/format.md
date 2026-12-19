@@ -34,8 +34,8 @@ from outside the system, through an API, a CLI or the UI, so a test or an outsid
   database), each naming the exact place to do it. `None.` when there is nothing.
 - `### Rollout`, when `docs/GUARDRAILS.md` puts the project at `released` or later: the flag it ships behind, how a
   migration rolls back, and what to watch once it's live.
-- A fenced YAML block whose first key is `journeys:`, with a one-line test sketch per scenario under it: what to call,
-  the setup and what to assert, never how to build it.
+- A fenced YAML block whose first key is `journeys:`, then a bullet list with a one-line test sketch per scenario: what
+  to call, the setup and what to assert, never how to build it.
 
 ```yaml
 journeys:
@@ -46,6 +46,8 @@ journeys:
 uncovered: [S5]
 ```
 
+- S1: call `exportAccounts(org)` with two accounts; assert two quoted CSV rows.
+
 A journey is one test file that proves a group of scenarios through the public boundary: an exported API, a CLI, an HTTP
 handler, a golden file, or an integration or e2e suite already in the repo. Pick the cheapest of those that can fail the
 scenario's Then; a unit test of an internal helper doesn't count. A Then about what the client holds or sends fails only
@@ -54,7 +56,5 @@ three the most; justify each extra one in a line. `command` runs that one file, 
 new test dependency, such as Playwright, is named in the plan, and approving the gate approves it.
 
 `uncovered` lists scenarios no test can reasonably reach, often a UI path; solo-review's outside checks exercise them.
-Every scenario is claimed, by a journey or as uncovered.
-
-Leave out file-by-file steps, reading lists and done-when lines. The coder explores the code itself, and the scenarios
-are the bar.
+Every scenario is claimed, by a journey or as uncovered. Leave out file-by-file steps, reading lists and done-when lines:
+the scenarios are the bar.

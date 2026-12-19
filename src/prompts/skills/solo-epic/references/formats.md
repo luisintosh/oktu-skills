@@ -95,7 +95,7 @@ the roadmap, `file:line`, issues — instead of pasting it.>
 
 ## Data model
 
-Defined in the roadmap's [Data model](../roadmap.md#data-model). This feature:
+Defined in the roadmap's Data model (the epic's, once filed). This feature:
 
 - creates `Schedule` (id, user_id, run_at)
 - changes `User`: adds `timezone`

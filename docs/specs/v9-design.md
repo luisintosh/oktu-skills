@@ -46,6 +46,29 @@ listed below and win over any older wording in this document.
 - **Resume**: orient also finds an uncommitted, not yet approved folder; a rebase makes no review current.
 - **No `- how:` lines**: solo-ship writes How it works from the diff.
 
+## Revisions from the simplification review
+
+Measured against this spec first, then against what a frontier model does unprompted. The guardrails catalog keeps every
+field per item (phase, needed and not-needed when, where it runs, cost, set up or recommend), and solo-feedback and
+solo-guardrails keep the shared report.
+
+- **Red for a new module**: take the behavior out and keep stubs so the test loads; the red fails on an assertion.
+- **solo-code**: orients from `references/orient.md` only when it arrives without a handover; a fix round runs the tests
+  fix-rounds.md names; a report that leaves a journey without a green logs `- attempt <n>`; a coder subagent replies
+  with the report without Next; the session reverts a coder's change to `plan.md`.
+- **plan.md**: the test sketches are a bullet list after the `journeys:` block. After approval solo-code starts; under
+  next, each later stage asks before the following one.
+- **solo-review**: reviewers get a one-line boundary (the running session keeps the full one in swarm.md); the `## QA`
+  format lives in swarm.md, which writes it; the re-review reads the brief's checks when there's no `- fix` line and
+  runs the full `test` when the round's checks didn't; the design lens decides which outside sites join a finding and
+  which become a `Tech debt:` minor, and a pattern starts at the third site.
+- **solo-ship**: `references/local.md` is gone (step 6 holds it); a filed follow-up keeps its ticket link in the row and
+  is never offered again; a resume after the removal commit reads `progress.md` from that commit's parent.
+- **solo-feedback** skips comments that open with `Written by`. A tracker works without a remote.
+- **solo-epic** follows the outward-text rules; drafts live in the conversation, with no roadmaps folder.
+- **Fragments**: `doc-style.md` folds into solo-code's `docs.md`; boundaries, tracker, orient and feature-folder say
+  each rule once, with one product example at most.
+
 ## Why
 
 v8 runs a feature through one commander skill (`solo-task`) that briefs a separate coder shadow on its own model, keeps

@@ -3,7 +3,8 @@ without the feature's folder, and open a pull request a reviewer can read in a f
 
 {{include:fragments/orient.md}}
 
-No folder: when the last commit on the branch removed it, its message holds the PR body, so resume at Publish. A branch
+No folder: when the last commit on the branch removed it, its message holds the PR body and its parent still holds
+`progress.md` (`git show HEAD~1:<folder>/progress.md`), so resume at Publish. A branch
 that never had one ("open a PR for this branch"): draft the body from the diff and the commits, skip the checklist and
 the look back, and say in the body that no plan or gate ran.
 
@@ -11,9 +12,8 @@ the look back, and say in the body that no plan or gate ran.
 
 ## Steps
 
-1. **Check.** Run the checklist in [references/checklist.md](references/checklist.md) against `progress.md` and git
-   ([references/folder.md](references/folder.md)). A failing item → stop, name it and what fixes it, and hand back to
-   the skill that owns it. Nothing ships past a failed item.
+1. **Check.** Run the checklist in [references/checklist.md](references/checklist.md) against `progress.md`
+   ([references/folder.md](references/folder.md)) and git. Nothing ships past a failed item.
 2. **Look back.** Run solo-guardrails' session review (its `SKILL.md` sits next to this skill's) while the folder is
    still here. It records its signals and brings back at most two proposals.
 3. **Decide, once.** One numbered list, a recommendation on each, worded so "yes" accepts them all:
@@ -31,8 +31,9 @@ the look back, and say in the body that no plan or gate ran.
 5. **Remove the folder** in one last commit whose message body is the PR body (`docs: remove the csv export plan`). The
    spec's durable parts live there and in the PR from now on.
 6. **Publish.** With a remote: push and open the PR against the `- base` branch, ready or draft as the user chose.
-   Without one: [references/local.md](references/local.md). Never merge, approve or close it, and never push to the
-   default branch.
+   Without one, or when the user wants no PR: end with "`feat/<slug>` is ready to merge locally" and the command
+   (`git merge --squash feat/<slug>` from `<base>`), which you don't run. Never merge, approve or close it, and never
+   push to the default branch.
 
 A pull, merge or rebase that brings in others' commits before you push: run `install` and `build` from the `- tools:`
 line, then the journey commands, before going on.
