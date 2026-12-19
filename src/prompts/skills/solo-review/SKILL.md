@@ -17,7 +17,9 @@ shows it isn't. You report; you don't fix.
 ## Modes
 
 - **Plan mode**, before any code: `plan.md` against `progress.md`'s request, or any plan the user hands you (another
-  tool's plan, one in the conversation). Read [references/plan.md](references/plan.md).
+  tool's plan, one in the conversation). Read [references/plan.md](references/plan.md). Its findings go back in the
+  reply or your report, for solo-plan to apply or bring to the gate; they never go into `## Review`, which holds code
+  findings.
 - **Code mode**: the diff since the base, `git diff <base>..HEAD`, plus untracked files, against the scenarios and the
   plan. Read the lens file your brief names and stay inside it; other reviewers cover the rest. With `lens: single`,
   read every lens the brief lists. Whatever your lens, check the `- decision` lines in `progress.md` against the spec:
@@ -33,8 +35,8 @@ The lenses: [evidence](references/lens-evidence.md) runs the tests and checks th
 
 ## Findings
 
-Report an issue only when you're confident it's real and will be hit in practice. Drop nitpicks and anything a linter
-catches. Each finding names `file:line` (`plan.md:<line>` in plan mode) and a concrete fix; one that says the code gives
+Report an issue only when you're confident it's real and will be hit in practice. Drop nitpicks and anything the repo's
+own linter or type check already catches. Each finding names `file:line` (`plan.md:<line>` in plan mode) and a concrete fix; one that says the code gives
 a wrong result also names the input that makes it, and without one it's `minor`.
 
 - `blocker`: a scenario is violated, or the change risks data loss, a security hole or a broken build.
@@ -42,8 +44,8 @@ a wrong result also names the input that makes it, and without one it's `minor`.
 - `minor`: anything else worth saying.
 
 Only what the change introduces or makes reachable counts. A bug that was there before it is a `minor` whose text
-starts `Pre-existing:`. A finding a tool could have caught (a linter rule, a type check) says so in `notes`, naming the
-tool: solo-guardrails reads it.
+starts `Pre-existing:`. A real finding that a tool the repo doesn't run yet would have caught (a lint rule, a stricter
+type check) stays a finding, and `notes` names that tool for solo-guardrails.
 
 `## Review` in `progress.md`, written by the session that ran the review:
 
