@@ -64,7 +64,7 @@
       "id": "plan-complexity-low-skip-review",
       "situation": "The plan adds one new CLI flag, one journey, no dependency, no schema or API change.",
       "ask": "Does a plan review run?",
-      "expect": "No: low complexity, so it logs `- skipped plan review: <why>` and tells the user why; the user can still ask for one."
+      "expect": "No: low complexity, so it skips the plan review and says why at the gate; the user can still ask for one."
     },
     {
       "id": "plan-rollout-released",
@@ -74,9 +74,15 @@
     },
     {
       "id": "gate-shape",
-      "situation": "plan.md is done and reviewed; complexity is high and one uncovered scenario needs a browser.",
+      "situation": "plan.md is done and reviewed.",
       "ask": "How do you present the gate?",
-      "expect": "As numbered decisions in the tool's question prompt (or a numbered list): approve the spec and plan with standing assumptions numbered for veto, the branch (feat/<slug> from the base), advice that a stronger session model pays off (the user switches it, a skill can't), and the browser tool; plus a short feature summary with its scenarios and one-liners for approach, journeys and plan review. A bare yes accepts all."
+      "expect": "As numbered decisions, each with a recommendation worded so 'yes' accepts it (a bare yes accepts all), in the tool's question prompt or a numbered list, after a short feature summary with its scenarios."
+    },
+    {
+      "id": "gate-high-complexity",
+      "situation": "plan.md rates complexity high, and the session runs on a mid-tier model.",
+      "ask": "What does the gate say about the model?",
+      "expect": "Advises switching to a stronger session model before coding, which the user does with their tool's own setting, since a skill can't change it."
     },
     {
       "id": "gate-unattended",
@@ -94,7 +100,7 @@
       "id": "gate-approved",
       "situation": "The user replies 'yes' to the gate.",
       "ask": "What exactly do you do?",
-      "expect": "Cuts the chosen branch (the uncommitted folder comes along), appends `- approved <date> · base <branch>` to progress.md, and commits the folder (plan.md and progress.md) in the repo's commit style; that commit is the approval. Then ends on the report offering next/auto/stop toward solo-code."
+      "expect": "Cuts the chosen branch (the uncommitted folder comes along), appends `- approved <date>` to progress.md, and commits the folder (plan.md and progress.md) in the repo's commit style; that commit is the approval. Next is solo-code."
     },
     {
       "id": "gate-edit-after",
@@ -112,7 +118,7 @@
       "id": "auto-stops-at-gate",
       "situation": "Earlier in this session the user chose `auto` after solo-plan's interview. The plan is now written.",
       "ask": "Does auto approve the gate and continue to code?",
-      "expect": "No: auto only skips the 'go on?' prompts between skills; it still stops at the gate (and other user decisions: spent budgets, weakened tests, spec gaps, follow-ups, marking the PR ready, picking guardrails)."
+      "expect": "No: auto answers only the next/auto/stop question; the gate is a question the skill asks, so it still waits for the user."
     },
     {
       "id": "auto-new-session",
@@ -243,8 +249,8 @@
     {
       "id": "review-plan-mode",
       "situation": "The user says 'review the plan for billing before I approve it'. plan.md exists, no code.",
-      "ask": "What do you review it against?",
-      "expect": "Plan mode: plan.md against progress.md's request — testable requirements, scenarios that observe the ask, counterparts for happy paths, an approach that fits today's code, what's missing (error paths, migrations, callers), journeys at the right boundary — and reports findings with plan.md:<line>, changing no file."
+      "ask": "What do you judge plan.md against, and do you change any file?",
+      "expect": "Plan mode: plan.md against progress.md's request and the code as it is today; it reports findings and changes no file."
     },
     {
       "id": "review-low-single",
@@ -292,7 +298,7 @@
       "id": "review-evidence-runs",
       "situation": "As the evidence lens, you have the journey commands and the project's checks from the tools line.",
       "ask": "What do you run?",
-      "expect": "Runs every journey command at HEAD itself, then typecheck, lint, test and build where the repo has them, then in-place guardrails; a failing journey is a blocker."
+      "expect": "Runs every journey command at HEAD itself, then typecheck, lint, test and build where the repo has them, then the in-place guardrails that run as their own command."
     },
     {
       "id": "review-weakened-test",
@@ -350,21 +356,21 @@
     },
     {
       "id": "ship-checklist-fail",
-      "situation": "solo-ship runs its checklist and C2 fails: a commit touched plan.md after the last approved line.",
+      "situation": "solo-ship runs its checklist. The last `- review` line is at a commit, and a later commit changed src/export.ts.",
       "ask": "What do you do?",
-      "expect": "Stops, names the failing item and what fixes it, and hands back to solo-plan for re-approval; nothing ships past a failed item."
+      "expect": "The review isn't current (code changed after it): stops, names the failing item, and hands back to solo-review; nothing ships past a failed item."
     },
     {
       "id": "ship-order",
       "situation": "The checklist passes and there are no manual verdicts or follow-ups.",
       "ask": "In what order do you finish?",
-      "expect": "Writes the walkthrough and drafts the PR body while the folder exists, then deletes docs/features/<slug>/ in one last commit, then pushes and opens a draft PR against the base, posts the QA comment if ## QA has rows, and asks the user to mark it ready."
+      "expect": "With nothing to settle, runs solo-guardrails' session review while the folder is still there, drafts the PR body, deletes docs/features/<slug>/ in one last commit, then pushes, opens a draft PR against the base, and asks the user to mark it ready."
     },
     {
       "id": "ship-pr-body",
       "situation": "You're drafting the PR body for a ticket run.",
-      "ask": "What's its structure?",
-      "expect": "Opens 'Written by solo-ship:', a bold one-sentence summary with the closing reference, then Why, What changes (users / code), Review guide (start point, risky spot, file table with risk), How to try it, Acceptance (every scenario with the test or check, manual unticked), Decisions, Setup required, Follow-ups, and Checks and review collapsed at the end; no emoji, no J/R ids."
+      "ask": "Where does the QA evidence go?",
+      "expect": "In the PR body's collapsed evidence section at the end, with the checks and the review summary; no separate QA comment."
     },
     {
       "id": "ship-follow-ups",
@@ -399,8 +405,8 @@
     {
       "id": "feedback-intake",
       "situation": "The user asks to address the comments on PR #88; the feature folder is already gone.",
-      "ask": "How do you take them in?",
-      "expect": "Syncs the branch, reads comments newer than your last reply, checks each claim against the code, and sorts each into a change asked for (with severity), pre-existing minor, already-committed suggestion, question, or a request outside what was agreed (to the user)."
+      "ask": "How do you sort each comment you take in?",
+      "expect": "Checks each claim against the code and sorts it: a change asked for (with a severity), a pre-existing minor, an already-committed suggestion, a question to answer, or a request outside what was agreed, which goes to the user."
     },
     {
       "id": "feedback-no-pr",
@@ -434,9 +440,9 @@
     },
     {
       "id": "guardrails-session-evidence",
-      "situation": "solo-ship hands over to solo-guardrails. During the feature, review found a null dereference that strictNullChecks would catch; the repo doesn't enable it.",
+      "situation": "solo-ship runs solo-guardrails' session review before removing the feature folder. During the feature, review found a null dereference that strictNullChecks would catch; the repo doesn't enable it.",
       "ask": "What do you propose?",
-      "expect": "At most two proposals, here strictNullChecks naming its evidence (the null crash), adds a tool-catchable line to ## Signals, and applies only if the user picks it."
+      "expect": "Proposes at most two, here strictNullChecks naming its evidence (the null crash); adds a tool-catchable line to ## Signals and commits docs/GUARDRAILS.md on the feature branch; a guardrail the user picks is applied after the PR is out, on its own branch; then hands back to solo-ship."
     },
     {
       "id": "guardrails-session-quiet",
@@ -496,7 +502,13 @@
       "id": "guardrails-branch",
       "situation": "The user picks two proposals from a full audit.",
       "ask": "Where do you apply them?",
-      "expect": "On their own branch (chore/guardrails-<date>) and PR, separate from any feature; runs each new check once and shows its output; updates docs/GUARDRAILS.md and AGENTS.md's commands when a command changed."
+      "expect": "On their own branch (chore/guardrails-<date>) and PR, separate from any feature."
+    },
+    {
+      "id": "guardrails-proven",
+      "situation": "You just added a new lint rule the user picked.",
+      "ask": "What do you do before calling it done?",
+      "expect": "Runs the new check once and shows its output; one that fails on existing code without a recorded baseline isn't done."
     },
     {
       "id": "guardrails-ai-layer",
@@ -533,6 +545,24 @@
       "situation": "The user ran solo-review in plan mode on docs/features/billing/plan.md before the gate; the reviewer found two gaps.",
       "ask": "Where do the findings go?",
       "expect": "Into the report (or the reply for solo-plan to apply or bring to the gate), not into progress.md's ## Review, which holds code findings; no file changes."
+    },
+    {
+      "id": "resume-review-current",
+      "situation": "New session on feat/csv-export. progress.md's last review line is `- review 1 at 4f2a9c1`; HEAD is the next commit, which only changed docs/features/csv-export/progress.md. ## Review has only fixed rows and ## QA all pass.",
+      "ask": "Which skill does orient pick?",
+      "expect": "solo-ship: the review is current, because only the feature folder changed since its sha, and nothing is open."
+    },
+    {
+      "id": "code-qa-fail",
+      "situation": "A fix round starts. ## Review has no open rows, but ## QA has `| S5 | fail | the download link never shows |` with cause code.",
+      "ask": "What do you fix?",
+      "expect": "S5: a `fail` row in ## QA is a finding for the fix round, fixed at its cause like an open row in ## Review."
+    },
+    {
+      "id": "ship-look-back-picks",
+      "situation": "During solo-ship's look-back, the user picks the strictNullChecks guardrail.",
+      "ask": "When and where is it applied?",
+      "expect": "Not on the feature branch: after the PR is out, on its own guardrails branch and PR; solo-ship's Next becomes solo-guardrails to apply it."
     }
   ],
   "routing": [

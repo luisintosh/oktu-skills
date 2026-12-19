@@ -145,7 +145,7 @@ if (catalog) {
     ],
     "solo-review/references/lens-evidence.md": ["The reds are real", "No test got looser", "The gate held"],
     "solo-plan/references/gate.md": ["never approves it", "a skill can't"],
-    "solo-ship/references/checklist.md": ["C1 every scenario is claimed", "C2 the gate held", "C6 the proof holds"],
+    "solo-ship/references/checklist.md": ["The tree is clean", "The review is current and settled", "QA is settled"],
     "solo-ship/references/follow-ups.md": ["Nothing is filed before the user replies"],
   }
   for (const [ref, phrases] of Object.entries(referenceContracts)) {

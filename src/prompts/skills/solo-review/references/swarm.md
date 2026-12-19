@@ -23,8 +23,8 @@ Read `git diff --stat <base>..HEAD`, the untracked files, the plan's journeys an
   as [subagents.md](subagents.md) says, with the correctness and security lenses.
 
 Each brief, in its spawn call: solo-review's absolute `SKILL.md` path, the slug and folder, the base, `lens: <name>`,
-and on re-review the rows it rechecks and the sha of the last `- review` line; then that it reports, changes no file and
-starts no subagents. Tier from the complexity, as subagents.md says. Tell the user the choice in one line:
+and on re-review the rows it rechecks and the sha of the last `- review` line. Tier from the complexity, as
+subagents.md says. Tell the user the choice in one line:
 `→ review: 4 lenses in parallel (evidence, correctness, design, security) on standard/high: 14 files, 3 journeys`.
 
 ## Merge the lenses
@@ -52,7 +52,8 @@ starts no subagents. Tier from the complexity, as subagents.md says. Tell the us
   open → a second fresh reviewer with `lens: security`, in the same turn, gets the security rows. A failed outside check
   → a fresh outside reviewer rechecks the scenarios that failed and those the fix diff could change. Write the results
   into the rows and log the review.
-- **Budget:** four fix rounds, each with its re-review, and three outside-check cycles. A row still open after two
+- **Budget**, for every skill that runs fix rounds: four fix rounds, each with its re-review, and three outside-check
+  cycles. A row still open after two
   rounds goes to the user, and so does whatever is open once the budget is spent: another round on a stronger tier,
   `deferred` or `dropped`.
 - **A change after a reopened gate** is reviewed as a first review, on the diff since the last review, with the budget

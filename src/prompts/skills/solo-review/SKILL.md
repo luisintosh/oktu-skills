@@ -76,7 +76,8 @@ headline: <one plain sentence for the user>
 
 {{include:fragments/report.md}}
 
-Only the session that ran the review writes this report; its What changed becomes the findings by severity. Next: **solo-code** for a fix round
-while a row the change introduced is open, else **solo-ship**; in plan mode, back to solo-plan's gate.
+Only the session that ran the review writes this report; its own section is **Findings**, by severity. Next:
+**solo-code** for a fix round while a row the change introduced is open or a `fail` in `## QA` has a cause in code, else
+**solo-ship**; in plan mode, back to solo-plan's gate.
 
 {{include:fragments/boundaries.md}}

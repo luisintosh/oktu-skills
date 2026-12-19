@@ -8,15 +8,14 @@ guardrail's verdict, and the signals that justify them. Its format: [references/
 
 ## Two modes
 
-- **Session review**: right after a feature ships (solo-ship hands over), or when the user asks "what should we add after
-  this?". Look back at this feature only.
+- **Session review**: solo-ship runs it before it removes the feature's folder, or the user asks "what should we add
+  after this?". Look back at this feature only.
 - **Full audit**: when the user asks about linters, CI, tests, code quality or conventions, or runs `/solo-guardrails`
   with no feature behind it.
 
 ## Session review
 
-Read what the feature went through: this session, or the `progress.md` the folder's removal commit deleted
-(`git show <that commit>^:docs/features/<slug>/progress.md`). Look for evidence only:
+Read what the feature went through: this session and its `progress.md`. Look for evidence only:
 
 - a finding a tool would have caught (the reviewers name these in their notes), a check that failed late, a flaky test;
 - a convention the coder had to guess; a fix round a type check or a test layer would have prevented;
@@ -25,9 +24,10 @@ Read what the feature went through: this session, or the `progress.md` the folde
 
 Add one line per piece of evidence to `## Signals`. Propose at most two guardrails, each naming its evidence ("@S3's
 null crash: `strictNullChecks` catches this"), from the catalog. A phase change → suggest a full audit. A declined item
-comes back only with new evidence, saying when it was declined. No evidence → say "No new guardrails from this feature"
-in one line, add nothing, and stop. Commit the file on the feature's branch when only `## Signals` changed or the user
-declined everything.
+comes back only with evidence from a session after its decline, saying when and why it was declined, so the user can weigh that reason against the new evidence. No evidence → say "No new guardrails from this feature"
+in one line, add nothing, and stop. Inside solo-ship, commit the `docs/GUARDRAILS.md` change (signals, declines) on the
+feature's branch, so it ships with the feature, and hand back to solo-ship; the guardrails the user picked are applied
+once the PR is out. Outside it, the change goes on the guardrails branch below.
 
 ## Full audit
 
@@ -40,7 +40,8 @@ declined everything.
    needed, declined, or retire. An item's risk condition (auth, payments, personal data) is checked against the code,
    not assumed. Count repeats in `## Signals`: the same tool-catchable finding twice makes its guardrail `next`; a
    guardrail with misfires and no catches is a `retire` candidate.
-4. **Propose** at most three, the most value for the least cost first, never ahead of the phase. Each says why now, what
+4. **Propose** at most three, the most value for the least cost first, never ahead of the phase; retiring one is a
+   proposal too, removed only when the user picks it. Each says why now, what
    it costs (config, dependencies, run time, money), where it runs, and whether you set it up or only recommend it.
 
 ## Applying what the user picks
@@ -62,7 +63,7 @@ On its own branch (`chore/guardrails-<date>`) and PR, separate from any feature:
 
 {{include:fragments/report.md}}
 
-For this skill, What changed lists the verdicts that moved and what was applied; Proof becomes each new check's first
-run. Next is **stop**.
+Your own sections: **Verdicts** that moved, **Applied**, and each new check's **first run**. Next is **stop**; inside
+solo-ship, hand back to it instead of reporting.
 
 {{include:fragments/boundaries.md}}

@@ -59,24 +59,23 @@ or security, changes behavior callers rely on (a public API, a wire format), or 
 one journey or a change across layers; `low` otherwise. Every later skill reads it: the reviewers it starts, the tiers
 of subagents, the advice on your own model.
 
-Before the gate: every requirement has a scenario and every scenario traces to a requirement; every scenario is claimed
-by a journey or listed in `uncovered`; `plan.md` describes the current state, with no history in it.
+Before the gate: every requirement has a scenario and every scenario traces to a requirement, and `plan.md` describes
+the current state, with no history in it.
 
 ## Plan review
 
 For medium or high complexity, or when the user asks, start a plan reviewer: solo-review in plan mode, a fresh subagent
 ([references/subagents.md](references/subagents.md)), judging `plan.md` against `progress.md`'s request. Apply the
-findings you agree with and bring the rest to the gate. Otherwise log `- skipped plan review: <why>` and say why.
+findings you agree with and bring the rest to the gate. Otherwise say at the gate why it was skipped.
 
 ## Gate
 
 Show the gate as [references/gate.md](references/gate.md) says and wait. Approval is the user's own reply in this
-session. On approval: cut the branch, add `- approved <date> · base <branch>`, commit the folder. No code before that
-commit.
+session. On approval: cut the branch, add `- approved <date>`, commit the folder. No code before that commit.
 
 {{include:fragments/report.md}}
 
-For this skill, the report's What changed and Proof become the spec summary and the gate's decisions, and Next is
-**solo-code**, after approval.
+For this skill the gate is the report: its own sections are the feature summary and the decisions, and Next is
+**solo-code**, once the user approves.
 
 {{include:fragments/boundaries.md}}

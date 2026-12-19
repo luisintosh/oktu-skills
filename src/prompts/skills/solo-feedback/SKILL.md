@@ -31,7 +31,7 @@ and its answers in replies; nothing else records it.
 4. **Fix.** The items to fix are solo-code's fix round, each with the reviewer's words verbatim, in this session or its
    coder subagent, tests run as its fix rounds do. When the round held a blocker or major, a solo-review re-review,
    `lens: single`, on the diff since the sha from step 1; a security item adds a `lens: security` reviewer in the same
-   turn. Up to four rounds; what's still open after them goes to the user. The coder pushing back on an item the user
+   turn. The fix-round budget is solo-review's; what's still open after it goes to the user. The coder pushing back on an item the user
    said to fix → ask the user before anything about it is posted.
 5. **Close.** Push. With a PR, reply in each thread taken in, and leave resolving threads to the reviewer. Edit the PR
    description only where a fix made it untrue. A new follow-up gets the user's call (ticket or drop) and, once filed,
@@ -47,8 +47,8 @@ saw at step 3. A reviewer pushing back a second time on the same reply goes to t
 
 {{include:fragments/report.md}}
 
-For this skill, the report's What changed lists each item with what was done: fixed, pushed back, deferred, dropped or
-answered, then the replies posted and what's still open. Proof becomes the checks that ran. Next is **stop**, or
-**solo-guardrails** when a fixed item is one a tool would have caught.
+Your own sections: **Items**, each with what was done (fixed, pushed back, deferred, dropped or answered), **Replies
+posted**, and **Checks** that ran. Next is **stop**, or **solo-guardrails** when a fixed item is one a tool would have
+caught.
 
 {{include:fragments/boundaries.md}}

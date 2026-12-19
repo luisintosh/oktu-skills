@@ -12,7 +12,7 @@ names), and nowhere else: not in PR bodies, PR comments or tickets. It holds two
 - base <branch the PR targets>
 - tools: forge gh · tracker linear (mcp) · install … · dev … · test … · test_file … · lint … · typecheck … · build …
 - browser <tool|none>
-- approved <date> · base <branch>
+- approved <date>
 - proof J1 red · exit 1 · <the failure line>
 - proof J1 green · <pass count> · at <sha>
 - attempt <n>: <why the last one failed>
@@ -21,8 +21,6 @@ names), and nowhere else: not in PR bodies, PR comments or tickets. It holds two
 - fix <n> at <sha>: R1 fixed · R3 rebutted: <reason> · checks: <command>: exit <code>, …
 - how: <file:symbol: its part> · …
 - try S<n>: <the command or steps, and what shows>
-- skipped plan review: <why>
-- user: <a call the user made>
 ```
 
 `n/a` stands for a command the repo doesn't have. Commit the folder at each milestone, in the repo's commit style: the

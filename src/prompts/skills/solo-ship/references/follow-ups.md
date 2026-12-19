@@ -1,8 +1,5 @@
 # Follow-ups
 
-**Setup.** Read the plan's `### Setup` and the `## Configuration` section of each README the diff touched. Anything
-beyond `None.` goes in the PR body's `## Setup required`, naming where it came from.
-
 **The candidates:** each `deferred` row, each open `Pre-existing:` or `Tech debt:` minor in `## Review`, and each
 `waived` scenario in `## QA`. Show them as numbered decisions, per item what's left, why it isn't done here, and a
 recommended call, worded so "yes" accepts every recommendation:

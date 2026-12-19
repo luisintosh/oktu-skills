@@ -111,21 +111,33 @@ const featureDir = (ws: string, slug: string) => path.join(ws, FEATURES_DIR, slu
 
 const read = (file: string) => fs.readFile(file, "utf8").catch(() => "")
 
-/** The stage a feature folder shows, as the skills' orient step reads it (fragments/orient.md). */
-export function stageOf(plan: string, progress: string, head: string): string {
+/**
+ * The stage a feature folder shows, as the skills' orient step reads it (fragments/orient.md). `current(sha)` says
+ * whether a review at that sha is current: at HEAD, or only the feature folder changed since.
+ */
+export function stageOf(plan: string, progress: string, current: (sha: string) => boolean): string {
   if (!/^- approved /m.test(progress)) return "plan"
   const journeys = [...plan.matchAll(/^\s*- id: (J\d+)/gm)].map((m) => m[1]!)
   if (journeys.some((j) => !new RegExp(`^- proof ${j} green`, "m").test(progress))) return "code"
-  const reviewed = [...progress.matchAll(/^- review \d+ at ([0-9a-f]+)/gm)].some((m) => head.startsWith(m[1]!))
+  const last = [...progress.matchAll(/^- review \d+ at ([0-9a-f]+)/gm)].at(-1)?.[1]
   const open = /^\|\s*R\d+\s*\|[^\n]*\|\s*open\s*\|/m.test(progress)
-  return reviewed && !open ? "ship" : "review"
+  const failed = /^\|\s*@?S\d+\s*\|\s*fail\s*\|/m.test(progress)
+  return last && current(last) && !open && !failed ? "ship" : "review"
+}
+
+/** A review at `sha` is current when nothing outside the feature folder changed since. */
+function currentIn(ws: string): (sha: string) => boolean {
+  return (sha) => {
+    const r = sh("git", ["diff", "--name-only", sha, "HEAD", "--", ".", `:!${FEATURES_DIR}`], ws)
+    return r.code === 0 && !r.stdout.trim()
+  }
 }
 
 function featureStage(ws: string, slug: string | undefined): Promise<string> {
   if (!slug) return Promise.resolve("no feature")
   const dir = featureDir(ws, slug)
   return Promise.all([read(path.join(dir, "plan.md")), read(path.join(dir, "progress.md"))]).then(([plan, progress]) =>
-    progress ? stageOf(plan, progress, sh("git", ["rev-parse", "HEAD"], ws).stdout.trim()) : "no feature",
+    progress ? stageOf(plan, progress, currentIn(ws)) : "no feature",
   )
 }
 
@@ -154,7 +166,7 @@ async function setup(stage: Stage): Promise<{ ws: string; base: string }> {
   const log = (line: string) => fs.appendFile(path.join(feature!, "progress.md"), `${line}\n`)
   if (stage.approve) {
     if (!feature) throw new Error(`${stage.id}: approve needs a slug`)
-    await log(`- approved ${new Date().toISOString().slice(0, 10)} · base main`)
+    await log(`- approved ${new Date().toISOString().slice(0, 10)}`)
     commit(ws, `docs: add plan for ${stage.slug}`)
   }
   // What the coder would have logged: each journey seen red before the code, then green at the commit that holds it.

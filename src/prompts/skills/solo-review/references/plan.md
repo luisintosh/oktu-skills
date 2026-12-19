@@ -1,7 +1,6 @@
 # Plan review
 
-Check the spec against the request, then the plan against the spec and the code as it is today. You report and change
-no file, and start no subagents.
+Check the spec against the request, then the plan against the spec and the code as it is today.
 
 **Spec**
 

@@ -52,8 +52,8 @@ solodev targets top-tier models on Claude Code, Codex and Cursor. Keep it that w
 - **Capability, not product.** A prompt names the tracker, forge or provider generically, with one example at most.
 - **One session, fresh reviewers.** The session the user talks to does the work; reviewers are always fresh generic
   subagents that change no file; a coder subagent, on any provider, is optional. No shadow agents.
-- **The user decides.** A new pause for the user goes in the report fragment's list of where auto stops; nothing
-  approves the gate or merges for them.
+- **The user decides.** Auto answers only the next · auto · stop question; every other question a skill asks waits for
+  the user. Nothing approves the gate or merges for them.
 - **No new stage or skill** unless the stage evals show it pays for itself.
 - **No model ids.** Subagents get a tier (`fast`, `standard`, `deep`) from the plan's complexity, which the session maps
   to its provider's models.

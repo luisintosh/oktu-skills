@@ -42,16 +42,16 @@ work, and loses the thread when its context fills up. solodev gives top models w
 ## How it works
 
 ```text
-solo-plan ──▶ GATE ──▶ solo-code ⇄ solo-review ──▶ solo-ship ──▶ solo-guardrails
- (plan.md)  (you approve) (tests+code) (fresh reviewers) (PR ready)  (what to add next)
-                              ▲
+solo-plan ──▶ GATE ──▶ solo-code ⇄ solo-review ──▶ solo-ship ──▶ PR ready
+ (plan.md)  (you approve) (tests+code) (fresh reviewers)    │ looks back with
+                              ▲                             └ solo-guardrails
                               └── solo-feedback ◀── your reviewers' comments
 ```
 
 One session, on the model you picked, does the work. Only reviewers always run in fresh subagents, so the code is never
-judged by the context that wrote it. Each skill ends on a short report (what changed, the proof, what needs you, what's
-next) and offers **next**, **auto** (run the rest without asking) or **stop**. Auto still stops wherever you decide: the
-gate, a spent budget, a weakened test, the follow-ups, marking the PR ready.
+judged by the context that wrote it. Each skill ends on a short report (what it did, what needs you, what's next) and
+offers **next**, **auto** (run the rest without asking) or **stop**. Auto answers only that question: everything else a
+skill asks you, from the gate to marking the PR ready, still waits for you.
 
 | Skill             | Use it when you…                                   | It leaves                                                 |
 | ----------------- | -------------------------------------------------- | --------------------------------------------------------- |
@@ -81,8 +81,8 @@ The PR description keeps what lasts: the problem, the scenarios and the decision
    looser, and that the gate held, then read the diff through lenses: correctness, security, design, UI, plus outside
    checks for scenarios no test reaches. A large or sensitive change gets one reviewer per lens, in parallel. What the
    change introduced is fixed before shipping, in budgeted fix rounds.
-4. **Ship checklist.** `solo-ship` refuses to publish until every scenario is claimed, the gate held, the review and QA
-   are settled, and every journey's proof holds at HEAD.
+4. **Ship checklist.** `solo-ship` refuses to publish until the tree is clean, the review is current and settled, and QA
+   is settled.
 
 ### Models
 
@@ -93,12 +93,12 @@ high-complexity diff can get a second-opinion reviewer from another model family
 
 ### Guardrails that grow with the project
 
-`solo-guardrails` runs after each feature ships and proposes only what that feature gave evidence for ("this null crash:
-`strictNullChecks` catches it"), at most two. Asked for a full audit, it reads the project's phase (prototype, building,
-deploying, released, operating) and gives every guardrail a verdict: in place, next, later, not needed, declined or
-retire. It covers static analysis and tests, deploy and release checks, runtime signals, and the AI-tool layer
-(AGENTS.md, path rules, hooks, permissions, project skills). It proposes three at a time, adds strict checks on new code
-first and tightens step by step, and records everything in `docs/GUARDRAILS.md`.
+`solo-guardrails` looks back at each feature before its PR goes out and proposes only what that feature gave evidence
+for ("this null crash: `strictNullChecks` catches it"), at most two. Asked for a full audit, it reads the project's
+phase (prototype, building, deploying, released, operating) and gives every guardrail a verdict: in place, next, later,
+not needed, declined or retire. It covers static analysis and tests, deploy and release checks, runtime signals, and the
+AI-tool layer (AGENTS.md, path rules, hooks, permissions, project skills). It proposes three at a time, adds strict
+checks on new code first and tightens step by step, and records everything in `docs/GUARDRAILS.md`.
 
 ## How it's built
 

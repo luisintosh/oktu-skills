@@ -1,7 +1,27 @@
 # solodev v9: skills that chain, one session, no CLI
 
-Status: approved design, not yet implemented. Written 2026-12-18, revised the same day after a second design round
-(feature folder in the repo, no-remote mode, guardrails by phase).
+Status: approved design, implemented on `feat/v9`. Written 2026-12-18, revised the same day after a second design round
+(feature folder in the repo, no-remote mode, guardrails by phase) and an adversarial prose review, whose changes are
+listed below and win over any older wording in this document.
+
+## Revisions from the prose review
+
+- **A current review.** A review is current when its `- review` line is at HEAD or at a commit after which only the
+  feature folder changed, since the review's own `progress.md` commit always moves HEAD past it.
+- **Auto** answers only the next · auto · stop question; every other question a skill asks still waits for the user.
+  There is no list of stops to keep in sync.
+- **The report** is generic: headline, In short, progress line, the skill's own sections, Needs you, Next. No State
+  line: the next skill orients from `progress.md`. For solo-plan, the gate is the report.
+- **One PR body, no walkthrough or QA comment.** The PR body gains How it works and carries the QA table in its
+  collapsed evidence section; solo-ship's report shows it.
+- **The ship checklist** keeps only what the review hasn't proven: a clean tree, a current and settled review with the
+  evidence lens in it, and settled QA. The evidence lens runs the gate's checks once.
+- **Log lines** are only those a later step reads: no `- user:` or `- skipped plan review:`, and `- approved <date>`
+  carries no base.
+- **Guardrails look back inside solo-ship**, before the folder is removed: signals and declines ship with the feature;
+  picked guardrails are applied after the PR is out, on their own branch.
+- **One home per rule**: coder-subagent triggers in the subagents fragment, fix-round budgets in solo-review.
+- **Shorter descriptions**: one "use when" sentence and one outcome sentence per skill.
 
 ## Why
 
@@ -177,18 +197,14 @@ Two modes, both in fresh adversarial subagents that change no file.
 
 ### solo-ship
 
-1. **The gate checklist**, v8's checks run from the prompt against `progress.md` and git. It refuses to ship, naming
-   what to fix, when one fails:
-   - C1: every scenario has a journey test or an outside check;
-   - C2: an approval line, no code before it, no change to `plan.md` after the last one;
-   - C4: no open finding the change introduced;
-   - C5: every outside-check verdict is `pass`, `manual` and settled with the user, or waived by the user;
-   - C6: every journey has a red line and a green line, the green at a commit whose tests haven't changed since.
-2. Settles follow-ups with the user: fix now, file a ticket, or drop.
-3. Deletes `docs/features/<slug>/` in a final commit.
-4. With a remote: pushes, opens the PR with the body below (or fills the repo's PR template with the same content),
-   posts the QA evidence as a comment, marks it ready. Without one: see [Without a remote](#without-a-remote).
-5. Next → `solo-guardrails`.
+1. **The checklist**: a clean tree, a current and settled review (the evidence lens ran the gate's checks in it), and
+   settled QA. It refuses to ship, naming what to fix, when one fails.
+2. Settles `manual` verdicts and follow-ups with the user: fix now, file a ticket, or drop.
+3. Runs solo-guardrails' session review while the folder is still there.
+4. Drafts the PR body below, then deletes `docs/features/<slug>/` in a final commit.
+5. With a remote: pushes, opens the PR as a draft, and asks the user to mark it ready. Without one: see
+   [Without a remote](#without-a-remote).
+6. Next → `solo-guardrails` when the user picked guardrails to apply, else stop.
 
 The PR body is a description, written once for people and never read back as state. It answers a human reviewer's
 questions in the order they ask them: what is this, why, where do I look, how do I try it, does it do what was asked,
@@ -414,17 +430,17 @@ Unchanged, except that drafts without a tracker stay in the conversation instead
 
 ```text
 solo-plan ──▶ GATE ──▶ solo-code ⇄ solo-review ──▶ solo-ship ──▶ solo-guardrails
- (plan.md)  (decisions,  (tests+code)  (subagents)   (checklist,    (session review)
-            branch,           ▲                       folder gone,
-            folder commit)    │                       PR ready)
+ (plan.md)  (decisions,  (tests+code)  (subagents)   (checklist,    (applies the picks)
+            branch,           ▲                       look back,
+            folder commit)    │                       folder gone,
+                              │                       PR ready)
                               └── solo-feedback ◀── outside review
 ```
 
 - Each skill ends on its report, whose Next line offers **next** (run the next skill), **auto** (run the rest without
   asking) or **stop**.
-- **Auto** skips only the "go on?" prompts between skills. It still stops at the gate, a spent budget, a weakened test,
-  a spec gap, a reviewer's or coder's question, a `manual` QA verdict, the follow-up card, marking the PR ready, and
-  picking guardrails.
+- **Auto** answers only the next · auto · stop question; every other question a skill asks (the gate, a spent budget, a
+  weakened test, the follow-ups, marking the PR ready, picking guardrails) still waits for the user.
 - The mode isn't stored; a resumed session asks again at its first handoff.
 - The host's todo tool holds the current skill's steps and, in auto, the rest of the chain; `progress.md` holds what
   must survive the session.

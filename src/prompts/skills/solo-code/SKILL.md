@@ -7,12 +7,11 @@ change up to date. Also the way back into a feature: "continue" or "resume" land
 
 - **The plan.** `plan.md`'s `## Spec` holds the scenarios, which are the bar, and `## Plan` the approach, each journey's
   test path and command, and a test sketch per scenario. Explore only where those fall short, and reuse what's there in
-  its style. No `- approved` line after the last change to `plan.md` → the gate isn't passed: hand over to solo-plan.
+  its style.
 - **No plan in the repo**, but one in the conversation, a file or a ticket: work from it with the same bar, write no
   folder, keep the proof in your report, and say in it that no gate ran.
-- **Who codes.** You do, in this session. When the plan has three or more journeys or a migration, this session's
-  context is already heavy, or the user names a provider, offer a coder subagent instead
-  ([references/subagents.md](references/subagents.md)); it plays this skill and you take its report.
+- **Who codes.** You do, in this session, unless [references/subagents.md](references/subagents.md) says to offer a
+  coder subagent.
 - **No safety net.** When the repo has no test, lint or typecheck command, suggest `/solo-guardrails` in one line. A no
   → carry on and name the gap under "Needs you".
 
@@ -49,7 +48,7 @@ that seems wrong is a question for the user.
 
 ## Fix rounds
 
-Findings arrive as rows in `progress.md`'s `## Review`: `R<n>` from review, `S<n>` for a failed outside check. Fix each
+Findings are the open rows in `progress.md`'s `## Review` (`R<n>`) and the `fail` rows in `## QA` (`S<n>`). Fix each
 at its cause, wherever that cause is, or rebut it with a one-line reason citing `file:line`. Test, log and commit as
 [references/fix-rounds.md](references/fix-rounds.md) says. Keep the change to the findings. A finding that quotes an
 outside reviewer's suggested change: apply it as written when it fixes the whole issue.
@@ -62,13 +61,13 @@ in whatever file it shows; only mention one it didn't cause. Log `- how:` (eight
 takes through your change, `file:symbol: its part`) and a `- try S<n>:` per scenario (the command or steps and data you
 used, and what shows).
 
-**Budgets:** three attempts at the implementation, an attempt being a report after which a journey has no green; four
-fix rounds. A spent budget goes to the user: retry fresh, a coder on a stronger tier, a second opinion from another
-provider, or take over.
+**Budget:** three attempts at the implementation, an attempt being a report after which a journey has no green; fix
+rounds have theirs in solo-review. A spent budget goes to the user: retry fresh, a coder on a stronger tier, a second
+opinion from another provider, or take over.
 
 {{include:fragments/report.md}}
 
-For this skill, Proof is a row per journey from the `- proof` lines. Next is **solo-review**; in a fix round, its
-re-review.
+Your own sections: **What changed** (`path`: its part), **Proof** (a row per journey: scenarios, the line it failed on
+without the code, tests passing), **Decisions I made**. Next is **solo-review**; after a fix round, its re-review.
 
 {{include:fragments/boundaries.md}}

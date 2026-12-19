@@ -103,14 +103,19 @@ describe("grade", () => {
 
 describe("stageOf", () => {
   const plan = "journeys:\n  - id: J1\n  - id: J2\n"
+  // The review logged at abc123 is current: only the feature folder changed since (its own progress commit).
+  const current = (sha: string) => sha === "abc123"
   it("reads the stage from the feature folder the way the orient step does", () => {
-    expect(stageOf(plan, "## Request\n", "abc123")).toBe("plan")
-    expect(stageOf(plan, "- approved 2026-12-18\n- proof J1 green · 1 passed · at a1\n", "abc123")).toBe("code")
+    expect(stageOf(plan, "## Request\n", current)).toBe("plan")
+    expect(stageOf(plan, "- approved 2026-12-18\n- proof J1 green · 1 passed · at a1\n", current)).toBe("code")
     const built = "- approved 2026-12-18\n- proof J1 green · 2 passed · at a1\n- proof J2 green · 2 passed · at a1\n"
-    expect(stageOf(plan, built, "abc123")).toBe("review")
-    expect(stageOf(plan, `${built}- review 1 at abc123 · single · 0 blocker\n`, "abc123")).toBe("ship")
+    expect(stageOf(plan, built, current)).toBe("review")
+    expect(stageOf(plan, `${built}- review 1 at abc123 · single · 0 blocker\n`, current)).toBe("ship")
+    expect(stageOf(plan, `${built}- review 1 at def456 · single · 0 blocker\n`, current)).toBe("review")
     const open = `${built}- review 1 at abc123 · single\n\n| R1 | major | correctness | x:1 | open | y |\n`
-    expect(stageOf(plan, open, "abc123")).toBe("review")
+    expect(stageOf(plan, open, current)).toBe("review")
+    const qaFail = `${built}- review 1 at abc123 · single\n\n## QA\n\n| S5 | fail | no link | x |\n`
+    expect(stageOf(plan, qaFail, current)).toBe("review")
   })
 })
 
