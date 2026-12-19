@@ -1,0 +1,608 @@
+# solodev v9: skills that chain, one session, no CLI
+
+Status: approved design, not yet implemented. Written 2026-12-18, revised the same day after a second design round
+(feature folder in the repo, no-remote mode, guardrails by phase).
+
+## Why
+
+v8 runs a feature through one commander skill (`solo-task`) that briefs a separate coder shadow on its own model, keeps
+state in a folder outside the repo, and gates every stage with a bundled CLI. It produces good code, but:
+
+- the skills only make sense inside `/solo-task`; nobody reaches for `solo-plan` or `solo-review` on their own;
+- the coder shadow needs `init`, a `coder:` setting per host, a brief/reply protocol and a rebuild on resume;
+- the bundled `solodev-cli.mjs` is a script users have to trust and audit, and the state folder outside the repo is one
+  more thing to allow in a sandbox.
+
+v9 keeps the quality bar and v8's gate, and drops the machinery: each skill owns one stage, triggers on its own, and
+hands off to the next; one session does the work; the feature's folder lives in the repo while the feature is built and
+leaves with a final commit.
+
+## Goals
+
+- Each skill runs on its own when it's needed, or chained into the full workflow when the user chooses.
+- One session, on the model the user picked, does everything except review. The reviewer always runs in a fresh
+  subagent; the coder can, optionally, on the same provider or another one.
+- The skills suggest model tier and effort from the feature's complexity; the user rarely sets them.
+- Pure Markdown skills: no bundled script, no commit trailers.
+- **The repo is the single source of state.** A feature's state lives in `docs/features/<slug>/`, never in PR bodies, PR
+  comments or tickets.
+- Works with or without a remote.
+- Code quality at least as high as v8, measured by the stage evals.
+
+## Non-goals
+
+- A fully unattended mode. Auto never approves the plan or decides anything the user owns.
+- Merging. The user merges every PR.
+- Supporting a fixed list of providers. Any agent CLI or plugin that can run headless works.
+
+## The feature folder
+
+`docs/features/<slug>/` (base path overridable from the repo's AGENTS.md) holds two files while a feature is built.
+
+**`plan.md`**, written by `solo-plan`:
+
+- `## Spec`: the problem and who has it, testable requirements, `@S<n>` Given/When/Then scenarios, assumptions, open
+  questions, and the **complexity** rating with its reasons.
+- `## Plan`: the approach, the journeys (each a test path, its command and the scenarios it proves), a one-line test
+  sketch per scenario, the scenarios no test covers, and from the `released` phase on, a rollout section (flag,
+  migration rollback, what to monitor).
+
+**`progress.md`**, the run's log, appended by whichever skill is running:
+
+```markdown
+# csv-export
+
+## Request
+
+LIN-142 Export reports as CSV: "Finance copies report tables into spreadsheets by hand every month…"
+
+## Log
+
+- base main
+- tools: forge gh · tracker linear · test pnpm test · test_file pnpm exec vitest run {file} · lint pnpm lint · typecheck
+  n/a · build pnpm build · dev pnpm dev
+- approved 2026-12-18 · base main
+- proof J1 red · exit 1 · expected "a,b", got undefined
+- proof J1 green · 8 passed · at a1b2c3d
+- decision implement 1: Node streams instead of a library, so no new dependency
+- review 1 at d4e5f6a · evidence, correctness, security · 0 blocker, 1 major, 1 minor
+- fix 1 at 9a8b7c6: R1 fixed · R2 rebutted: the PDF path never passes null (export.ts:91) · lint exit 0 · test exit 0
+- review 2 at 9a8b7c6 · re-review · settled
+- how: src/export/csv.ts:writeRows: quotes and writes each row · src/routes/reports.ts:csv: streams above 10k rows
+- try S1: `curl localhost:3000/reports/1.csv` shows the quoted fields
+
+## Review
+
+| id  | severity | lens        | location             | status   | finding                                       |
+| --- | -------- | ----------- | -------------------- | -------- | --------------------------------------------- |
+| R1  | major    | correctness | src/export/csv.ts:42 | fixed    | Drops the BOM on streamed files; @S3 needs it |
+| R2  | minor    | design      | src/export/pdf.ts:88 | rebutted | Null guard missing on the shared writer       |
+
+## QA
+
+| scenario | verdict | evidence                                                      |
+| -------- | ------- | ------------------------------------------------------------- |
+| @S6      | pass    | browser download, screenshot at /tmp/qa/csv-export/s6.png     |
+| @S7      | manual  | open the file in Excel on Windows; accents show, columns hold |
+```
+
+Other lines as needed: `- attempt <n>: <why the last one failed>`, `- skipped plan review: <why>`,
+`- user: <a call the user made>`.
+
+- **Commits.** The files are committed at each milestone, in the repo's commit style: the approval, each passing journey
+  (with its code), each review, each fix round. A lost session then loses nothing.
+- **Approval.** The commit that adds both files, with `- approved <date> · base <branch>` in `progress.md`, is the
+  approval. A later commit that touches `plan.md` reopens the gate until a new `- approved` line lands; the reviewer
+  checks it with `git log -- docs/features/<slug>/plan.md`.
+- **Findings.** The reviewer replies; the main session writes its findings into `## Review`. The reviewer changes no
+  file.
+- **Lifetime.** `solo-ship` deletes the folder in a final commit. On a squash merge it never reaches the default branch;
+  on a merge commit it stays only in history.
+
+## Skills
+
+| Skill             | Use when the user…                                                   | Leaves behind                                                     |
+| ----------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `solo-plan`       | wants to work on a ticket, task or larger job; needs a spec          | the gate's decisions; on approval, the branch and the folder      |
+| `solo-code`       | has an approved plan or any plan; says "build it"; resumes a feature | tests and code committed, proof in `progress.md`                  |
+| `solo-review`     | wants a spec, plan, branch or diff reviewed                          | findings, which the session writes into `progress.md`             |
+| `solo-ship`       | is ready to open the PR or wrap up                                   | the gate checklist passed, folder deleted, a ready PR             |
+| `solo-guardrails` | asks about linters, CI, quality, conventions; or a feature finished  | verdicts and proposals; picked ones applied; `docs/GUARDRAILS.md` |
+| `solo-feedback`   | wants PR comments or a written review addressed                      | fixes committed, replies to the reviewers                         |
+| `solo-epic`       | plans an epic or roadmap                                             | a filed epic with tickets, or drafts in the conversation          |
+
+Removed, with no stubs: `solo-task` (its jobs move to `solo-plan`, `solo-ship`, `solo-feedback` and a shared orient
+step), `solo-verify` (a lens in `solo-review`), `gen-docs` (part of `solo-guardrails`), `shadow-coder` and the `solodev`
+CLI.
+
+### solo-plan
+
+- **Sizing.** A one-line fix or a well-defined small change: say so and do it directly, no plan. An epic-sized request:
+  suggest `/solo-epic`.
+- **Explore and interview.** As v8: answer "can this be built as asked?" from the code, then rounds of at most five
+  numbered decisions, each with a recommendation, "yes" accepting all. Reads `docs/GUARDRAILS.md` for the phase.
+- **Writes** `plan.md` and `progress.md` (`## Request`, `- base`, `- tools`) in the working tree while it interviews.
+- **Complexity.** `low | medium | high`, from the number of journeys, a schema change or migration, auth or security, a
+  public API or wire format, a new dependency. Everything downstream reads this one rating.
+- **Plan review.** For medium or high complexity, or the v8 risk triggers, `solo-plan` starts `solo-review` in plan mode
+  before the gate; it applies the findings it agrees with and brings the rest to the gate.
+- **Gate.** A five-line spec summary and the numbered decisions, in the host's question tool where there is one, a
+  numbered list otherwise. The decisions include the branch (`feat/<slug>` from the base, or the current feature branch)
+  and, at high complexity, advice on the main session's model. On approval: cut the branch, add the `- approved` line,
+  commit the folder.
+
+### solo-code
+
+- Runs in the session by default. Suggests a coder subagent when the plan is large (three or more journeys, or a
+  migration), when the session's context is already heavy, or when the user names a provider.
+- Before starting, when the repo has no test, lint or typecheck command, suggests `/solo-guardrails` in one line; on a
+  no it carries on and notes the gap under "Needs you".
+- Writes each journey's test and code together. Before calling a journey done it sets the non-test changes aside, runs
+  the journey's command, sees it fail on an assertion, restores them and sees it pass. Both runs go in `progress.md` as
+  `- proof` lines, the green one with the sha of the commit that holds it.
+- Test names describe the behavior; no `@S` tags in code. The report's Proof table maps scenarios to tests.
+- Runs every guardrail `docs/GUARDRAILS.md` lists as in place, along with the project's checks, before it reports done.
+- Fix rounds: each finding fixed at its cause or rebutted with `file:line`. Budgets: 3 implement attempts, 4 fix rounds,
+  3 QA cycles; a spent budget always pauses.
+- Without a plan in `docs/features/` (a plan from the conversation, a file, a ticket), it works from that input, keeps
+  the same bar, writes no folder, and says in its report that no gate ran.
+
+### solo-review
+
+Two modes, both in fresh adversarial subagents that change no file.
+
+- **Plan mode**, before any code: `plan.md` against `progress.md`'s request. Is every requirement testable, does each
+  scenario observe what the request asks, does the approach fit the code as it is today, what's missing (error paths,
+  migrations, callers that rely on changed behavior), is each journey's test at the right boundary. `solo-plan` starts
+  it before the gate; a user can run it alone on any plan: a `plan.md`, a plan another tool wrote, or one in the
+  conversation.
+- **Code mode**, on the diff since the base in `progress.md`:
+  - One reviewer for low complexity; lens reviewers, started together, for medium and high: evidence, correctness,
+    security, design, UI, outside checks. Security is required whenever the diff touches what a risk condition in the
+    guardrails catalog names (auth, payments, personal data).
+  - **Evidence lens, required on every feature review**, read-only:
+    1. runs the journey tests, the project's checks and the guardrails in place at HEAD itself;
+    2. each `- proof … red` line is a real assertion failure on the new behavior, not a syntax error or a missing
+       import;
+    3. each test's assertions target what its scenario promises;
+    4. no test got looser between review rounds (`git diff` of the test files since the last `- review` line's sha);
+    5. the gate held: no code commit before the approval commit, and no change to `plan.md` after the last approval.
+
+    A worktree replay of a failure runs only when 2 or 3 looks wrong.
+
+  - **Outside-checks lens** (was `solo-verify`): scenarios no test covers, exercised from outside the system with
+    replayable evidence; `manual` when it can't be automated. Its verdicts go in `progress.md`'s `## QA`.
+  - Findings, severity rules and the "only what the change introduces" rule as v8.
+- Run alone on a branch with no feature folder, it reviews against the commit messages and skips the scenario checks.
+
+### solo-ship
+
+1. **The gate checklist**, v8's checks run from the prompt against `progress.md` and git. It refuses to ship, naming
+   what to fix, when one fails:
+   - C1: every scenario has a journey test or an outside check;
+   - C2: an approval line, no code before it, no change to `plan.md` after the last one;
+   - C4: no open finding the change introduced;
+   - C5: every outside-check verdict is `pass`, `manual` and settled with the user, or waived by the user;
+   - C6: every journey has a red line and a green line, the green at a commit whose tests haven't changed since.
+2. Settles follow-ups with the user: fix now, file a ticket, or drop.
+3. Deletes `docs/features/<slug>/` in a final commit.
+4. With a remote: pushes, opens the PR with the body below (or fills the repo's PR template with the same content),
+   posts the QA evidence as a comment, marks it ready. Without one: see [Without a remote](#without-a-remote).
+5. Next → `solo-guardrails`.
+
+The PR body is a description, written once for people and never read back as state. It answers a human reviewer's
+questions in the order they ask them: what is this, why, where do I look, how do I try it, does it do what was asked,
+what was decided. Proof and process detail sit collapsed at the end. Sections with nothing in them are left out, except
+Acceptance.
+
+```markdown
+Written by solo-ship:
+
+**Reports can be exported as CSV; above 10,000 rows the file streams.** Closes LIN-142.
+
+## Why
+
+Finance copies report tables into spreadsheets by hand every month. Exporting removes that step.
+
+## What changes
+
+- **For users:** an Export CSV button on every report; large reports download as a stream.
+- **In the code:** a CSV writer (`src/export/csv.ts`) behind a new route (`GET /reports/:id.csv`).
+
+## Review guide
+
+Start at `src/export/csv.ts:writeRows`, then the route. Worth a careful look: `src/export/export.ts:88` now shares its
+writer with the PDF export.
+
+| File                    | Change     | Risk                    |
+| ----------------------- | ---------- | ----------------------- |
+| `src/export/csv.ts`     | new writer | medium: quoting rules   |
+| `src/export/export.ts`  | shared     | medium: PDF uses it too |
+| `src/routes/reports.ts` | new route  | low                     |
+
+## How to try it
+
+1. `pnpm dev` and open any report.
+2. Click Export CSV: the file opens in a spreadsheet with accents intact.
+
+## Acceptance
+
+- [x] @S1 Quoted fields are escaped: test `exports quoted fields`
+- [x] @S4 A report above 10,000 rows streams: test `streams above the cap`
+- [x] @S6 The download works from the browser: checked from outside, see the QA comment
+- [ ] @S7 Opens in Excel on Windows: manual, steps in the QA comment
+
+## Decisions
+
+- CSV only; XLSX is a follow-up (agreed with the requester).
+- Node streams instead of a library, so no new dependency.
+
+## Follow-ups
+
+- LIN-150 XLSX export (filed)
+
+<details><summary>Checks and review</summary>
+
+lint passed · typecheck passed · 142 tests passed
+
+Written by solo-review: 3 reviewers (evidence, correctness, security); 2 findings fixed, none open.
+
+</details>
+```
+
+### solo-guardrails
+
+The vision: a project grows its guardrails gently, with its phase. A prototype needs a formatter and a smoke test, not
+mutation testing; a product with users needs exception tracking and staged rollouts. `solo-guardrails` decides, for each
+guardrail, whether this project needs it now, later or never, adds the ones that pay now a few at a time, tightens them
+step by step, and retires the ones that stopped paying.
+
+**Phases.** Where the project is, read from the repo and confirmed by the user. They follow the testing spectrum from
+pre-production to post-release, plus a layer for the AI tools that runs through all of them. A monorepo records a phase
+per package when its packages differ, one phase otherwise.
+
+| Phase         | The project…                      | Guardrails that start to pay                                                                                                                                                                        |
+| ------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| prototype     | explores; code may be thrown away | formatter, linter, a smoke test                                                                                                                                                                     |
+| building      | builds real features, no users    | unit, component and acceptance tests; type checking, static analysis; CI on every PR; a regression test per bug; contract tests at API boundaries; coverage on changed code                         |
+| deploying     | has a deploy target               | integration and config tests; smoke tests after deploy; secrets and dependency scanning; load tests before a launch; shadowing or tap compare for a risky rewrite; soak tests for long-running jobs |
+| released      | has real users                    | exception tracking, monitoring, feature flags, canary or staged rollout, performance budgets                                                                                                        |
+| operating     | runs with sustained traffic       | tracing, logs and events, profiling, real user monitoring, A/B tests, chaos tests, auditing, on-call runbooks; fuzz, property-based and mutation tests on the critical code                         |
+| (every phase) | is built with AI tools            | see [The AI-tool layer](#the-ai-tool-layer)                                                                                                                                                         |
+
+**Risk is a condition on each item, not a setting.** An item's "needed when" names the risk that pulls it earlier, and
+the audit checks it against the code: threat modeling is needed "from building on, when the code handles auth, payments
+or personal data"; audit logs "when the code changes money or health records"; penetration tests "from released on, when
+the code handles auth". Risk then applies exactly where it exists.
+
+**The catalog**, `references/catalog.md`, loaded on demand. Every item has:
+
+- its phase, and its "needed when" and "not needed when", risk conditions included;
+- where it runs: the earliest point whose time budget it fits;
+- its cost: config, dependencies, run time, money;
+- whether the skill can set it up, or only recommend it with the code-side hookup it can do.
+
+| Where it runs              | Time budget       |
+| -------------------------- | ----------------- |
+| AI-tool hook after an edit | under 5 seconds   |
+| pre-commit                 | under 30 seconds  |
+| PR CI                      | under 10 minutes  |
+| deploy pipeline            | what it takes     |
+| production                 | runs continuously |
+
+A slow guardrail moves to a later point instead of being dropped; a point over its budget is a reason to propose
+speeding up or retiring something there.
+
+**Runtime items stay vendor-neutral.** For exception tracking, monitoring, tracing and feature flags, the skill asks
+which vendor the user has or wants; with no answer it defaults to open standards (OpenTelemetry for traces and metrics,
+a thin flag wrapper over config). It sets up only the code side (SDK setup, a health endpoint, structured logging),
+never accounts or infrastructure.
+
+**Tighten gradually on existing code.** A guardrail that would flag much of the existing code is adopted strict on new
+and changed code only, with the rest as a recorded baseline: a lint rule as an error on changed files and a warning
+elsewhere, coverage on changed lines, stricter types one directory at a time. Each later audit proposes one tightening
+step.
+
+#### The AI-tool layer
+
+For the coding tools the repo already uses, each item optional:
+
+- **AGENTS.md**, lean: the commands list and the constraints the code doesn't show, linking `docs/GUARDRAILS.md`.
+- **Path-scoped rules** for areas with their own conventions.
+- **Hooks:** format and lint after each edit; block edits to generated files and lockfiles.
+- **Permissions:** deny reading `.env` and other secrets.
+- **A dependency guard:** a new package needs a lockfile change and a stated reason, which catches made-up package
+  names.
+- **Test protection:** a hook warns when a test is deleted or skipped.
+- **Project skills,** proposed when the same procedure shows up in three or more sessions or PRs ("add a migration").
+
+#### Verdicts and modes
+
+Every catalog item gets a verdict:
+
+- **in place**: the repo has it, with its tightening step when it's being adopted gradually;
+- **next**: needed now, with the reason (the phase, a risk condition, or signals);
+- **later**: not yet, with what will make it needed ("the first production deploy");
+- **not needed**: for this project, with why ("no safety-critical logic" for formal verification);
+- **declined**: the user said no, with the date and reason;
+- **retire**: in place but costs more than it catches, shown by its misfires in `## Signals`.
+
+Two modes:
+
+- **Session review**, the workflow's last step. Proposes only what this session gave evidence for: a finding a tool
+  would have caught, a check that failed late, a flaky test, a convention the coder had to guess, a fix round a type
+  check or test layer would have prevented. At most two proposals, each naming its evidence ("@S3's null crash:
+  `strictNullChecks` catches this"). It adds a line to `## Signals` for each finding a tool could have caught and each
+  guardrail that misfired, and notices a phase change in the diff (a first deploy config, an error-tracking SDK) to
+  suggest a full audit. No evidence: one line, "No new guardrails from this feature", and stop.
+- **Full audit**, when the user runs it. Infers the phase per package from signals (deploy config, release tags, CI,
+  error-tracking, monitoring or flag SDKs in the dependencies, contributors) and asks the user to confirm it. Checks
+  each item's risk conditions against the code, counts repeats in `## Signals`, inventories what's in place, and gives
+  every catalog item a verdict.
+
+**Gently.** At most three proposals per audit, the most value for the least cost first, never ahead of the phase. Each
+shows its cost; only what the user picks is applied, on its own branch and PR. A declined item comes back only with new
+evidence, and says when it was declined.
+
+`docs/GUARDRAILS.md` (path overridable from AGENTS.md, linked from it) is the project's guardrails roadmap and the
+durable record of why the tooling is what it is:
+
+```markdown
+# Guardrails
+
+Phase: building (confirmed 2026-12-18). Signals: CI on every PR, no deploy config, no users yet. `packages/lab`:
+prototype.
+
+## In place
+
+| Guardrail        | Runs at | Since      | Why                                       | Step                                |
+| ---------------- | ------- | ---------- | ----------------------------------------- | ----------------------------------- |
+| strictNullChecks | PR CI   | 2026-12-18 | a null crash in CSV export reached review | `src/export/` strict; rest baseline |
+| Biome format     | AI hook | 2026-11-02 | formatting noise in every review          | full                                |
+
+## Next
+
+| Guardrail                          | Why now                                           | Cost                 |
+| ---------------------------------- | ------------------------------------------------- | -------------------- |
+| integration tests against Postgres | 3 SQL bugs in Signals since 2026-11               | 1 CI job, ~2 minutes |
+| threat model for auth              | the code handles auth (src/auth/), phase building | a one-page document  |
+
+## Later
+
+| Guardrail          | Needed when                                 |
+| ------------------ | ------------------------------------------- |
+| exception tracking | the first production deploy                 |
+| feature flags      | two features need to ship on separate dates |
+
+## Not needed
+
+- Formal verification: no safety-critical logic.
+
+## Declined
+
+- Import cycle rule (2026-12-18): too noisy for the legacy `src/old/` tree.
+
+## Retired
+
+- Snapshot tests for the admin UI (2026-12-18): 6 misfires in Signals, no bug caught.
+
+## Signals
+
+- 2026-12-18 · tool-catchable · null dereference · src/export/csv.ts (strictNullChecks)
+- 2026-12-18 · misfire · snapshot tests · failed on a style-only change
+```
+
+Changes to this file land on the guardrails PR, or on the feature's branch when the user declined everything or only
+`## Signals` changed.
+
+**The phase shapes the other skills**, read from `docs/GUARDRAILS.md`: `solo-plan` adds a rollout section from
+`released` on; `solo-review` requires the security lens where a risk condition holds; `solo-code` runs every guardrail
+in place.
+
+### solo-feedback
+
+One round of outside review: PR comments, a pasted review or a file. Without a forge or a PR, it asks for the review
+text. It sorts each comment into fix, answer or push back as v8 does, fixes through `solo-code` and a `solo-review`
+re-review, pushes, and replies to each reviewer's comment when there's a PR. The feature folder is gone by then, so the
+round lives in the session and its fixes in commits; the PR description is edited only where a fix made it untrue.
+
+### solo-epic
+
+Unchanged, except that drafts without a tracker stay in the conversation instead of the state folder.
+
+## Workflow
+
+```text
+solo-plan ──▶ GATE ──▶ solo-code ⇄ solo-review ──▶ solo-ship ──▶ solo-guardrails
+ (plan.md)  (decisions,  (tests+code)  (subagents)   (checklist,    (session review)
+            branch,           ▲                       folder gone,
+            folder commit)    │                       PR ready)
+                              └── solo-feedback ◀── outside review
+```
+
+- Each skill ends on its report, whose Next line offers **next** (run the next skill), **auto** (run the rest without
+  asking) or **stop**.
+- **Auto** skips only the "go on?" prompts between skills. It still stops at the gate, a spent budget, a weakened test,
+  a spec gap, a reviewer's or coder's question, a `manual` QA verdict, the follow-up card, marking the PR ready, and
+  picking guardrails.
+- The mode isn't stored; a resumed session asks again at its first handoff.
+- The host's todo tool holds the current skill's steps and, in auto, the rest of the chain; `progress.md` holds what
+  must survive the session.
+
+### Orient: resuming
+
+Every skill starts with a shared orient step (a fragment) that reads the feature's `progress.md` on the current branch
+and hands over when another skill owns the stage:
+
+| `progress.md` shows                                | Next          |
+| -------------------------------------------------- | ------------- |
+| no folder on a `feat/` branch, or no approval line | `solo-plan`   |
+| a journey without a green line                     | `solo-code`   |
+| no `- review` line at HEAD, or open fix-round rows | `solo-review` |
+| the review settled, QA settled                     | `solo-ship`   |
+
+`solo-code`'s description owns "continue / resume a feature", since most resumes happen mid-build.
+
+## The report
+
+Every skill ends with the same sections, in this order. An empty one says "none", so nothing drops out silently.
+
+```markdown
+## solo-code · csv-export · done
+
+**In short:** reports export as CSV; above 10k rows the file streams. Both journeys pass.
+
+    plan ✓ ── code ✓ ── review ▶ ── ship ── guardrails
+
+### What changed
+
+- `src/export/csv.ts`: new CSV writer (BOM, quoting)
+- `src/routes/reports.ts`: `GET /reports/:id.csv`
+
+### Proof
+
+| Journey | Scenarios | Failed without the code         | Passes  |
+| ------- | --------- | ------------------------------- | ------- |
+| J1      | @S1–@S3   | `expected "a,b", got undefined` | 8 tests |
+
+### Decisions I made
+
+1. Node streams instead of a library, so no new dependency
+
+### Needs you
+
+- none
+
+### Next
+
+**solo-review**: 3 lenses on standard/high, because a public route changed. → **next** · **auto** · **stop**
+
+State: branch feat/csv-export · base main · folder docs/features/csv-export · complexity medium · commits a1b2c3..d4e5f6
+· left: review, ship, guardrails
+```
+
+Per skill: `solo-plan` replaces What changed and Proof with the spec summary and the decisions; `solo-review` with
+findings by severity; `solo-ship` adds How to try it. The State line is for the next skill and is never posted outward.
+
+## Execution
+
+- **Main session:** writes plans, code, PRs. Its model is the user's; a skill can't change it, so at high complexity the
+  gate advises a stronger model before coding.
+- **Reviewer:** a fresh generic subagent, never a fork. Same provider by default; for high complexity or
+  security-sensitive diffs, `solo-review` suggests a second-opinion reviewer on another provider.
+- **Coder subagent (optional):** a generic subagent briefed with `solo-code`'s absolute `SKILL.md` path, the feature
+  folder and what to do now. On another provider: whatever the orient step finds (`command -v` for agent CLIs, or an
+  installed skill or plugin that runs one), launched headless in the current worktree, its final message taken as the
+  reply. One coder at a time.
+- **Models:** no model ids anywhere. Subagents get a tier, `fast | standard | deep`, plus effort, picked from the
+  complexity rating and mapped by the session to its provider's models. The user can override with one word.
+- **One writer:** only the main session, or the one coder subagent, edits source and the feature folder. Reviewers
+  change no file.
+
+## Text posted outward
+
+Outward text is communication, never state: the PR description, replies to reviewers' comments, the QA evidence comment,
+and tickets `solo-ship` or `solo-epic` file. No progress comments on tickets. It carries no emoji, opens with "Written
+by solo-<name>:", and is written for someone who has only the PR. `@S<n>` tags are allowed, since they point at the PR
+body's Acceptance list; journey and finding ids (`J<n>`, `R<n>`) stay in the repo's feature folder and the session.
+
+## Without a remote
+
+- **Base:** from `progress.md`'s `- base` line, never guessed from `origin`.
+- **`solo-review`:** works fully; everything it reads is local.
+- **`solo-feedback`:** with no PR comments to read, it asks for the review text, and its answers stay in its report.
+- **`solo-ship`, local mode:** the checklist, QA, follow-ups and walkthrough run as usual. The commit that deletes the
+  feature folder carries the PR body's content in its message, so `git log` keeps the problem, the acceptance list and
+  the decisions. It ends with "`feat/<slug>` is ready to merge locally".
+- **`solo-guardrails`:** unaffected; its signals live in `docs/GUARDRAILS.md`.
+- **A tracker without a remote** (Linear with a local repo, say) still works: filing tickets doesn't need git hosting.
+
+## What replaces the CLI
+
+| v8                        | v9                                                                                  |
+| ------------------------- | ----------------------------------------------------------------------------------- |
+| `probe`                   | the orient step: `command -v` for agent CLIs, the host it runs on                   |
+| `status`                  | the orient step reading `progress.md`                                               |
+| `approve`                 | the user's reply at the gate, then the approval commit                              |
+| `proof`                   | `- proof` lines `solo-code` writes into `progress.md`                               |
+| `check` C1–C6             | `solo-ship`'s gate checklist, plus the evidence lens checking proof and gate itself |
+| `init`, `coder`           | gone, with the shadow                                                               |
+| state folder outside repo | `docs/features/<slug>/` in the repo, deleted at ship                                |
+
+The trade: deterministic, unit-tested checks become checklists a skill or a fresh reviewer runs from its prompt, on the
+same records. The stage evals become the regression net for them.
+
+## Impact on this repo
+
+- **Catalog:** drop `hosts.*.coder`, `shadows:` and `cache_ttl`; skills become `solo-plan`, `solo-code`, `solo-review`,
+  `solo-ship`, `solo-guardrails`, `solo-feedback`, `solo-epic`, each with a "Use when…" description. Starting budgets
+  (targets, raised only with a reason): plan 120, code 90, review 90, ship 95, guardrails 100, feedback 70, epic 150.
+- **Prompts:** delete `skills/solo-task`, `skills/solo-verify`, `skills/gen-docs`, `agents/`. New `skills/solo-ship`
+  (from `solo-task/references/pr.md`, `qa.md`, `walkthrough.md`, plus `references/checklist.md` and
+  `references/local.md`), `skills/solo-feedback` (from `feedback.md`), `skills/solo-guardrails` (from `gen-docs`, plus
+  `references/catalog.md`, `references/phases.md` with each phase's signals, and `references/ai-layer.md`).
+  `solo-review` gains `references/plan.md` (from v8's `spec.md` reference) and `references/lens-outside.md` (from
+  `solo-verify`). New fragments: `orient.md`, `feature-folder.md` (the two files and their line formats), `report.md`,
+  `subagents.md` (reviewer and coder launch, tiers, other providers). `gate.md` moves into `solo-plan`.
+- **CLI:** delete `src/cli/`, `tools/build-cli.ts`, `tools/models.ts` and their tests; `package.json` loses `build:cli`
+  and the `yaml`/`zod` dependencies if only the CLI used them.
+- **Hygiene (`tools/check.ts`):** keep the catalog shape, budgets, prompt rules, reference links and the `skills/`
+  release rule; drop the coder row, shadow frontmatter, Codex TOML and `init --dry-run` checks. Add: no skill bundles a
+  script.
+- **Tests:** `test/e2e-init.sh` goes; a smaller e2e checks `npx skills add ./dist/product` installs the seven skills.
+- **Evals:** quiz scenarios rewritten for the new decisions, plus routing queries for each description and for handoffs
+  ("plan approved, now what?"). Stage evals get new fixtures: a repo at a given commit with or without a feature folder,
+  graded on what reaches git (the folder committed at approval, proof lines, findings written back, the folder deleted
+  at ship) and on the final report's sections. `LEGACY_SKILLS` gets `solo-task`, `solo-verify`, `gen-docs`.
+- **Docs:** README rewritten around the seven skills, the workflow and the feature folder; the AGENTS.md and
+  CONTRIBUTING.md rules v9 overturns rewritten (skills hand off; no shadow; no CLI checks; the feature folder lives in
+  the user's repo until ship).
+- **Release:** v9.0.0. Release notes give the commands to remove the old skill folders, the shadow files
+  (`.claude/agents/shadow-coder.md`, `.cursor/agents/shadow-coder.md`, `.codex/agents/shadow-coder.toml`) and
+  `~/.agents/solodev/`.
+
+## Migration
+
+One major release; master carries the steps in between, since only `pnpm run release` writes `skills/`. Each step ends
+with `pnpm run eval:quiz`, and with the stage evals once step 3 has rebuilt them.
+
+1. **Single-session coding.** `solo-code` runs in the session; the optional coder subagent and other providers go in
+   `fragments/subagents.md`. Delete the shadow, `init`, `coder`, `--writer`, `dispatch.md`.
+2. **Split `solo-task`.** Sizing, gate and branch into `solo-plan`; `solo-ship` and `solo-feedback` out of its
+   references; the report fragment and next/auto/stop handoff in every skill. Delete `solo-task`.
+3. **Drop the CLI.** The feature folder in `docs/features/`, its line formats, the approval commit, `solo-ship`'s gate
+   checklist, the evidence lens' checks, the orient step, local mode; delete `src/cli/` and the build step; rebuild the
+   stage eval fixtures.
+4. **Review.** Fold `solo-verify` in as the outside-checks lens; plan mode; complexity rating and tiers; second-opinion
+   reviewer on another provider.
+5. **Guardrails.** `solo-guardrails` replaces `gen-docs`: phases, catalog with risk conditions and run points, the AI
+   layer, verdicts, both modes, gradual tightening, `docs/GUARDRAILS.md` with `## Signals`, the phase's effect on the
+   other skills, the suggestion in `solo-code`, the last step after `solo-ship`.
+6. **Triggers and release.** "Use when…" descriptions, routing quiz, README, AGENTS.md, CONTRIBUTING.md,
+   `pnpm run eval:stage`, `pnpm run release --major`.
+
+## Risks
+
+- **Self-grading.** The session that wrote the plan writes the code. The gate, the required evidence lens, `solo-ship`'s
+  checklist and the reviewer's fresh context are the guard.
+- **Trusting a reported failure.** The coder writes its own red line. The evidence lens' checks 2–4 catch most fakes;
+  the worktree replay covers the rest when something looks wrong.
+- **Checklists instead of code.** A model can skip a checklist line the CLI never skipped. The evidence lens repeats the
+  proof and gate checks independently, and the stage evals grade both.
+- **Context size.** One session holds the interview, the code and the fix rounds. The coder subagent suggestion,
+  compaction, and resuming from `progress.md` cover it; very large features go to `solo-epic`.
+- **Overtriggering.** "Use when…" descriptions may pull a one-line fix into the workflow. `solo-plan`'s sizing step and
+  the routing quiz guard it.
+- **The folder in the user's repo.** It shows in the PR's commits until the final one deletes it, and stays in history
+  on a merge commit. If the folder is still there, `solo-ship` refuses to mark the PR ready.
+- **Commit noise.** Milestone commits add a few `docs:` commits to the branch; a squash merge folds them away.
+
+## To verify per host during implementation
+
+- The question tool for the gate (Claude Code has one; check Codex and Cursor, fall back to a numbered list).
+- The todo tool's name and behavior on each host.
+- Whether a subagent spawn takes a model and effort on Codex and Cursor; where it doesn't, the reviewer runs on the
+  session's model and the report says so.
+- How each host decides to trigger a skill from its description, for the routing quiz.
+- Which hosts support the AI-layer items (path-scoped rules, edit hooks, read permissions), so the catalog marks each
+  per host.
