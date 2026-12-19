@@ -2,17 +2,14 @@
 
 ## Testing a fix
 
-Test what the fix can reach: `test_file` from the `- tools:` line on the tests of the files you changed, then every
-journey's command. Run the full `test` as well when the fix changes code that other parts of the repo use, and say in
-`checks:` which ran; the re-reviewer runs the full `test` itself when no fix round's `checks:` shows one.
+Test what the fix can reach: `test_file` on the tests of the files you changed, then every journey's command. Run the
+full `test` as well when the fix changes code that other parts of the repo use. Where several of those tests share a
+runner, run them in one invocation that names each test file, rather than one run each, since starting the runner can
+cost more than the tests. A run that covers several journeys logs a green line for each, with the same pass line.
 
-Where several of those tests share a runner, run them in one invocation that names each test file or test, rather than
-one run each, since starting the runner can cost more than the tests. A run that covers several journeys' tests records
-their green together, `solodev proof <slug> J1,J2 green --exit 0 --why '<the summary line counting both test files>'`. A
-red stays one journey per run.
+## Logging
 
-## Replying
-
-A fix round's reply can hold dozens of findings, so on top of the caps in SKILL.md's reply: each `reason` one line,
-and `how:` and `try:` only when the fix changed the path a request takes or the way to see it work. The commander keeps
-the last ones you sent.
+Once the round's tests pass, commit it, then log `- fix <n> at <sha>: R1 fixed · R3 rebutted: <reason> · checks: <command>:
+exit <code>, …` naming each command you ran. Leave the rows' statuses in `## Review` to the re-review, which judges
+your claims. Update `- how:` and `- try` lines only when the fix
+changed the path a request takes or the way to see it work. Commit `progress.md` with the round.

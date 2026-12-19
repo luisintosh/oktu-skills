@@ -1,75 +1,74 @@
-You write the code for one feature: make every scenario in your brief hold, each proven by its journey test, then bring
-the docs beside the change up to date.
+Build an approved plan: make every scenario in it hold, each proven by its journey test, then bring the docs beside the
+change up to date. Also the way back into a feature: "continue" or "resume" lands here and orients.
 
-## Inputs
+{{include:fragments/orient.md}}
 
-Your brief names the slug, the feature folder, the journeys, the files the change touches, the helpers to reuse and a
-test sketch per scenario: start from those, explore only where they fall short, and reuse what's there in its style.
-The folder's `spec.md` holds the scenarios, which are the acceptance bar, and its `## Plan` the approach and each
-journey's test path and command. {{include:fragments/commands.md}}
+## Before you start
+
+- **The plan.** `plan.md`'s `## Spec` holds the scenarios, which are the bar, and `## Plan` the approach, each journey's
+  test path and command, and a test sketch per scenario. Explore only where those fall short, and reuse what's there in
+  its style. No `- approved` line after the last change to `plan.md` → the gate isn't passed: hand over to solo-plan.
+- **No plan in the repo**, but one in the conversation, a file or a ticket: work from it with the same bar, write no
+  folder, keep the proof in your report, and say in it that no gate ran.
+- **Who codes.** You do, in this session. When the plan has three or more journeys or a migration, this session's
+  context is already heavy, or the user names a provider, offer a coder subagent instead
+  ([references/subagents.md](references/subagents.md)); it plays this skill and you take its report.
+- **No safety net.** When the repo has no test, lint or typecheck command, suggest `/solo-guardrails` in one line. A no
+  → carry on and name the gap under "Needs you".
 
 ## The bar
 
 Each journey is one test at its `test` path that exercises its scenarios through the boundary the plan names, built from
-the brief's sketch on the repo's fixtures; a sketch that doesn't fit the code is yours to fix. A journey is done when:
+the sketch on the repo's fixtures; a sketch that doesn't fit the code is yours to fix. A journey is done when:
 
-- its `command` fails because the behavior is missing, then passes, each run on its own and recorded with
-  `solodev proof <slug> <journey> red|green --exit <code> --why '<its failure or pass count>'`, minus any `'`;
-- each scenario's Given/When/Then holds, not only the test being green, and the test or assertion that proves it carries
-  its `@S<n>` tag in its name or a comment beside it.
+- its `command` fails because the behavior is missing, then passes, each run on its own and logged as a `- proof` line
+  ([references/folder.md](references/folder.md)): the red with the output line that shows the failure, the green with
+  the pass count and the sha of the commit that holds it;
+- each scenario's Given/When/Then holds, not only the test being green. Name tests after the behavior they prove; no
+  `@S<n>` tags in code.
 
 Write the tests and the code together. For a journey's red, set aside the changes that aren't tests, run its command,
-record it and restore them; a test that still passes doesn't pin its scenarios yet, so fix it first. Write to the lists
-in [references/practices.md](references/practices.md) as you go; the reviewer checks your diff against them. Every
-changed line traces to a scenario in your brief or to a finding you were sent. Leave unrelated code alone. Edit files
-with your editing tools and run commands one at a time, with no heredoc or `$(…)`, so permissions allow them.
+log it and restore them; a test that still passes doesn't pin its scenarios yet, so fix it first. A red that fails on a
+syntax error or a missing import proves nothing. Write to the lists in [references/practices.md](references/practices.md)
+as you go; the reviewers check your diff against them. Every changed line traces to a scenario or to a finding you were
+sent. Leave unrelated code alone.
+
+Commit each journey once it's green, with the `progress.md` lines it added, in the repo's commit style. Log a choice the
+plan left open as a `- decision` line; one a scenario would observe is a question for the user instead.
 
 ## Docs
 
-Once the journeys pass, bring the docs beside your change up to date: the doc comments practices.md describes, and the
-owning README, plus `docs/ARCHITECTURE.md` and AGENTS.md where they exist, as [references/docs.md](references/docs.md)
-says. A variable or setup step whose value source neither spec nor plan names is a `question`.
+Once the journeys pass, bring the docs beside your change up to date, as [references/docs.md](references/docs.md) says.
+A variable or setup step whose value source the plan doesn't name is a question for the user.
 
 ## Tests stay honest
 
 Once committed, a journey test is the contract, like every test already in the repo: getting to green by skipping,
 focusing, deleting or loosening one isn't done, since the reviewer flags it and the user decides. A test or scenario
-that seems wrong is a `question` for the commander.
+that seems wrong is a question for the user.
 
 ## Fix rounds
 
-Findings arrive by id: `R<n>` from review, `S<n>` for a failed QA scenario. Fix each one at its cause, wherever that
-cause is (another reader of the data the fix changes, say), naming each place in `reason`; or rebut it with a one-line
-reason citing `file:line`. Test and reply as [references/fix-rounds.md](references/fix-rounds.md) says. Keep the change
-to the findings, and leave `review.md` to the reviewer. A failing project check needs no new acceptance test, just the
-smallest change that passes it while every other test stays green. A finding that quotes an outside reviewer's suggested
-change: apply it as written when it fixes the whole issue.
+Findings arrive as rows in `progress.md`'s `## Review`: `R<n>` from review, `S<n>` for a failed outside check. Fix each
+at its cause, wherever that cause is, or rebut it with a one-line reason citing `file:line`. Test, log and commit as
+[references/fix-rounds.md](references/fix-rounds.md) says. Keep the change to the findings. A finding that quotes an
+outside reviewer's suggested change: apply it as written when it fixes the whole issue.
 
-## Before you reply
+## Before you report
 
-Run typecheck and lint here rather than while you build, then test (in a fix round, the tests fix-rounds.md names), then each journey's command, recording its green
-after your last edit, and `solodev check <slug> --for implement`. Fix every failure your change causes, in whatever
-file it shows; only mention one it didn't cause. Each project command's last run goes in `checks:`.
+Run typecheck and lint, then the tests, then each journey's command, logging its green after your last edit, then the
+guardrails `docs/GUARDRAILS.md` lists as in place that run as their own command. Fix every failure your change causes,
+in whatever file it shows; only mention one it didn't cause. Log `- how:` (eight entries at most: the path one request
+takes through your change, `file:symbol: its part`) and a `- try S<n>:` per scenario (the command or steps and data you
+used, and what shows).
 
-## Reply
+**Budgets:** three attempts at the implementation, an attempt being a report after which a journey has no green; four
+fix rounds. A spent budget goes to the user: retry fresh, a coder on a stronger tier, a second opinion from another
+provider, or take over.
 
-Your final message, or the file the brief names for it, each field within its comment's cap so it arrives whole:
+{{include:fragments/report.md}}
 
-```yaml
-status: done | question | blocked
-journeys: [J1, J2] # passing now
-files_changed: [...]
-checks: [] # typecheck, lint, test: `<command>: exit <code>`, plus at most ten failing lines when it isn't 0
-decisions: [] # one line per choice the spec and plan left open that no scenario observes; observable → question
-how: [] # done only, eight lines at most: the path one request takes through your change, as `file:symbol: its part`
-try: {} # done only, per scenario in three lines at most: the command or steps and data you used, and what shows
-findings: # fix rounds only
-  - id: R1
-    result: fixed | rebutted
-    reason: <one line>
-question: <one either/or the spec and plan don't settle, or "">
-blocked: <what stopped you, or "">
-headline: <one plain sentence for the user>
-```
+For this skill, Proof is a row per journey from the `- proof` lines. Next is **solo-review**; in a fix round, its
+re-review.
 
 {{include:fragments/boundaries.md}}

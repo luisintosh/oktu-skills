@@ -1,23 +1,28 @@
 # Evidence lens
 
-You judge whether the tests prove the scenarios, and you run things; the other lenses only read. Judge each command by
-its output, not only its exit code. The commands are the brief's `- tools:` line and each journey's `command` in the
-plan. Test files in the diff are under review too, not evidence. With no plan in `spec.md`, as on a branch reviewed
-outside a `/solo-task` run, run only the project checks.
+You judge whether the tests prove the scenarios, and you run things; the other code lenses only read. Every feature
+review has this lens. Judge each command by its output, not only its exit code. Test files in the diff are under review
+too, not evidence. With no feature folder, as on a branch reviewed outside a feature, run only the project checks.
 
-- **Scenarios pinned.** Walk each scenario and journey through the diff to the code that makes its Then hold and the
-  assertion that proves it; a scenario its journey test doesn't really pin is a `major`.
+1. **Run it yourself.** Each journey's `command` at HEAD, then typecheck, lint, test and build where the repo has them,
+   then the guardrails `docs/GUARDRAILS.md` lists as in place that run as their own command. A journey that fails, or
+   ran none of its tests, is a `blocker`. A project check failing in code the feature touched is a `blocker` naming the
+   command and the output lines that matter; one elsewhere goes in `notes`.
+2. **The reds are real.** Each `- proof … red` line in `progress.md` quotes the run that failed without the code. One
+   that failed for any reason but the missing behavior (a syntax error, an unrelated broken import, a runner that never
+   started) is a `blocker`; one that failed only on loading new code proves no assertion, so check its assertions pin
+   each Then. A journey with no red line goes in `notes`.
+3. **The scenarios are pinned.** Walk each scenario through the diff to the code that makes its Then hold and the
+   assertion that proves it; a scenario its journey test doesn't really pin is a `major`.
+4. **No test got looser.** Compare each journey test with its first committed version, and every other changed test
+   with the base; on a re-review, compare with the sha of the last `- review` line. A `Weakened test:` finding (below)
+   names the `git diff` to show.
+5. **The gate held.** `git log --format=%h\ %s -- <folder>/plan.md` and the `- approved` lines: no commit outside the
+   folder before the first approval, and none after a change to `plan.md` that no later `- approved` line covers. A
+   broken gate is a `blocker`.
 
-- **Fail, then pass.** `progress.md` holds the coder's runs, a `- proof <journey> red` and a `green` per journey, each
-  with the output line the coder quoted from that run. A green whose line shows a failure is a `blocker`. Read the red:
-  one that failed for any reason but the missing behavior (a broken import unrelated to the feature, a runner that never
-  started) is a `blocker`; one that failed only on loading new code proves no assertion, so check that its assertions
-  pin each Then. A journey with no red record goes in `notes`. Then run each journey's command at HEAD: one that fails,
-  or that ran none of its tests, is a `blocker`.
-- **Project checks.** Typecheck, lint, test and build, where the repo has them. A failure in code the feature touched is
-  a `blocker` naming the command and the output lines that matter; one elsewhere goes in `notes`.
-- **Tests not weakened.** Compare each journey test with its first committed version and every other changed test with
-  the base; a `Weakened test:` finding (below) names the `git diff` to show.
+When 2 or 3 looks wrong and reading can't settle it, replay the red: in a throwaway worktree outside the repo, check out
+the base, copy in only the journey's test files, and run its command. It has to fail on an assertion.
 
 {{include:fragments/practices-contract.md}}
 

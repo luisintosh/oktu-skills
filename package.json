@@ -3,15 +3,14 @@
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
-  "description": "Spec-driven development harness for Claude Code, Codex, and Cursor — role skills, transpile, solodev CLI.",
+  "description": "Spec-driven development skills for Claude Code, Codex and Cursor: plan, code, review, ship, feedback, guardrails, epic.",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "test": "vitest run src/cli/ tools/",
+    "test": "vitest run tools/",
     "transpile": "node tools/transpile.ts",
-    "build:cli": "node tools/build-cli.ts",
-    "build": "node tools/transpile.ts && node tools/build-cli.ts",
+    "build": "node tools/transpile.ts",
     "check": "node tools/check.ts",
     "release": "node tools/release.ts",
     "lint": "biome lint .",

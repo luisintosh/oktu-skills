@@ -1,86 +1,60 @@
-# No model ids live in solodev. Each host has a default for the coder, a short `<model>/<effort>` value
-# (`sonnet/high`) that the commander passes when it starts shadow-coder and resolves to a real model itself; the user's
-# `coder:` in ~/.agents/solodev/solodev-conf.yaml overrides it, and `session` runs the coder on the session's model.
-# README.md's coder row must match. Every other role (spec reviewer, reviewer, verifier) is a fresh generic subagent on
-# the session's model and effort, so it needs no shadow.
+# The skills solodev ships, each a stage of one workflow that also runs on its own. A skill ends on a report whose Next
+# line hands over to the next one (next, auto or stop). No model ids live here: a skill that starts a subagent picks a
+# tier (fast, standard, deep) from the plan's complexity and the session maps it to its provider's models.
 #
-# Role skills (`skills:`) carry the instructions; shadows (`shadows:`) are the agents that play them, each a thin shell
-# with hard denies and no model. `budget` caps a skill body's lines (tools/check.ts enforces it).
-#
-# `permission` holds hard edit denies only, by path; what a shadow may run is a prompt rule (fragments/boundaries.md).
-# Hosts have no shared permission config, so transpile renders them: Cursor gets them as prose restrictions, Claude
-# Code adds Edit/Write to `disallowedTools` when editing is denied outright, Codex runs read-only then. Shadows get no
-# fixed tool list on any host: they use what the session has. Claude Code also denies `Agent`, so a shadow starts no
-# agents.
-
-hosts:
-  claude: { coder: sonnet/high }
-  codex: { coder: sol/high }
-  cursor: { coder: grok/high }
-
-shadows:
-  shadow-coder:
-    skills: [solo-code]
-    description: >-
-      Writes a feature's tests, code and the docs that live beside them (solo-code). Started by the /solo-task
-      commander; the only agent that edits source.
-    permission:
-      edit:
-        # The feature folder (spec, plan, reports) belongs to the commander and the reviewers; C2 and C4 trust it.
-        "~/.agents/solodev/**": deny
-    # The commander continues the coder for later journeys and fix rounds; those waits outlast Claude Code's 5m
-    # subagent cache. 1h writes cost 2x, so only the continued shadow sets it.
-    claude:
-      cache_ttl: 1h
+# `budget` caps a skill body's lines, fragments included (tools/check.ts enforces it). `description` is what a coding
+# tool reads to decide when to load the skill, so it says "use when".
 
 skills:
-  solo-task:
-    budget: 135
-    argument_hint: >-
-      <request or ticket> [--writer claude|codex|cursor] | continue | explain [<slug>] | feedback [<slug> | <PR url> |
-      <file> | "<review>"] | init [<tool>] | coder [<tool>] [<model>/<effort> | session | default]
-    description: >-
-      Takes one feature from a request or ticket to a reviewed, tested pull request you merge: a spec you approve, one
-      coder writing tests and code, each test seen failing without the code, a fresh-context review and QA, and a
-      walkthrough of how it works and how to try it. Usage: /solo-task <request, or ticket URL or id> [--writer
-      claude|codex|cursor]; /solo-task continue; /solo-task explain [<slug>]; /solo-task feedback [<slug>, PR URL, file
-      or review text] for a round of PR or written review; /solo-task init [claude|codex|cursor]; /solo-task coder
-      [<tool>] [<model>/<effort>] to show or set the coder's model. Use for features that touch several files, need
-      design decisions or have unclear requirements, or to resume one. Not for one-line fixes or simple, well-defined
-      changes (suggest /plan), or roadmaps (/solo-epic).
   solo-plan:
-    budget: 112
+    budget: 140
+    argument_hint: "<request, or ticket URL or id>"
     description: >-
-      Writes a feature's spec.md (requirements, @S<n> acceptance scenarios, and a plan with the approach and journeys)
-      for the spec gate. Used by /solo-task, or on its own to spec a feature without running it.
+      Use when the user wants to work on a ticket, task or larger change that touches several files, needs design
+      decisions or has unclear requirements. Sizes the request, interviews the user, writes the feature's spec and plan
+      to docs/features/<slug>/plan.md with acceptance scenarios, and stops at a gate the user approves. Not for one-line
+      fixes or simple, well-defined changes (make them directly), nor roadmaps (solo-epic).
   solo-code:
-    budget: 84
+    budget: 125
+    argument_hint: "[<slug>] | continue"
     description: >-
-      Implements an approved plan: makes each journey's test prove its scenarios, failing before the change and passing
-      after it. Loaded by shadow-coder for a /solo-task run.
+      Use when a feature's plan is approved and it's time to build it, when the user says "build it" or "implement the
+      plan", or to continue or resume a feature in progress. Writes each journey's test and code together, each test
+      seen failing without the code and passing with it, in this session or an optional coder subagent on any provider.
   solo-review:
-    budget: 76
+    budget: 135
+    argument_hint: "[<slug> | plan | <branch>]"
     description: >-
-      Independent review of a spec and plan, or of a feature diff against its scenarios: one reviewer for a small
-      change, parallel reviewers each on one lens (evidence, correctness, security, design, UI) for a large or sensitive
-      one, findings merged in review.md. Used by /solo-task in a fresh context, or by the user on any branch.
-  solo-verify:
-    budget: 54
+      Use when the user wants a plan or a diff reviewed, or after solo-code finishes. Fresh-context reviewers in
+      subagents: one for a small change, parallel lenses (evidence, outside checks, correctness, security, design, UI)
+      for a large or sensitive one; runs the tests itself and checks the proof, and records the findings for a fix
+      round. Works on a feature or any branch.
+  solo-ship:
+    budget: 100
+    argument_hint: "[<slug>]"
     description: >-
-      Checks the acceptance scenarios no journey test covers, from outside the system, and replies with a verdict per
-      scenario. Loaded by the verifier subagent for a /solo-task run.
+      Use when a reviewed feature is ready to ship or the user asks to open its pull request. Runs the gate checklist,
+      settles follow-ups, removes the feature's folder in a last commit, and opens a pull request a reviewer can read
+      fast, or leaves a branch ready to merge locally when there is no remote. Never merges.
+  solo-feedback:
+    budget: 100
+    argument_hint: '[<PR url> | <file> | "<review>"]'
+    description: >-
+      Use when the user wants pull request comments or a written code review addressed. Checks each comment against the
+      code, lets the user decide what to fix, push back on or defer, fixes and re-reviews what they approve, and replies
+      in each thread.
+  solo-guardrails:
+    budget: 110
+    argument_hint: "[audit]"
+    description: >-
+      Use when the user asks about linters, formatters, static analysis, testing strategy, CI checks, code quality,
+      conventions, AGENTS.md or AI-tool rules, or right after a feature ships. Decides by the project's phase which
+      guardrails it needs now, later or never, proposes a few at a time and applies only what the user picks, recording
+      them in docs/GUARDRAILS.md.
   solo-epic:
     budget: 150
     argument_hint: "<idea> | <epic ticket or URL>"
     description: >-
-      Plans an epic for a product owner or manager: turns an idea into a measurable goal, the chosen approach, a data
-      model and a roadmap of features in waves, then files it in your tracker (GitHub, GitLab, Jira, Linear) as an epic
-      with one ready-to-assign ticket per feature, or keeps drafts outside the repo without one. Usage: /solo-epic
-      <idea>; /solo-epic <epic ticket or URL> to revise it. Plans only: developers build each ticket with whatever
-      workflow they use.
-  gen-docs:
-    budget: 50
-    user_only: true
-    description: >-
-      Writes a minimal AGENTS.md (the commands list, plus constraints the code doesn't show) and docs/ARCHITECTURE.md,
-      mapping the repo once so agents and /solo-task runs don't rediscover it. Optional; run by the user as /gen-docs.
+      Use when a product owner or manager wants to plan an epic: turns an idea into a measurable goal, the chosen
+      approach, a data model and a roadmap of features in waves, then files it in your tracker (GitHub, GitLab, Jira,
+      Linear) as an epic with one ready-to-assign ticket per feature. Plans only: each ticket is built later on its own.

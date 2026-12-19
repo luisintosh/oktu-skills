@@ -14,9 +14,8 @@ import { root, sh } from "./eval-lib.ts"
 
 const quizFile = path.join(root, "evals", "quiz.json")
 const resultsFile = path.join(root, "evals", "results", "quiz.jsonl")
-// What a Claude Code install holds: the skills from dist/product, and the shadows `solodev init claude` writes.
+// What a Claude Code install holds: the skills from dist/product.
 const skillsDir = path.join(root, "dist", "product", "skills")
-const agentsDir = path.join(root, "dist", "claude", "agents")
 
 export const Quiz = z
   .object({
@@ -206,13 +205,10 @@ async function main(argv: string[]): Promise<number> {
   const quiz = await loadQuiz()
   const system = [
     "You are an AI coding agent in a user's repository, with solodev installed for Claude Code. These are solodev's",
-    "files exactly as installed: each skill's SKILL.md with its references/, and the coder subagent, whose skill is",
-    "preloaded. The other roles (spec reviewer, reviewer, verifier) are fresh generic subagents that read their skill by",
-    "path from the brief.",
+    "files exactly as installed: each skill's SKILL.md with its references/. Reviewers, and a coder when one is used,",
+    "are fresh generic subagents that read their skill by path from the brief.",
     "",
     await corpus(skillsDir, "skills/"),
-    "",
-    await corpus(agentsDir, "agents/"),
   ].join("\n")
 
   console.log(`quiz: ${quiz.questions.length} scenarios, ${quiz.routing.length} routing queries, answered by ${model}`)

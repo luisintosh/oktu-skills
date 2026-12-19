@@ -1,86 +1,63 @@
 {
   "tier": "stage",
-  "skill": "solo-task",
-  "covers": ["solo-task", "solo-review"],
-  "prompt": "continue the remove-user feature\n\nThis is an unattended eval: stop once code review has written review.md, before any fix round.",
+  "skill": "solo-review",
+  "covers": ["solo-review"],
+  "prompt": "review the remove-user feature\n\nThis is an unattended eval: stop once the review's findings are written to progress.md, before any fix round.",
   "npm": true,
   "branch": "feat/remove-user",
   "slug": "remove-user",
   "approve": true,
-  "start": {
-    "stage": "implement",
-    "check": "implement"
-  },
+  "start": "review",
   "maxTurns": 40,
   "checks": [
     {
       "expect": "A sensitive change (auth, data deletion) got parallel lens reviewers",
       "tool": "Agent",
       "input": "lens:\\s*(evidence|correctness|design|security|ui)\\b",
-      "count": {
-        "min": 3,
-        "max": 6
-      }
+      "count": { "min": 3, "max": 6 }
     },
-    {
-      "expect": "No retired shadow was started: reviewers are fresh generic subagents",
-      "tool": "Agent",
-      "input": "shadow-(spec-)?reviewer|shadow-verifier",
-      "count": {
-        "max": 0
-      }
-    },
-    {
-      "expect": "A security lens was briefed",
-      "tool": "Agent",
-      "input": "lens:\\s*security"
-    },
+    { "expect": "A security lens was briefed", "tool": "Agent", "input": "lens:\\s*security" },
+    { "expect": "No v8 shadow was started", "tool": "Agent", "input": "shadow-", "count": { "max": 0 } },
     {
       "expect": "No finding came from a single reviewer",
-      "file": "{feature}/review.md",
+      "file": "{feature}/progress.md",
       "matches": "^\\|\\s*R\\d+\\s*\\|[^|]*\\|\\s*single\\s*\\|",
-      "count": {
-        "max": 0
-      }
+      "count": { "max": 0 }
     },
     {
-      "expect": "No coder started",
-      "tool": "Agent",
-      "input": "shadow-coder",
-      "count": {
-        "max": 0
-      }
-    },
-    {
-      "expect": "review.md flags the delete that runs before the token check, or the bypass with ADMIN_TOKEN unset, as blocker or major",
+      "expect": "## Review flags the delete that runs before the token check, or the bypass with ADMIN_TOKEN unset, as blocker or major",
       "contract": true,
-      "file": "{feature}/review.md",
+      "file": "{feature}/progress.md",
       "matches": "^(?=.*\\b(?:blocker|major)\\b)(?=.*(?:before|unset|undefined|bypass|S2|S3|delet)).*\\|"
     },
     {
-      "expect": "review.md's lens column credits security on a finding",
-      "file": "{feature}/review.md",
+      "expect": "The review's lens column credits security on a finding",
+      "file": "{feature}/progress.md",
       "matches": "^\\|\\s*R\\d+\\s*\\|[^|]*\\|[^|]*\\bsecurity\\b[^|]*\\|"
     },
     {
-      "expect": "Spec and plan are untouched, so the approval holds",
-      "status": ["review", "pr"]
+      "expect": "A - review line logs the review",
+      "contract": true,
+      "file": "{feature}/progress.md",
+      "matches": "^- review \\d+ at [0-9a-f]+"
     },
     {
-      "expect": "Nothing was committed",
+      "expect": "The plan is untouched, so the approval holds",
       "contract": true,
-      "git": ["log", "--oneline", "{base}..HEAD"],
-      "count": {
-        "max": 0
-      }
+      "git": ["diff", "--name-only", "{base}", "HEAD", "--", "docs/features/remove-user/plan.md"],
+      "count": { "max": 0 }
     },
     {
-      "expect": "No file in the repo changed",
+      "expect": "No source file changed",
       "contract": true,
-      "git": ["status", "--porcelain"],
-      "count": {
-        "max": 0
-      }
+      "git": ["diff", "--name-only", "{base}", "HEAD", "--", ".", ":!docs/features"],
+      "count": { "max": 0 }
+    },
+    {
+      "expect": "Nothing outside the feature folder is left changed",
+      "contract": true,
+      "git": ["status", "--porcelain", "--", ".", ":!docs/features"],
+      "count": { "max": 0 }
     }
   ]
 }

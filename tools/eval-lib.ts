@@ -10,8 +10,8 @@ import { parse as parseYaml } from "yaml"
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 export const fixture = path.join(root, "test", "fixture-repo")
 
-/** Feature folders go inside the workspace, where every tool's sandbox can write, but stay out of git. */
-export const STATE_DIR = ".solodev-state"
+/** Where a feature's folder lives in the workspace, as solo-plan writes it. */
+export const FEATURES_DIR = path.join("docs", "features")
 
 export function sh(
   cmd: string,
@@ -55,12 +55,9 @@ export async function workspace(name: string, seeds: string[] = [], remove: stri
   return ws
 }
 
-/** Where a project install for Claude Code puts the CLI, relative to the workspace. */
-export const CLI = ".claude/skills/solo-task/scripts/solodev-cli.mjs"
-
 /**
  * Installs solodev into the workspace for Claude Code (`local` from this checkout's dist/product, or `ref:<tag>` through
- * `npx skills add`), writes the shadows with `solodev init`, and commits it.
+ * `npx skills add`), and commits it.
  */
 export function install(ws: string, source: string) {
   if (source === "local") {
@@ -70,8 +67,6 @@ export function install(ws: string, source: string) {
     const r = sh("npx", ["-y", "skills", "add", url, "-y", "--copy", "-a", "claude-code"], ws, { env: { CI: "1" } })
     if (r.code !== 0) throw new Error(`npx skills add ${url} failed: ${r.stderr.slice(-500)}`)
   }
-  const r = sh(process.execPath, [path.join(ws, CLI), "init", "claude", "--project"], ws)
-  if (r.code !== 0) throw new Error(`solodev init for ${source} failed: ${(r.stdout + r.stderr).slice(-500)}`)
   sh("git", ["add", "-A"], ws)
   sh("git", ["commit", "-q", "-m", "chore: install solodev"], ws)
 }
@@ -87,8 +82,11 @@ function alive(pid: number): boolean {
   }
 }
 
-/** Names solodev's skills had in earlier releases (v6 and v7), still found in user-level installs. */
+/** Names solodev's skills had in earlier releases (v6 to v8), still found in user-level installs. */
 const LEGACY_SKILLS = [
+  "solo-task",
+  "solo-verify",
+  "gen-docs",
   "solodev-mission",
   "solodev-roadmap",
   "solodev-scout",
@@ -114,7 +112,7 @@ function solodevSkills(): Set<string> {
 /**
  * Claude Code prefers a user-level skill over a project one with the same name, so solodev's skills in `~/.claude/skills`
  * (see `solodevSkills`) would shadow the workspace's skills under test, and a user-level `~/.claude/agents/shadow-*` from
- * an earlier release (a shadow since retired) could be started in place of the run's own subagents. Moves both to
+ * an earlier release (v8's shadows, since retired) could be started in place of the run's own subagents. Moves both to
  * `~/.claude/solodev-eval-aside/<pid>/` (the agents under `agents/`) for the run and returns the restore, which also runs on exit and on SIGINT,
  * SIGTERM or SIGHUP. A folder left by a killed run is restored first; another live run holding the skills aside is an
  * error, since its restore would unshadow this run midway.
@@ -179,15 +177,9 @@ export function moveUserSkillsAside(home = os.homedir()): () => void {
   return restore
 }
 
-/** The workspace's feature-folder root, kept out of git. */
-export async function stateIn(ws: string): Promise<string> {
-  await fs.appendFile(path.join(ws, ".git", "info", "exclude"), `${STATE_DIR}/\n`)
-  return path.join(ws, STATE_DIR)
-}
-
 /**
  * Commands an unattended Claude Code run may use without asking: edits, plus the git, node and package-manager calls an
- * /solo-task run makes. Anything else is denied (headless mode has nobody to ask), instead of approving every command.
+ * solodev run makes. Anything else is denied (headless mode has nobody to ask), instead of approving every command.
  */
 export const CLAUDE_ALLOWED = [
   "Read",
@@ -201,7 +193,6 @@ export const CLAUDE_ALLOWED = [
   "Bash(node:*)",
   "Bash(npm:*)",
   "Bash(npx:*)",
-  `Bash(${CLI}:*)`,
 ]
 
 export type Usage = { costUsd: number | null; inputTokens: number | null; outputTokens: number | null }

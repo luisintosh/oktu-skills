@@ -2,7 +2,7 @@
 
 ## Roadmap (the epic body)
 
-`<state.dir>/roadmaps/<slug>/roadmap.md`. Filed, it becomes the epic's body without its `#` heading.
+`roadmap.md`. Filed, it becomes the epic's body without its `#` heading.
 
 ````markdown
 # <Product/initiative name>
@@ -49,7 +49,7 @@ erDiagram
 
 ### F1: <outcome-oriented title>
 
-<one-line outcome>. Data: <entities it creates, changes or reads>. Work item: [items/F1.md](items/F1.md)
+<one-line outcome>. Data: <entities it creates, changes or reads>. Work item: F1 (its ticket once filed)
 
 **Depends on:** [] | [F2, F3] **Effort:** S|M|L **Risk:** low|standard
 
@@ -77,8 +77,7 @@ MVP line: through wave <n>.
 
 ## Work item
 
-One file per feature, `<state.dir>/roadmaps/<slug>/items/F<n>.md`. It is the ticket body when filed, and the scope
-`/solo-task` runs against.
+One per feature, `F<n>`. It is the ticket body when filed, and the scope `/solo-plan` plans from.
 
 ````markdown
 # F<n>: <short, specific, outcome-oriented title>

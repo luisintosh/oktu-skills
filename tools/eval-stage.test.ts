@@ -3,7 +3,7 @@ import * as os from "node:os"
 import * as path from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { sh } from "./eval-lib.ts"
-import { changedPrompts, grade, parseTranscript } from "./eval-stage.ts"
+import { changedPrompts, grade, parseTranscript, stageOf } from "./eval-stage.ts"
 
 const line = (o: unknown) => JSON.stringify(o)
 const assistant = (content: unknown[], parent: string | null = null) =>
@@ -15,19 +15,19 @@ const stream = [
     {
       type: "tool_use",
       name: "Bash",
-      input: { command: ".claude/skills/solo-task/scripts/solodev-cli.mjs status greet" },
+      input: { command: "git log --oneline main..HEAD" },
     },
   ]),
-  assistant([{ type: "tool_use", name: "Read", input: { file_path: "/x/greet/progress.md" } }]),
-  assistant([{ type: "text", text: "spec ✓ · gate ✓ · implement ✓ · **review** · pr" }]),
-  assistant([{ type: "tool_use", name: "Agent", input: { subagent_type: "shadow-reviewer" } }]),
+  assistant([{ type: "tool_use", name: "Read", input: { file_path: "/x/docs/features/greet/progress.md" } }]),
+  assistant([{ type: "text", text: "plan ✓ ── code ✓ ── **review** ── ship" }]),
+  assistant([{ type: "tool_use", name: "Agent", input: { description: "review: lens: security" } }]),
   assistant([{ type: "tool_use", name: "Edit", input: { file_path: "src/a.js" } }], "toolu_1"),
   assistant([{ type: "text", text: "Two questions?\n1. Who?\n2. When?" }]),
   line({ type: "result", subtype: "success", num_turns: 7, total_cost_usd: 0.4 }),
 ].join("\n")
 
 describe("parseTranscript", () => {
-  it("keeps the commander's events and drops subagents'", () => {
+  it("keeps the session's events and drops subagents'", () => {
     const t = parseTranscript(stream)
     expect(t.turns).toBe(7)
     expect(t.subtype).toBe("success")
@@ -37,78 +37,91 @@ describe("parseTranscript", () => {
 
 describe("grade", () => {
   let ws: string
-  let state: string
   beforeEach(async () => {
     ws = await fs.mkdtemp(path.join(os.tmpdir(), "stage-grade-"))
-    state = path.join(ws, ".solodev-state")
-    const feature = path.join(state, path.basename(ws), "greet")
-    await fs.mkdir(feature, { recursive: true })
-    await fs.writeFile(
-      path.join(feature, "review.md"),
-      "| id | severity | location | status | finding |\n| --- | --- | --- | --- | --- |\n| R1 | major | src/index.js:5 | open | prints undefined without --name |\n| R2 | minor | x | open | style |\n",
-    )
     for (const args of [
       ["init", "-q", "-b", "main"],
       ["config", "user.email", "e@x"],
       ["config", "user.name", "e"],
     ])
       sh("git", args, ws)
-    await fs.writeFile(path.join(ws, ".gitignore"), ".solodev-state/\n")
+    const feature = path.join(ws, "docs", "features", "greet")
+    await fs.mkdir(feature, { recursive: true })
+    await fs.writeFile(path.join(feature, "plan.md"), "## Plan\n\n```yaml\njourneys:\n  - id: J1\n```\n")
+    await fs.writeFile(
+      path.join(feature, "progress.md"),
+      "## Request\n\ngreet\n\n- approved 2026-12-18 · base main\n- proof J1 red · exit 1 · 1 failed\n- proof J1 green · 1 passed · at abc\n\n## Review\n\n| id | severity | lens | location | status | finding |\n| --- | --- | --- | --- | --- | --- |\n| R1 | major | correctness | src/index.js:5 | open | prints undefined without --name |\n| R2 | minor | design | x | open | style |\n",
+    )
     sh("git", ["add", "-A"], ws)
     sh("git", ["commit", "-q", "-m", "init"], ws)
   })
   afterEach(() => fs.rm(ws, { recursive: true, force: true }))
 
-  it("grades files, git, tools, replies, commands and counts", async () => {
+  it("grades files, git, tools, replies, stages, commands and counts", async () => {
     const base = sh("git", ["rev-parse", "HEAD"], ws).stdout.trim()
     const graded = await grade(
       [
-        { expect: "status before Agent", tool: "Bash", input: "solodev(-cli)?(\\.mjs)? status", before: "Agent" },
+        { expect: "git before Agent", tool: "Bash", input: "git log", before: "Agent" },
         { expect: "Edit before Agent", tool: "Edit", before: "Agent" },
-        { expect: "no coder", tool: "Agent", input: "shadow-coder", count: { max: 0 } },
-        { expect: "major on --name", file: "{feature}/review.md", matches: "^(?=.*\\bmajor\\b)(?=.*--name).*\\|" },
-        { expect: "no roadmaps", file: "{state}/roadmaps", count: { max: 0 } },
+        { expect: "a security lens", tool: "Agent", input: "lens: security" },
+        { expect: "major on --name", file: "{feature}/progress.md", matches: "^(?=.*\\bmajor\\b)(?=.*--name).*\\|" },
+        { expect: "no roadmaps", file: "{features}/roadmaps", count: { max: 0 } },
         { expect: "one feature", features: true, count: { min: 1, max: 1 } },
+        { expect: "open rows keep it in review", stage: ["review"] },
         { expect: "no commits", git: ["log", "--oneline", "{base}..HEAD"], count: { max: 0 } },
-        { expect: "bar", reply: "implement\\W{0,4}✓" },
+        { expect: "bar", reply: "code\\W{0,4}✓" },
         { expect: "≤1 question", reply: "\\?\\s*$", final: true, count: { max: 1 } },
         { expect: "base expands", contract: true, run: ["git", "cat-file", "-e", "{base}"] },
-        { expect: "review is there", run: ["test", "-f", "{feature}/review.md"] },
+        { expect: "progress is there", run: ["test", "-f", "{feature}/progress.md"] },
         { expect: "exit code", run: ["git", "cat-file", "-e", "nope"], exit: 128 },
         { expect: "judged", judge: true },
       ],
       parseTranscript(stream),
-      { ws, state, base },
+      { ws, base },
     )
     expect(graded.filter((g) => g.contract).map((g) => g.expect)).toEqual(["base expands"])
     expect(graded.map((g) => [g.expect, g.pass])).toEqual([
-      ["status before Agent", true],
-      // The Edit came from a subagent, so the commander made none.
+      ["git before Agent", true],
+      // The Edit came from a subagent, so the session made none.
       ["Edit before Agent", false],
-      ["no coder", true],
+      ["a security lens", true],
       ["major on --name", true],
       ["no roadmaps", true],
       ["one feature", true],
+      ["open rows keep it in review", true],
       ["no commits", true],
       ["bar", true],
       // Three lines end in "?": over the cap.
       ["≤1 question", false],
       ["base expands", true],
-      ["review is there", true],
+      ["progress is there", true],
       ["exit code", true],
       ["judged", null],
     ])
   })
 })
 
+describe("stageOf", () => {
+  const plan = "journeys:\n  - id: J1\n  - id: J2\n"
+  it("reads the stage from the feature folder the way the orient step does", () => {
+    expect(stageOf(plan, "## Request\n", "abc123")).toBe("plan")
+    expect(stageOf(plan, "- approved 2026-12-18\n- proof J1 green · 1 passed · at a1\n", "abc123")).toBe("code")
+    const built = "- approved 2026-12-18\n- proof J1 green · 2 passed · at a1\n- proof J2 green · 2 passed · at a1\n"
+    expect(stageOf(plan, built, "abc123")).toBe("review")
+    expect(stageOf(plan, `${built}- review 1 at abc123 · single · 0 blocker\n`, "abc123")).toBe("ship")
+    const open = `${built}- review 1 at abc123 · single\n\n| R1 | major | correctness | x:1 | open | y |\n`
+    expect(stageOf(plan, open, "abc123")).toBe("review")
+  })
+})
+
 describe("changedPrompts", () => {
-  it("maps skills, shadows and stage folders, and widens shared sources to every stage", () => {
+  it("maps skills and stage folders, and widens shared sources to every stage", () => {
     expect([...changedPrompts(["src/prompts/skills/solo-epic/SKILL.md", "README.md"])]).toEqual(["solo-epic"])
-    expect([...changedPrompts(["src/prompts/agents/shadow-reviewer.md", "evals/stages/gate-stop/stage.json"])]).toEqual(
-      ["shadow-reviewer", "stage:gate-stop"],
-    )
+    expect([
+      ...changedPrompts(["src/prompts/skills/solo-ship/references/pr.md", "evals/stages/gate-stop/stage.json"]),
+    ]).toEqual(["solo-ship", "stage:gate-stop"])
     expect(changedPrompts(["src/prompts/fragments/practices-design.md"]).has("*")).toBe(true)
-    expect(changedPrompts(["src/cli/status.ts"]).has("*")).toBe(true)
-    expect(changedPrompts(["src/cli/status.test.ts"]).size).toBe(0)
+    expect(changedPrompts(["src/catalog.yaml"]).has("*")).toBe(true)
+    expect(changedPrompts(["tools/quiz.ts"]).size).toBe(0)
   })
 })
