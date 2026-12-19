@@ -1,24 +1,19 @@
 # Follow-ups
 
 **The candidates:** each `deferred` row with no ticket link yet, each open `Pre-existing:` or `Tech debt:` minor in
-`## Review`, and each `waived` scenario in `## QA`. Each joins step 3's list with what's left, why it isn't done here,
-and a recommended call:
+`## Review`, and each `waived` scenario in `## QA`. Make the call on each yourself:
 
-- **fix now** when a reviewer of this PR would ask for it before merging;
 - **ticket** for work worth doing later;
-- **drop** for what isn't.
+- **drop** for a `Pre-existing:` or `Tech debt:` minor that isn't: the row becomes `dropped`, and your report names it
+  in a line so the user can disagree.
 
-Under each ticket, its draft: a title and a body someone can pick up with only the ticket (what's wrong, where as
-`file:symbol`, why it matters, a suggested fix), with no finding or scenario id. A waived scenario takes ticket or drop
-only.
+What the `- ending` line says decides where a ticket goes:
 
-Act on the reply, writing each row's status into `## Review`:
+- **`follow-ups tickets`**: file it with the tracker on the `- tools:` line, under the epic when the feature's ticket
+  belongs to one. The row becomes `deferred`, with the ticket link added to its finding. The tracker can't be reached →
+  the draft stays in your report, ready to paste.
+- **`follow-ups list`**, or no such line: file nothing. The row becomes `deferred`, and the draft stays in your report.
 
-- **fix now**: the rows go back to `open` for one more fix round and its re-review, even with the budget spent; what's
-  still open after it comes back to step 3.
-- **ticket**: file each draft as shown, with the tracker on the `- tools:` line, under the epic when the feature's
-  ticket belongs to one; the row becomes `deferred`, with the ticket link added to its finding. No tracker → the draft
-  stays in your report, ready to paste.
-- **drop**: the row becomes `dropped`, and it appears in no ticket or PR line.
-
-Filed tickets go in the PR body's `## Follow-ups`, one line each with its link.
+A ticket has a title and a body someone can pick up with only the ticket: what's wrong, where as `file:symbol`, why it
+matters, a suggested fix, and no finding or scenario id. Either way each one gets a line in the PR body's
+`## Follow-ups`, with its link when it has one.

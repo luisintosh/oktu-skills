@@ -12,4 +12,5 @@ and say why in your headline.
 
 One verdict per scenario, `pass`, `fail` or `manual`, with its evidence and a `repro` line a person can follow to see
 it; `waived` is the user's. A verdict judged against a source (the spec's wording, a design, a doc) quotes the line it
-rests on. A `fail` names its cause: `code` (it becomes a finding for a fix round) or `spec` (the user decides).
+rests on. A `fail` names its cause: `code` (it becomes a finding for a fix round) or `spec` (the scenario is wrong: the
+gate reopens).

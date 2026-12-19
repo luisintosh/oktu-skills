@@ -74,7 +74,8 @@ Written by solo-review: 3 reviewers (evidence, correctness, security); 2 finding
   worked out from the diff, marked as not run; never a guess shown as tested.
 - **Acceptance:** every scenario from `## Spec`, with the test that proves it, the outside check, or `manual` unticked.
   It's the spec's lasting record once the folder is gone.
-- **Decisions:** the `Decided:` assumptions and every `- decision` line. **Setup required:** the plan's `### Setup` and
-  the `## Configuration` of each README the diff touched.
+- **Decisions:** the `Decided:` assumptions and every `- decision` line; the ones a user would notice come first, since
+  nobody was asked about them. **Setup required:** the plan's `### Setup` and the `## Configuration` of each README the
+  diff touched.
 - **Checks, review and QA:** the last check runs, the review summary and the `## QA` table. Evidence files outside the
   repo are described, not linked. Leave out dropped findings.

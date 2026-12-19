@@ -7,14 +7,14 @@
 
 skills:
   solo-plan:
-    budget: 900
+    budget: 920
     argument_hint: "<request, or ticket URL or id>"
     description: >-
       Use when the user wants to work on a ticket or a change that touches several files, needs design decisions or has
       unclear requirements. Interviews the user and writes the spec and plan for a gate they approve. Not for small,
       well-defined changes or roadmaps.
   solo-code:
-    budget: 1120
+    budget: 1460
     argument_hint: "[<slug>] | continue"
     description: >-
       Use when a plan is approved and it's time to build it, to fix a review's findings, or to continue a feature in
@@ -26,25 +26,25 @@ skills:
       Use when the user wants a plan, a branch or a diff reviewed, or once a feature's code is written. Fresh-context
       reviewers find what to fix.
   solo-ship:
-    budget: 1220
+    budget: 1360
     argument_hint: "[<slug>]"
     description: >-
       Use when a reviewed feature is ready for its pull request, or the user asks to open one for a branch. Checks it,
       settles what's left in one round of decisions, and opens a PR the user merges.
   solo-feedback:
-    budget: 1130
+    budget: 1300
     argument_hint: '[<PR url> | <file> | "<review>"]'
     description: >-
       Use when the user wants the comments on an open pull request, or a written code review of it, addressed. Fixes
       what they approve and replies to each reviewer.
   solo-guardrails:
-    budget: 1150
+    budget: 1260
     argument_hint: "[audit]"
     description: >-
       Use when the user asks about linters, static analysis, test setup or coverage, CI, code quality, AGENTS.md or
       AI-tool rules. Proposes the guardrails the project's phase needs and applies the ones they pick.
   solo-epic:
-    budget: 1620
+    budget: 1600
     argument_hint: "<idea> | <epic ticket or URL>"
     description: >-
       Use when the user wants to plan an epic or roadmap. Turns an idea into a goal, an approach and a roadmap of

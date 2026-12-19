@@ -1,8 +1,8 @@
 # solodev v9: skills that chain, one session, no CLI
 
 Status: approved design, implemented on `feat/v9`. Written 2026-12-18, revised the same day after a second design round
-(feature folder in the repo, no-remote mode, guardrails by phase) and an adversarial prose review, whose changes are
-listed below and win over any older wording in this document.
+(feature folder in the repo, no-remote mode, guardrails by phase) and several reviews, whose changes are listed below,
+the latest winning, and win over any older wording in this document.
 
 ## Revisions from the prose review
 
@@ -69,6 +69,38 @@ solo-guardrails keep the shared report.
 - **Fragments**: `doc-style.md` folds into solo-code's `docs.md`; boundaries, tracker, orient and feature-folder say
   each rule once, with one product example at most.
 
+## Revisions from the autonomy review
+
+The goal every skill is measured by: the user makes the important decisions at the beginning, the run does the rest on
+its own, and each run leaves better code and more guardrails behind. These win over the older revisions above and the
+wording below.
+
+- **Decide early.** The gate also settles how the run ends (a draft PR, follow-ups filed as tickets or listed), one
+  guardrail, and what the user has to set up. `progress.md` holds the answers (`- run`, `- ending`, `- guardrails`), so
+  a new session doesn't ask again.
+- **Then run.** After the gate a skill takes the option it would recommend, logs a `- decision` line and shows it at the
+  end, visible choices included. Four things stop a run: a scenario that can't hold or a scope change; an action that
+  can't be undone or reaches outside the repo without approval; a test the coder argues is wrong; a spent budget. It
+  first finishes everything that doesn't depend on the answer. The rule lives in the report fragment.
+- **solo-ship asks nothing**: it opens a draft PR and follows the `- ending` line. Manual checks stay unticked and go
+  under Needs you. Merging, and marking the PR ready, stay the user's.
+- **Escalation before questions**: the third attempt, and a row open after two rounds, go to a coder one tier up. A
+  provider that stalls is replaced by the session's own. Reviewers never run below `standard`, and the session never
+  reviews a lens itself.
+- **A weakened test** is restored in the fix round; the user decides only when the coder argues the test was wrong.
+- **Better code each run**: once the journeys are green, solo-code cleans up the files it already touched, within about
+  five files and 150 lines a test runs, in a separate `refactor:` commit.
+- **More guardrails each run**: the session review also proposes a missing basic for the phase without evidence, and
+  writes its proposals to `## Next`; the next gate offers the first. Evidence is logged as `- signal` lines. In a repo
+  with no checks, the basics are the feature branch's first commit. The catalog gains security static analysis, module
+  boundaries and custom lint rules, and the AI layer a finish check.
+- **solo-epic** stops three times: goal and approach, roadmap with its data model, work items and filing.
+- **Fixes**: reviews diff `<base>...HEAD`, and the whole branch after a rebase; `docs/GUARDRAILS.md` doesn't make a
+  review stale; the checklist accepts a full review after a rebase; the full `test` runs once, at the end of the fix
+  rounds; a small change is made directly; per-area READMEs only where the repo keeps them.
+- **This repo**: budgets count words, and a stage eval (`auto-run`) goes from an approved plan to a shipped branch and
+  fails on any question.
+
 ## Why
 
 v8 runs a feature through one commander skill (`solo-task`) that briefs a separate coder shadow on its own model, keeps
@@ -97,7 +129,7 @@ leaves with a final commit.
 
 ## Non-goals
 
-- A fully unattended mode. Auto never approves the plan or decides anything the user owns.
+- A fully unattended mode. Nothing approves the plan for the user or merges for them.
 - Merging. The user merges every PR.
 - Supporting a fixed list of providers. Any agent CLI or plugin that can run headless works.
 
@@ -485,9 +517,9 @@ solo-plan ──▶ GATE ──▶ solo-code ⇄ solo-review ──▶ solo-ship
 
 - Each skill ends on its report, whose Next line offers **next** (run the next skill), **auto** (run the rest without
   asking) or **stop**.
-- **Auto** answers only the next · auto · stop question; every other question a skill asks (the gate, a spent budget, a
-  weakened test, the follow-ups, marking the PR ready, picking guardrails) still waits for the user.
-- The mode isn't stored; a resumed session asks again at its first handoff.
+- After the gate, next and auto alike decide for themselves and log it; only the four stops of the autonomy review wait
+  for the user.
+- The mode is the `- run` line in `progress.md`; a resumed session follows it.
 - The host's todo tool holds the current skill's steps and, in auto, the rest of the chain; `progress.md` holds what
   must survive the session.
 

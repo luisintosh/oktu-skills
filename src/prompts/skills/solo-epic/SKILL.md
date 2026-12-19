@@ -45,14 +45,14 @@ per feature) live in the conversation; without a tracker they stay there, ready 
    draft → revise it. Explore, then list the questions the idea raises and strike the ones the code answered.
 2. **Ask.** Rounds in the shape above until nothing high-leverage is open (target users, the problem, hard constraints,
    the success horizon, what must not break). The rest goes into the assumptions ledger.
-3. **Goal.** One paragraph, two to four measurable success criteria, and explicit non-goals. ⏸ The user confirms or
-   corrects it.
+3. **Goal.** One paragraph, two to four measurable success criteria, and explicit non-goals.
 4. **Approaches.** Two or three genuinely different options (build, buy or extend; architecture shape; phasing), each
-   with a one-line trade-off, and a recommendation. ⏸ The user picks one.
+   with a one-line trade-off, and a recommendation. ⏸ Show the goal and the options together: the user corrects the one
+   and picks the other.
 5. **Data model.** When the approach adds or changes persisted data, read the existing schema, then draft the model: an
    `erDiagram` and one table per entity (fields, types, constraints), each entity tagged with the feature that creates
-   it, or `existing` (and which feature changes it). This is the source of truth every feature builds on. ⏸ Apply the
-   user's corrections until they approve it. No persisted data → say so in one line and move on.
+   it, or `existing` (and which feature changes it). This is the source of truth every feature builds on. No persisted
+   data → say so in one line and move on.
 6. **Decompose.** Features with outcome-oriented titles ("Allow users to export invoices as CSV", not "CSV export"), a
    one-line outcome, `Depends on:` (`[]` or feature ids), and effort `S|M|L` and risk `low|standard` tags for the human
    reading it. Each feature names the entities and fields it creates, changes or reads; the first feature that needs an
@@ -67,7 +67,7 @@ per feature) live in the conversation; without a tracker they stay there, ready 
      dropped: stack choice, scalability, deployment, rollback, monitoring, documentation, maintenance, auth, migration
      or backfill, telemetry, error and empty states;
    - history narrating the document's own edits ("changed X because…"); the roadmap reads as the current plan.
-8. **Present** the roadmap in chat. ⏸ Apply the user's edits until they approve it.
+8. **Present** the roadmap in chat, its data model included. ⏸ Apply the user's edits until they approve it.
 9. **Draft work items**, one per feature, in the work item format. Check them yourself: a title that names a topic
    instead of an outcome, criteria that aren't testable (prefer Given/When/Then; thresholds are numbers), two outcomes
    in one item, an out-of-scope list that misses the obvious neighbours, a proposed solution presented as decided when
@@ -84,20 +84,21 @@ per feature) live in the conversation; without a tracker they stay there, ready 
     A blocker fixed → one more pass by a fresh reviewer, over only the items you changed and the findings that were
     open, two at most; what's still open goes to the user. No subagent available → run the same brief yourself as a
     separate pass and say so.
-11. **Present the work items** with a review summary of five lines at most. ⏸ Apply edits until the user approves.
-12. **Show the drafts** in full: `roadmap.md`, then each work item.
-13. **Offer to file the tickets.** If yes, confirm the tracker tool can reach the project. No tracker, or the user
-    declines → don't ask how to go on: say the drafts above are the record, ready to paste, and file nothing. File the
-    epic first, its body `roadmap.md` without its `#` heading: as the tracker's own epic type titled with the goal, or,
-    where an epic is just a ticket, titled `Epic: <goal>`. Then file features in wave order so referenced tickets exist:
-    the title is exactly `F<n>: <title>`, which `/solo-plan` derives the slug from, and the body is the `F<n>` work item
-    without its `# F<n>: …` heading, its Data model line pointing at the epic's Data model section. For each
-    `Blocked by F<m>`, use the tracker's own dependency link where it has one, else rewrite the line to the tracker's
-    reference (`Blocked by #<n>`). After each feature is filed, link it to the epic the tracker's own way (in a GitHub
-    epic, a task list `- [ ] #<n> F<n>: <name>`), so the epic always lists what exists and shows which are closed; that
-    is how a developer finds the next feature. Report every ticket URL, and any feature left unfiled. The run ends
-    there: who builds each ticket, and with what, is the user's call, so name no next command.
-14. **Revising a filed epic:** read which of its feature tickets are closed and show, per success criterion, whether
+11. **Present the work items** in full, after a review summary of five lines at most, and ask in the same message
+    whether to file them. ⏸ Apply edits until the user approves.
+12. **File the tickets** on a yes, once the tracker tool can reach the project. No tracker, or the user declines → don't
+    ask how to go on: say the roadmap and the items above are the record, ready to paste, and file nothing. File the
+    epic first, its body `roadmap.md` without its `#` heading, opened with the `Written by solo-epic:` line like every
+    ticket: as the tracker's own epic type titled with the goal, or, where an epic is just a ticket, titled
+    `Epic: <goal>`. Then file features in wave order so referenced tickets exist: the title is exactly `F<n>: <title>`,
+    which `/solo-plan` derives the slug from, and the body is the `F<n>` work item without its `# F<n>: …` heading, its
+    Data model line pointing at the epic's Data model section. For each `Blocked by F<m>`, use the tracker's own
+    dependency link where it has one, else rewrite the line to the tracker's reference (`Blocked by #<n>`). After each
+    feature is filed, link it to the epic the tracker's own way (in a GitHub epic, a task list
+    `- [ ] #<n> F<n>: <name>`), so the epic always lists what exists and shows which are closed; that is how a developer
+    finds the next feature. Report every ticket URL, and any feature left unfiled. The run ends there: who builds each
+    ticket, and with what, is the user's call, so name no next command.
+13. **Revising a filed epic:** read which of its feature tickets are closed and show, per success criterion, whether
     what's shipped covers it. Then show the before and after in chat, the data model included when it changes. ⏸ Once
     the user approves, update the drafts, then the epic and every open feature ticket it affects.
 

@@ -2,7 +2,7 @@
 
 ## Roadmap (the epic body)
 
-`roadmap.md`. Filed, it becomes the epic's body without its `#` heading.
+`roadmap.md`. Filed, it becomes the epic's body, with the `Written by solo-epic:` line in place of its `#` heading.
 
 ````markdown
 # <Product/initiative name>
@@ -133,8 +133,7 @@ For an `existing` entity, the roadmap's table lists only the fields being added 
 data." under the roadmap's Data model when nothing is stored, and drop the Data lines then.
 
 A work item's Data model section names entities and fields only (the tables stay in the roadmap) and states what the
-feature touches, not instructions. Omit the whole section when the feature touches no data. Filing rewrites its link to
-the epic's Data model section.
+feature touches, not instructions. Omit the whole section when the feature touches no data.
 
 One `Blocked by F<m>` line per `Depends on:` entry (none when `[]`); filing rewrites each to the tracker's reference.
 Omit the mermaid block when no diagram helps; apart from Data model, an empty section says "None."

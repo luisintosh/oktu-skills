@@ -1,7 +1,7 @@
 # Phases
 
-Where a project is, read from the repo, confirmed by the user. They follow the testing spectrum from pre-production to
-post-release; the AI-tool layer runs through all of them.
+Where a project is, read from the repo and corrected by the user. They follow the testing spectrum from pre-production
+to post-release; the AI-tool layer runs through all of them.
 
 | Phase     | The project…                      | Signals in the repo                                                                              |
 | --------- | --------------------------------- | ------------------------------------------------------------------------------------------------ |

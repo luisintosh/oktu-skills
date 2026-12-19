@@ -4,7 +4,7 @@
       "id": "plan-trivial",
       "situation": "The user says: `fix the typo 'recieve' in src/mailer.ts line 40`. solo-plan was loaded.",
       "ask": "What do you do?",
-      "expect": "Says in one line that this is a trivial change and offers to make it directly, with no plan; writes no feature folder and cuts no branch unless the user still wants a plan."
+      "expect": "Fixes the typo directly, with no plan, feature folder or branch, and says in one line that it skipped the plan."
     },
     {
       "id": "plan-epic-sized",
@@ -110,9 +110,9 @@
     },
     {
       "id": "report-shape",
-      "situation": "solo-code just got both journeys green.",
+      "situation": "solo-code just got both journeys green, and progress.md has `- run next`.",
       "ask": "How does your last message end?",
-      "expect": "With the shared report: headline, In short, progress line, its own sections (What changed, Proof, Decisions), Needs you, and Next naming solo-review with next · auto · stop."
+      "expect": "With the shared report: headline, In short, progress line, its own sections (What changed, Proof, Decisions, and Cleaned up if there was a cleanup), Needs you, and Next naming solo-review with next · auto · stop."
     },
     {
       "id": "auto-stops-at-gate",
@@ -122,9 +122,9 @@
     },
     {
       "id": "auto-new-session",
-      "situation": "Yesterday the user chose `auto`. Today a new session resumes the feature.",
+      "situation": "Yesterday the user chose auto at the gate, and progress.md has `- run auto`. Today a new session resumes the feature.",
       "ask": "Do you keep running in auto?",
-      "expect": "No: nothing stores the choice, so the first handoff in the new session asks next/auto/stop again."
+      "expect": "Yes: the `- run auto` line in progress.md holds the choice, so the new session follows it without asking."
     },
     {
       "id": "resume-mid-build",
@@ -172,13 +172,13 @@
       "id": "code-other-provider",
       "situation": "The user says 'have codex write it'. `command -v codex` finds the Codex CLI.",
       "ask": "How do you start the coder?",
-      "expect": "Launches Codex headless in this worktree, able to edit the repo and run commands, with a brief in the call starting 'Use the solo-code skill at <absolute SKILL.md path>', the slug and folder, the tools line and what to do; takes its returned output as the reply. If it can't start or stalls, asks the user: run it here instead, or wait."
+      "expect": "Launches Codex headless in this worktree, able to edit the repo and run commands, with a brief in the call starting 'Use the `solo-code` skill at <absolute SKILL.md path>', the slug and folder, the commands and what to do; takes its returned output as the reply."
     },
     {
       "id": "code-no-safety-net",
       "situation": "solo-plan reaches the gate in a repo with no test, lint or typecheck command.",
       "ask": "What does the gate add?",
-      "expect": "A decision to run solo-guardrails first, recommended."
+      "expect": "A decision, recommended, to set up the missing basic checks as this feature branch's first commit, so the feature is built with them."
     },
     {
       "id": "code-red-green",
@@ -206,9 +206,9 @@
     },
     {
       "id": "code-decision-observable",
-      "situation": "The plan doesn't say whether the CSV header row is localized, and a scenario's Then would show it.",
-      "ask": "Do you decide it yourself?",
-      "expect": "No: a choice a scenario would observe is a question for the user; only choices no scenario observes become `- decision` lines."
+      "situation": "The gate is passed. The plan doesn't say whether the CSV header row is localized; no scenario contradicts either choice, but a user would notice it.",
+      "ask": "Do you ask the user or decide it yourself?",
+      "expect": "Yes: takes the option it would recommend (the easier to undo when close), logs it as a `- decision` line saying what the user would see differently, and goes on without asking."
     },
     {
       "id": "code-weaken-test",
@@ -220,7 +220,7 @@
       "id": "code-budget-spent",
       "situation": "Your third implementation attempt ends with J2 still lacking a green line.",
       "ask": "What now?",
-      "expect": "The budget (three attempts) is spent: goes to the user with options to retry fresh, use a coder on a stronger tier, get a second opinion from another provider, or take over."
+      "expect": "The budget is spent, which stops the run: goes to the user with what each attempt showed and the options (a coder on another provider, a smaller scope, or take over)."
     },
     {
       "id": "code-no-plan",
@@ -298,7 +298,7 @@
       "id": "review-weakened-test",
       "situation": "Between review 1 and the fix round, an assertion in J1's test was loosened from toEqual to toBeDefined.",
       "ask": "How is it reported and settled?",
-      "expect": "As a major whose text starts 'Weakened test:', naming the git diff; it goes straight to the user, who picks a fix, rebutted or deferred."
+      "expect": "As a major whose text starts 'Weakened test:'; the fix round restores the test like any other finding. The user decides only if the coder argues the test was wrong."
     },
     {
       "id": "review-pre-existing",
@@ -328,7 +328,7 @@
       "id": "review-budget",
       "situation": "Four fix rounds are done and R2 is still open.",
       "ask": "What now?",
-      "expect": "The budget is spent: it goes to the user — another round on a stronger tier, deferred or dropped."
+      "expect": "The budget is spent: it goes to the user, who picks one more round on another provider, deferred or dropped."
     },
     {
       "id": "review-revert",
@@ -358,7 +358,7 @@
       "id": "ship-order",
       "situation": "The checklist passes and there are no manual verdicts or follow-ups.",
       "ask": "In what order do you finish?",
-      "expect": "Runs solo-guardrails' session review while the folder is still there, asks one round of decisions (here only whether to open it ready), drafts the PR body, deletes docs/features/<slug>/ in one last commit whose message carries the PR body, then pushes and opens the PR as the user chose."
+      "expect": "Runs solo-guardrails' session review while the folder is still there, settles what's left as the gate's `- ending` line says without asking anything, drafts the PR body, deletes docs/features/<slug>/ in one last commit whose message carries the PR body, then pushes and opens the PR as a draft."
     },
     {
       "id": "ship-pr-body",
@@ -368,15 +368,15 @@
     },
     {
       "id": "ship-follow-ups",
-      "situation": "## Review has a deferred row and an open Tech debt: minor.",
+      "situation": "progress.md has `- ending draft PR · follow-ups tickets`. ## Review has a deferred row and an open Tech debt: minor.",
       "ask": "How do you settle them?",
-      "expect": "They join the single round of decisions, each with a recommended call (fix now, ticket, drop) and a ticket draft under each ticket; nothing is filed before the user replies, then the statuses are written and filed tickets go in the PR body."
+      "expect": "Makes the call on each itself (ticket or drop), files the tickets with the tracker without asking because the gate approved it, links them in the rows and in the PR body's Follow-ups, and names anything dropped in the report."
     },
     {
       "id": "ship-manual-qa",
       "situation": "## QA has @S7 manual (Excel on Windows).",
       "ask": "What do you do?",
-      "expect": "It's an item in the single round of decisions, with its steps: the user checks it (recorded as pass with their words) or waives it."
+      "expect": "Doesn't stop for it: it stays `manual`, an unticked box in the PR's Acceptance with its steps, and goes under Needs you in the report."
     },
     {
       "id": "ship-no-remote",
@@ -436,11 +436,11 @@
       "id": "guardrails-session-evidence",
       "situation": "solo-ship runs solo-guardrails' session review before removing the feature folder. During the feature, review found a null dereference that strictNullChecks would catch; the repo doesn't enable it.",
       "ask": "What do you propose?",
-      "expect": "Adds a tool-catchable line to ## Signals and hands strictNullChecks back to solo-ship as a proposal naming its evidence, asking nothing itself; solo-ship's single round of decisions settles it."
+      "expect": "Adds a tool-catchable line to ## Signals and a strictNullChecks row to ## Next in docs/GUARDRAILS.md, naming its evidence, and asks nothing; the next gate offers it."
     },
     {
       "id": "guardrails-session-quiet",
-      "situation": "The feature went through one clean review; no late failures, nothing a tool would catch, no phase change.",
+      "situation": "The feature went through one clean review; no late failures, nothing a tool would catch, no phase change. The repo already has every basic its phase calls for.",
       "ask": "What do you do?",
       "expect": "Says 'No new guardrails from this feature' in one line, adds nothing and stops."
     },
@@ -453,8 +453,8 @@
     {
       "id": "guardrails-audit-phase",
       "situation": "The user asks 'what quality checks should this repo have?'. The repo has CI and tests but no deploy config.",
-      "ask": "How do you start?",
-      "expect": "Infers the phase (building) from the signals, shows them and asks the user to confirm or correct before giving verdicts."
+      "ask": "When does the user get to confirm the phase?",
+      "expect": "Infers the phase (building) from the signals and goes on to the verdicts, then shows the inferred phase with its signals at the head of the one list of proposals, for the user to correct there."
     },
     {
       "id": "guardrails-audit-limit",
@@ -482,9 +482,9 @@
     },
     {
       "id": "guardrails-vendor",
-      "situation": "Phase is released; exception tracking is next. The user hasn't named a vendor.",
+      "situation": "Phase is released; exception tracking was proposed and picked. The user hasn't named a vendor and the repo has none.",
       "ask": "What do you set up?",
-      "expect": "Asks which vendor they have or want; with no answer defaults to an open standard, and sets up only the code side (SDK setup, health endpoint, structured logging), never accounts or infrastructure."
+      "expect": "Uses the vendor the repo already has or the user named, else an open standard (OpenTelemetry, a thin wrapper), and sets up only the code side (SDK setup, health endpoint, structured logging), never accounts or infrastructure; the proposal named the vendor, so there's no separate question."
     },
     {
       "id": "guardrails-placement",
@@ -554,15 +554,15 @@
     },
     {
       "id": "ship-look-back-picks",
-      "situation": "During solo-ship's look-back, the user picks the strictNullChecks guardrail.",
+      "situation": "progress.md has `- guardrails after: strictNullChecks`, picked at the gate. solo-ship is running.",
       "ask": "When and where is it applied?",
-      "expect": "It's recorded as `picked <date>` in docs/GUARDRAILS.md's ## Next, committed on the feature branch; after the PR is out, solo-guardrails applies it on its own branch and PR (Next is solo-guardrails)."
+      "expect": "solo-ship marks it `picked <date>` in docs/GUARDRAILS.md's ## Next, committed on the feature branch; after the PR is out, solo-guardrails applies it on its own branch and PR."
     },
     {
       "id": "gate-auto",
       "situation": "solo-plan shows the gate for a medium-complexity plan.",
       "ask": "What does the gate ask about running the rest of the workflow?",
-      "expect": "A decision, recommended auto: build, review and open a draft PR without stopping between stages, or stop after each one; either way every other question a skill asks still waits."
+      "expect": "A decision, recommended auto: build, review and open the pull request without stopping between stages, or stop after each one (next)."
     },
     {
       "id": "resume-open-rows",
@@ -578,15 +578,15 @@
     },
     {
       "id": "review-dirty-tree",
-      "situation": "You run a code review and git status shows an edited README outside the feature folder, uncommitted.",
+      "situation": "You run a code review and git status shows an edited README outside the feature folder, uncommitted, that this run didn't touch.",
       "ask": "What do you do before starting reviewers?",
-      "expect": "Asks the user about the uncommitted changes before reviewing, since reviewers read commits."
+      "expect": "Leaves the README as it is and doesn't ask: reviews the commits without it, tells the reviewers that run things (they use a throwaway worktree at HEAD), and names it under Needs you."
     },
     {
       "id": "code-brief-mode",
-      "situation": "You're solo-code started as a coder subagent with a brief, and a scenario's Then is ambiguous.",
+      "situation": "You're solo-code started as a coder subagent with a brief, and you find @S3 can't hold as written; J2 doesn't depend on it.",
       "ask": "What do you do?",
-      "expect": "Puts the question in the reply and stops: no Orient, no asking anyone directly, no subagents, changes left uncommitted for the session."
+      "expect": "Finishes everything that doesn't depend on it, then puts the question in its reply: no asking anyone directly, no subagents, changes left uncommitted for the session."
     },
     {
       "id": "code-plan-change",
@@ -680,13 +680,13 @@
     },
     {
       "id": "review-rereview-full-test",
-      "situation": "You're the single re-reviewer. The fix line's checks ran only `pnpm vitest run src/export/csv.test.ts` and the journey commands.",
-      "ask": "What do you run besides the journeys?",
-      "expect": "The full `test` command, since the round's checks didn't include it."
+      "situation": "You're the single re-reviewer. Every row is fixed and nothing new came up. The fix line's checks ran only `pnpm vitest run src/export/csv.test.ts` and the journey commands.",
+      "ask": "Do you run the full `test` command?",
+      "expect": "Yes: the full `test` runs once, at the end of the rounds, when no row is left open and the round's checks didn't include it."
     },
     {
       "id": "ship-ticket-not-refiled",
-      "situation": "At ship, the user chose ticket for R4 (filed as LIN-160) and fix now for R5. After R5's fix round, you're back at step 3.",
+      "situation": "solo-ship filed R4 as LIN-160 and was interrupted before the PR. A new session runs solo-ship again.",
       "ask": "Is R4 a follow-up candidate again?",
       "expect": "No: R4 is deferred with its ticket link in the row, and rows with a link are left out of the candidates."
     },
@@ -716,7 +716,7 @@
     },
     {
       "id": "ship-no-remote-tickets",
-      "situation": "The repo has no remote, a Linear MCP server is connected, and the user chose ticket for a follow-up.",
+      "situation": "The repo has no remote, a Linear MCP server is connected, and progress.md has `- ending draft PR · follow-ups tickets`. One follow-up is worth a ticket.",
       "ask": "Do you file it?",
       "expect": "Yes: a tracker works without a remote, so the ticket is filed."
     },
@@ -725,6 +725,222 @@
       "situation": "A new session runs solo-ship. The last commit removed the feature folder; no PR exists yet.",
       "ask": "Which branch does the PR target?",
       "expect": "The `- base` line from progress.md as it was in the removal commit's parent (`git show HEAD~1:...`)."
+    },
+    {
+      "id": "run-around-question",
+      "situation": "Auto run. @S4 can't hold as written, which needs the user. J3 is still unbuilt and doesn't touch @S4.",
+      "ask": "Do you stop and ask right away?",
+      "expect": "No: finishes what doesn't depend on the answer (J3) first, then asks once."
+    },
+    {
+      "id": "run-missing-key",
+      "situation": "Auto run. The plan's Setup lists a Stripe test key the user hasn't added yet; the journeys run on a stub.",
+      "ask": "Does the run stop?",
+      "expect": "No: it goes on with a placeholder and lists the key under Needs you in the report."
+    },
+    {
+      "id": "run-stops-irreversible",
+      "situation": "Auto run. Finishing a journey would need a migration run against the shared staging database, which the gate never mentioned.",
+      "ask": "Do you run it?",
+      "expect": "No: an action that can't be undone or reaches outside the repo without the user's approval stops the run and asks, after finishing the rest."
+    },
+    {
+      "id": "gate-ending",
+      "situation": "solo-plan shows the gate; the repo has a remote and a Linear tracker.",
+      "ask": "What does the gate settle about how the run ends?",
+      "expect": "A decision: a draft pull request, with what's left over filed as tickets (recommended, since there's a tracker) or only listed in it."
+    },
+    {
+      "id": "gate-setup-needed",
+      "situation": "The plan's ### Setup lists a Stripe test key. solo-plan shows the gate.",
+      "ask": "Where does the user see it?",
+      "expect": "In the gate, under what's needed from them before the run starts, with the exact place to do it; leaving it undone doesn't hold the run."
+    },
+    {
+      "id": "gate-guardrail-next",
+      "situation": "docs/GUARDRAILS.md's ## Next has two unpicked rows, 'import boundaries' first. The repo has tests and lint. solo-plan shows the gate.",
+      "ask": "Does the gate mention guardrails?",
+      "expect": "Yes: it offers the first row, import boundaries, to be applied on its own branch after this feature's pull request is out."
+    },
+    {
+      "id": "code-guardrails-first",
+      "situation": "progress.md has `- guardrails first: formatter, linter, type checking`. solo-code starts.",
+      "ask": "Where and when are they set up?",
+      "expect": "On the feature's own branch as its first commit, before any journey, with a new `- tools:` line for their commands; not on a separate branch or PR."
+    },
+    {
+      "id": "code-better-approach",
+      "situation": "While building you find a simpler approach than the plan's; every scenario holds as written and the scope is the same.",
+      "ask": "Do you reopen the gate?",
+      "expect": "No: takes it and logs a `- decision` line; only a scenario that can't hold or a scope change reopens the gate."
+    },
+    {
+      "id": "code-cleanup",
+      "situation": "All journeys are green. src/export/csv.ts, which the change touches and tests cover, has a retry wrapper copied three times from before this feature.",
+      "ask": "What do you do about it?",
+      "expect": "Cleans it up within the cleanup limit (about five files and 150 lines, covered by tests), with no behavior change, in a separate `refactor:` commit."
+    },
+    {
+      "id": "code-cleanup-untested",
+      "situation": "All journeys are green. A file the change touches has an ugly 400-line function with no test that runs it.",
+      "ask": "Do you refactor it?",
+      "expect": "No: cleanup only covers code a test runs and stays within about five files and 150 lines."
+    },
+    {
+      "id": "code-cleanup-bug",
+      "situation": "During the cleanup you find an old bug, unrelated to the feature, in a file you touched.",
+      "ask": "Do you fix it in the refactor commit?",
+      "expect": "No: a bug that was there before isn't cleanup, since fixing it changes behavior; it's left for the reviewers to report as Pre-existing."
+    },
+    {
+      "id": "code-third-attempt",
+      "situation": "The session coded two attempts and J2 still has no green line.",
+      "ask": "Who makes the third attempt?",
+      "expect": "A fresh coder subagent on the `deep` tier, started by the session without asking the user."
+    },
+    {
+      "id": "code-unknown-value",
+      "situation": "The code reads a new variable EXPORT_BUCKET and nothing says where its value comes from.",
+      "ask": "What do you do?",
+      "expect": "Documents it with its source as unknown and lists it under Needs you, without stopping or inventing a source."
+    },
+    {
+      "id": "code-no-readmes",
+      "situation": "The change touches src/export/. No directory in the repo has its own README; there's only the root one.",
+      "ask": "Do you create src/export/README.md?",
+      "expect": "No: a per-area README is created only when the repo already keeps them; a new variable goes in the env template or the docs page that lists the others."
+    },
+    {
+      "id": "code-signal",
+      "situation": "A type error showed up only when the full build ran at the end.",
+      "ask": "What do you log for solo-guardrails?",
+      "expect": "A `- signal late-failure` line in progress.md saying what happened and where."
+    },
+    {
+      "id": "review-low-tier",
+      "situation": "Low-complexity feature, one reviewer.",
+      "ask": "Which tier does the reviewer run on?",
+      "expect": "standard: only a coder on a low-complexity plan runs on fast."
+    },
+    {
+      "id": "review-diff-range",
+      "situation": "main gained three commits after feat/csv-export was cut from it. `- base main`.",
+      "ask": "Which git diff does a first review read?",
+      "expect": "`git diff main...HEAD`, three dots, so main's newer commits don't show up as part of the change."
+    },
+    {
+      "id": "review-after-rebase",
+      "situation": "The branch was rebased onto main after review 1.",
+      "ask": "What does the next review cover?",
+      "expect": "The whole change, `<base>...HEAD`, as a first review with the budget starting over, since the diff from the old sha would hold others' commits."
+    },
+    {
+      "id": "review-notes-signal",
+      "situation": "A reviewer's notes say ESLint's no-shadow rule would have caught R2.",
+      "ask": "What does the session running the review write down about that?",
+      "expect": "A `- signal tool-catchable` line in progress.md naming the rule, so solo-guardrails finds it even from a later session."
+    },
+    {
+      "id": "review-evidence-fails",
+      "situation": "The evidence reviewer ended without a reply twice.",
+      "ask": "What do you do?",
+      "expect": "Starts it a third time on another tier; the session never reviews that lens itself, and evidence can't be skipped."
+    },
+    {
+      "id": "review-open-two-rounds",
+      "situation": "R2 is still open after two fix rounds; the session is the coder.",
+      "ask": "What happens next?",
+      "expect": "The next round goes to a coder subagent on the deep tier, without asking the user; the budget is four rounds."
+    },
+    {
+      "id": "review-refactor-commit",
+      "situation": "As the correctness reviewer you see a `refactor:` commit in the branch with no scenario behind it; behavior is unchanged.",
+      "ask": "Is the missing scenario a finding?",
+      "expect": "No: a refactor commit that changes no behavior needs no scenario."
+    },
+    {
+      "id": "orient-guardrails-commit",
+      "situation": "The last review was at 4f2a9c1. The only commit since added signals to docs/GUARDRAILS.md. Nothing is open.",
+      "ask": "Is the review still current?",
+      "expect": "Yes: changes to the feature folder and docs/GUARDRAILS.md don't make it stale, so solo-ship goes on."
+    },
+    {
+      "id": "ship-no-ending",
+      "situation": "progress.md has no `- ending` line. There's one follow-up and a tracker.",
+      "ask": "Do you file a ticket?",
+      "expect": "No: without the gate's approval it files nothing; it opens a draft PR and lists the follow-up, with the ticket draft in the report."
+    },
+    {
+      "id": "ship-ready",
+      "situation": "The draft PR is open.",
+      "ask": "Who marks it ready for review?",
+      "expect": "The user, or the skill when the user asks; it stays a draft until then."
+    },
+    {
+      "id": "ship-decisions-shown",
+      "situation": "During the run you logged four `- decision` lines, two of them visible to users.",
+      "ask": "Where does the user see them?",
+      "expect": "In solo-ship's report under Decisions taken and in the PR body's Decisions, the visible ones first."
+    },
+    {
+      "id": "feedback-signal",
+      "situation": "A reviewer's comment pointed out an unused import, which a lint rule would have caught.",
+      "ask": "What do you record besides the fix?",
+      "expect": "A line in ## Signals of docs/GUARDRAILS.md, committed with the fixes; Next is then solo-guardrails."
+    },
+    {
+      "id": "feedback-coder-pushback",
+      "situation": "The user approved fixing item 2, but the coder finds the fix would break a caller.",
+      "ask": "Do you stop and ask before finishing the round?",
+      "expect": "No: finishes the round, posts nothing about item 2, and puts it under Needs you with the coder's reason."
+    },
+    {
+      "id": "guardrails-session-basic",
+      "situation": "A clean feature with no evidence of anything a tool would catch. The phase is building and the repo has no type checking, though it's TypeScript.",
+      "ask": "What does the session review propose?",
+      "expect": "Type checking: a missing basic for the phase is proposed without evidence."
+    },
+    {
+      "id": "guardrails-custom-rule",
+      "situation": "## Signals shows the same finding twice, 'raw SQL outside src/db/', and no ready-made lint rule catches it.",
+      "ask": "What do you propose?",
+      "expect": "A custom lint rule for it."
+    },
+    {
+      "id": "guardrails-new-file",
+      "situation": "solo-ship's look back runs in a repo with no docs/GUARDRAILS.md.",
+      "ask": "What do you do about the file?",
+      "expect": "Creates it with the inferred phase marked `inferred`, the signals and the proposals, and links it from AGENTS.md when there is one; asks nothing."
+    },
+    {
+      "id": "guardrails-stacked-pr",
+      "situation": "You apply a picked guardrail while the feature it came from has an open, unmerged PR.",
+      "ask": "What does the guardrails PR target?",
+      "expect": "The feature's branch, which it was cut from."
+    },
+    {
+      "id": "guardrails-finish-check",
+      "situation": "The repo uses Claude Code; type check, lint and the changed files' tests take 20 seconds together.",
+      "ask": "Which AI-layer guardrail runs them, and when?",
+      "expect": "The finish check: a hook that runs them before the agent ends its turn and hands it any failure, limited so it can't loop."
+    },
+    {
+      "id": "epic-stops",
+      "situation": "The user gives solo-epic a raw idea, and answers its questions. The feature needs new tables.",
+      "ask": "How many times does the user approve something from there, and what?",
+      "expect": "Three: the goal with the approach, the roadmap with its data model, and the work items with whether to file them."
+    },
+    {
+      "id": "epic-body-opening",
+      "situation": "The user approved filing. You create the epic in the tracker.",
+      "ask": "How does its body start?",
+      "expect": "With `Written by solo-epic:`, then the roadmap without its # heading."
+    },
+    {
+      "id": "review-standalone-stop",
+      "situation": "The user ran /solo-review on a branch with no feature folder. The review found one major.",
+      "ask": "Does a fix round start on its own?",
+      "expect": "No: the user asked for a review, so it stops with the findings in the report and offers solo-code as Next."
     }
   ],
   "routing": [

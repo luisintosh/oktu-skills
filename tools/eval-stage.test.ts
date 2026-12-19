@@ -115,6 +115,9 @@ describe("stageOf", () => {
     // A current review with an open row or a failed check is a fix round, solo-code's.
     const open = `${built}- review 1 at abc123 · single\n\n| R1 | major | correctness | x:1 | open | y |\n`
     expect(stageOf(plan, open, current)).toBe("code")
+    // Debt outside the change never opens a round.
+    expect(stageOf(plan, open.replace("| y |", "| Tech debt: y |"), current)).toBe("ship")
+    expect(stageOf(plan, open.replace("| y |", "| Pre-existing: y |"), current)).toBe("ship")
     const qaFail = `${built}- review 1 at abc123 · single\n\n## QA\n\n| S5 | fail | no link | x |\n`
     expect(stageOf(plan, qaFail, current)).toBe("code")
     // A stale review with open rows needs a review first.

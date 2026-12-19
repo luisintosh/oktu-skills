@@ -5,19 +5,27 @@ conditions included, checked against the code; **not when** is where it's waste.
 an edit), commit (pre-commit), PR (PR CI), deploy (the deploy pipeline), prod (production). **You**: `set up` (you add
 the config and code) or `recommend` (you describe it and add only the code-side hookup).
 
+**The basics** are proposed without evidence once the project reaches their phase and the repo lacks them, in this
+order: linter, formatter, type checking, a smoke test, CI on every PR, secrets scanning, test protection and the finish
+check; from deploying, the dependency audit and the smoke test after deploy; from released, exception tracking and
+health checks.
+
 ## Static and fast
 
-| Guardrail                                       | From      | Needed when                                                         | Not when                             | Runs at    | You    |
-| ----------------------------------------------- | --------- | ------------------------------------------------------------------- | ------------------------------------ | ---------- | ------ |
-| Formatter                                       | prototype | always                                                              | never                                | hook       | set up |
-| Linter, recommended rules                       | prototype | always                                                              | never                                | hook, PR   | set up |
-| Type checking                                   | building  | the language has one (TS, mypy, Sorbet)                             | throwaway scripts                    | PR         | set up |
-| Stricter types (null checks, no implicit any)   | building  | null or type bugs reach review                                      | a prototype                          | PR         | set up |
-| Static analysis (dead code, complexity, cycles) | building  | the codebase passes ~10k lines or several authors                   | a prototype                          | PR         | set up |
-| Secrets scanning                                | prototype | the code handles credentials or ships anywhere                      | never, once code leaves a laptop     | commit, PR | set up |
-| Dependency audit and update bot                 | deploying | dependencies ship to users; from building when risk conditions hold | a prototype                          | PR         | set up |
-| CI on every PR                                  | building  | more than one person or agent writes code                           | a solo prototype                     | PR         | set up |
-| Pre-commit hooks                                | building  | checks under 30 seconds exist                                       | the checks are slow: keep them in CI | commit     | set up |
+| Guardrail                                     | From      | Needed when                                                         | Not when                             | Runs at    | You    |
+| --------------------------------------------- | --------- | ------------------------------------------------------------------- | ------------------------------------ | ---------- | ------ |
+| Formatter                                     | prototype | always                                                              | never                                | hook       | set up |
+| Linter, recommended rules                     | prototype | always                                                              | never                                | hook, PR   | set up |
+| Type checking                                 | building  | the language has one (TS, mypy, Sorbet)                             | throwaway scripts                    | PR         | set up |
+| Stricter types (null checks, no implicit any) | building  | null or type bugs reach review                                      | a prototype                          | PR         | set up |
+| Dead code and complexity checks               | building  | the codebase passes ~10k lines or several authors                   | a prototype                          | PR         | set up |
+| Module boundaries and import cycles           | building  | the code has layers or modules that agents or people cross          | a single small module                | PR         | set up |
+| Security static analysis (SAST)               | building  | the code handles auth, payments, personal data or untrusted input   | none of those                        | PR         | set up |
+| Custom lint rule                              | building  | the same review finding twice, and no ready-made rule catches it    | a ready-made rule exists             | hook, PR   | set up |
+| Secrets scanning                              | prototype | the code handles credentials or ships anywhere                      | never, once code leaves a laptop     | commit, PR | set up |
+| Dependency audit and update bot               | deploying | dependencies ship to users; from building when risk conditions hold | a prototype                          | PR         | set up |
+| CI on every PR                                | building  | more than one person or agent writes code                           | a solo prototype                     | PR         | set up |
+| Pre-commit hooks                              | building  | checks under 30 seconds exist                                       | the checks are slow: keep them in CI | commit     | set up |
 
 ## Tests before production
 

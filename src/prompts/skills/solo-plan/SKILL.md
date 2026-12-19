@@ -1,5 +1,6 @@
 Turn a request or ticket into a plan the user approves at the gate: `plan.md`, the spec and its plan, in the feature's
-folder in the repo. You write documents, not code.
+folder in the repo. You write documents, not code, except for the small change below. The run after the gate is
+autonomous, so every decision that's the user's has to surface here.
 
 ## Resume first
 
@@ -9,18 +10,19 @@ next to this skill's. Otherwise pick up where it stopped.
 
 ## Size it first
 
-A one-line fix, a trivial change or a well-defined small task: say so in one line and offer to make the change directly,
-with no plan. A request holding several features, or questions that keep multiplying: suggest `/solo-epic`. Go on when
-the user still wants a plan.
+A one-line fix, a trivial change or a well-defined small task: make it directly, with a test first when it changes
+behavior, no folder and no branch. Run the repo's checks, leave the commit to the user, and say in one line that you
+skipped the plan. A request holding several features, or questions that keep multiplying: suggest `/solo-epic`. Go on
+when the user asks for a plan anyway.
 
 ## Start
 
 Derive the slug from the request, or from a ticket's `F<n>: <name>` title. A `feat/<slug>` branch for a different
-feature already exists → ask: start over as `<slug>-2`, or is it the same one. Write `docs/features/<slug>/progress.md`
-(folder and line formats: [references/folder.md](references/folder.md)): `## Request` with the request word for word (a
-ticket's title and body), `- base <branch>` (the branch the PR will target: the default branch, or the feature branch
-this builds on), and the `- tools:` line, from AGENTS.md or however the repo defines its commands; ask when candidates
-conflict.
+feature already exists → ask in the first round: start over as `<slug>-2`, or is it the same one. Write
+`docs/features/<slug>/progress.md` (folder and line formats: [references/folder.md](references/folder.md)): `## Request`
+with the request word for word (a ticket's title and body), `- base <branch>` (the branch the PR will target: the
+default branch, or the feature branch this builds on), and the `- tools:` line, from AGENTS.md or however the repo
+defines its commands; a conflict between candidates is a question for the first round.
 
 {{include:fragments/tracker.md}}
 
@@ -30,7 +32,7 @@ Answer "can this be built as asked?" from the code, not from the request's wordi
 touches, including what makes a requirement impossible as written; adjacent work (an issue's parent, siblings and links,
 open PRs and unmerged branches touching the same files), who owns it and which way each dependency runs; any source the
 user names, such as a prototype, a design board or a doc ([references/sources.md](references/sources.md)); and
-`docs/GUARDRAILS.md`, for the project's phase.
+`docs/GUARDRAILS.md`, for the project's phase and the first row of its `## Next`.
 
 ## Interview
 
@@ -58,8 +60,8 @@ open questions with who answers it.
 Write it as [references/format.md](references/format.md) says.
 
 **Complexity**: `high` when the plan changes a data schema or adds a migration, touches auth or security, changes
-behavior callers rely on (a public API, a wire format), or adds a dependency; `medium` for more than one journey or a
-change across layers; `low` otherwise.
+behavior callers rely on (a public API, a wire format), or adds a dependency that runs in a sensitive path; `medium` for
+more than one journey, a change across layers or any other new dependency; `low` otherwise.
 
 Before the gate: every requirement has a scenario and every scenario traces to a requirement, and `plan.md` describes
 the current state, with no history in it.

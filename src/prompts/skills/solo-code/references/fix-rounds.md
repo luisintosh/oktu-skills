@@ -8,7 +8,12 @@ runner, run them in one invocation that names each test file, rather than one ru
 cost more than the tests. A run that covers several journeys logs a green line for each, with the same pass line. A
 failing project check needs no new acceptance test.
 
-A finding that quotes an outside reviewer's suggested change: apply it as written when it fixes the whole issue.
+A finding that quotes an outside reviewer's suggested change: apply it as written when it fixes the whole issue. A
+`Weakened test:` finding: restore the test and fix the code; when you're sure the test was wrong, leave it as it is, say
+why in the `- fix` line, and the user decides.
+
+While the round is open, also fix the `Tech debt:` rows that fit the cleanup limit in [practices.md](practices.md), in
+their own `refactor:` commit.
 
 ## Logging
 

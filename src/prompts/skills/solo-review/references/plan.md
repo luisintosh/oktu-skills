@@ -20,7 +20,8 @@ Check the spec against the request, then the plan against the spec and the code 
 - The approach fits the code as it is: it reuses what exists instead of building a parallel module, and the rejected
   alternatives are real, not strawmen.
 - What's missing: error paths, a migration and how it rolls back, callers that rely on behavior the plan changes, setup
-  a human has to do.
+  a human has to do, and any choice a user would notice that the plan leaves open, since the run won't ask about it
+  later.
 - Each journey tests through the public boundary with the cheapest test that can fail its Then. A unit test of an
   internal helper as the acceptance bar is a blocker; so is an e2e test where a cheaper one could assert the Then. A
   Then about what the client holds or sends, proven only by a journey below the UI, is a major: it needs a component or

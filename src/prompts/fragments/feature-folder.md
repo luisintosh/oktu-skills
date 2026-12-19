@@ -11,6 +11,9 @@ names), and nowhere else: not in PR bodies, PR comments or tickets. It holds two
 ```text
 - base <branch the PR targets>
 - tools: forge gh · tracker linear (mcp) · install … · dev … · test … · test_file … · lint … · typecheck … · build …
+- run auto|next
+- ending draft PR · follow-ups tickets|list
+- guardrails first|after: <names>
 - coder session | <provider> <tier>
 - second opinion <provider> | none
 - browser <tool|none>
@@ -18,7 +21,8 @@ names), and nowhere else: not in PR bodies, PR comments or tickets. It holds two
 - proof J1 red · exit 1 · <the failure line>
 - proof J1 green · <pass count>
 - attempt <n>: <why the last one failed>
-- decision implement <n>|fix <n>: <a choice the plan left open>
+- decision implement <n>|fix <n>|ship: <a choice you made for the user, and why>
+- signal tool-catchable|convention|late-failure|flaky|misfire: <what happened, where> (<guardrail>)
 - review <n> at <sha> · <lenses> · <counts by severity>
 - review <n> at <sha> · re-review · journeys passed · <counts by severity>
 - fix <n>: R1 fixed · R3 rebutted: <reason> · checks: <command>: exit <code>, …
@@ -27,4 +31,5 @@ names), and nowhere else: not in PR bodies, PR comments or tickets. It holds two
 
 `n/a` stands for a command the repo doesn't have. Commit the folder at each milestone, in the repo's commit style: the
 approval, each passing journey with its code, each review, each fix round. A commit that changes `plan.md` after
-approval needs a new `- approved` line before more code. solo-ship deletes the folder in the feature's last commit.
+approval needs a new `- approved` line before more code. When a line repeats, the last one counts. solo-ship deletes the
+folder in the feature's last commit.

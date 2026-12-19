@@ -21,4 +21,5 @@ touches.
 - **Residue:** no comments narrating the change ("changed from X per review"), no commented-out old code, no debug
   output.
 
-A finding, or your own fix, names the smell and a concrete change in this repo's terms.
+A finding, or your own fix, names the smell and a concrete change in this repo's terms. **The cleanup limit:** existing
+code gets cleaned up along with the change only where a test runs it, within about five files and 150 lines in all.

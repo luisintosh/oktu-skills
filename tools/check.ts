@@ -91,24 +91,31 @@ if (catalog) {
       "no `@S<n>` tags in code",
       "references/docs.md",
       "**Started with a brief**",
+      "## Leave the code better",
     ],
     "solo-review": ["deferred", "rebutted", "lens: single", "Weakened test:", "change no file", "Pre-existing:"],
     "solo-ship": [
       "Nothing ships past a failed item",
       "Never merge, approve or close it",
       "never push to the default branch",
-      "Nothing is filed, recorded or opened before the user replies",
+      "File only what the gate approved",
     ],
     "solo-feedback": ["the round's one pause", "leave resolving threads to the reviewer"],
     "solo-guardrails": [
       "No new guardrails from this feature",
       "never ahead of the phase",
       "only what they pick is applied",
+      "**The basics**",
     ],
   }
   for (const name of STAGES) contracts[name] = [...(contracts[name] ?? []), "## Orient"]
   for (const name of HANDOFF) {
-    contracts[name] = [...(contracts[name] ?? []), "## Your report", "**next** · **auto** · **stop**"]
+    contracts[name] = [
+      ...(contracts[name] ?? []),
+      "## After the gate, decide and go on",
+      "## Your report",
+      "**next** · **auto** · **stop**",
+    ]
   }
   for (const [name, skill] of Object.entries(catalog.skills ?? {})) {
     let body: string
@@ -147,11 +154,18 @@ if (catalog) {
       "When unsure, go parallel",
       "merge without it",
       "never becomes a follow-up",
+      "<base>...HEAD",
+      "You never review a lens yourself",
       "never opens a round",
       "A security row is open",
     ],
     "solo-review/references/lens-evidence.md": ["The reds are real", "No test got looser", "The gate held"],
-    "solo-plan/references/gate.md": ["never approves it", "a skill can't"],
+    "solo-plan/references/gate.md": [
+      "never approves it",
+      "a skill can't",
+      "Needed from you before I start",
+      "The ending",
+    ],
     "solo-ship/references/checklist.md": ["The tree is clean", "The review is current and settled", "QA is settled"],
   }
   for (const [ref, phrases] of Object.entries(referenceContracts)) {

@@ -47,7 +47,9 @@ prototype.
 ```
 
 - **Step** records how far a gradual adoption has gone; `full` when it's done.
-- **picked `<date>`** in a `## Next` row: the user chose it, and the next solo-guardrails run applies it.
-- **Signals** is append-only, one line each: the date, `tool-catchable`, `misfire`, `late-failure`, `flaky` or `phase`,
-  what happened, where, and the guardrail it points at. The full audit counts them.
+- **`## Next`** is in order of value: solo-plan offers its first row at the next gate. **picked `<date>`** in a row: the
+  user chose it, and the next solo-guardrails run applies it. A no at a gate moves the row to `## Declined`.
+- **Phase** says `confirmed <date>`, or `inferred <date>` until the user has seen it.
+- **Signals** is append-only, one line each: the date, `tool-catchable`, `convention`, `misfire`, `late-failure`,
+  `flaky` or `phase`, what happened, where, and the guardrail it points at. The full audit counts them.
 - A guardrail moves between sections; it never sits in two. Write the current state, with no history beyond the dates.

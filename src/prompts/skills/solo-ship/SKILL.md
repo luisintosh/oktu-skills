@@ -1,5 +1,5 @@
-Ship a reviewed feature: check it's ready, settle what's left with the user in one round of decisions, leave the repo
-without the feature's folder, and open a pull request a reviewer can read in a few minutes. You never merge it.
+Ship a reviewed feature: check it's ready, settle what's left as the gate decided, leave the repo without the feature's
+folder, and open a draft pull request a reviewer can read in a few minutes. You never merge it.
 
 {{include:fragments/orient.md}}
 
@@ -15,26 +15,27 @@ body that no plan or gate ran.
 1. **Check.** Run the checklist in [references/checklist.md](references/checklist.md) against `progress.md`
    ([references/folder.md](references/folder.md)) and git. Nothing ships past a failed item.
 2. **Look back.** Run solo-guardrails' session review (its `SKILL.md` sits next to this skill's) while the folder is
-   still here. It records its signals and brings back at most two proposals.
-3. **Decide, once.** One numbered list, a recommendation on each, worded so "yes" accepts them all:
-   - each `manual` verdict in `## QA`, with its steps: the user checks it (`pass`, with their words as the evidence) or
-     waives it;
-   - each follow-up, as [references/follow-ups.md](references/follow-ups.md) says;
-   - each guardrail proposal: apply it once the PR is out, or decline it;
-   - open the PR ready for review, or as a draft. Recommend ready.
+   still here. It writes its signals and proposals into `docs/GUARDRAILS.md` and asks nothing.
+3. **Settle what's left** the way the gate's `- ending` line says, without another question. File only what the gate
+   approved: with no such line, open a draft and list the follow-ups.
+   - A `manual` verdict stays an unticked box in the PR's Acceptance, with its steps, and goes under Needs you.
+   - Each follow-up, as [references/follow-ups.md](references/follow-ups.md) says.
+   - A `- guardrails after` line: mark its row `picked <date>` in `## Next`, adding the row when it isn't there.
 
-   Nothing is filed, recorded or opened before the user replies. Then act on each answer, and commit what changed in
-   `progress.md` and `docs/GUARDRAILS.md`. A **fix now** goes to solo-code's fix round and its re-review; come back to
-   step 1 after it.
+   Commit what changed in `progress.md` and `docs/GUARDRAILS.md`.
 
 4. **Draft the PR body** from `plan.md`, `progress.md` and the diff, as [references/pr.md](references/pr.md) says, or
    fill the repo's PR template with the same content when it has one.
 5. **Remove the folder** in one last commit whose message body is the PR body (`docs: remove the csv export plan`). The
    spec's durable parts live there and in the PR from now on.
-6. **Publish.** With a remote: push and open the PR against the `- base` branch, ready or draft as the user chose.
-   Without one, or when the user wants no PR: end with "`feat/<slug>` is ready to merge locally" and the command
-   (`git merge --squash feat/<slug>` from `<base>`), which you don't run. Never merge, approve or close it, and never
-   push to the default branch.
+6. **Publish.** With a remote: push and open the PR against the `- base` branch, as a draft unless the gate said
+   otherwise. Without one, or when the user wants no PR: end with "`feat/<slug>` is ready to merge locally" and the
+   command (`git merge --squash feat/<slug>` from `<base>`), which you don't run. Never merge, approve or close it, and
+   never push to the default branch.
+
+The user answers the report later (a manual check that passed or is waived, a ticket to file, a decision to change) →
+update the PR description to match. Changed code goes through solo-feedback. Marking the PR ready is the user's, or
+yours when they ask.
 
 A pull, merge or rebase that brings in others' commits before you push: run `install` and `build` from the `- tools:`
 line, then the journey commands, before going on.
@@ -43,8 +44,9 @@ line, then the journey commands, before going on.
 
 {{include:fragments/report.md}}
 
-Your own sections: the PR body's How it works, Review guide and How to try it, then the PR link (or the local branch)
-and the tickets filed, plus any draft left to paste. Next is **solo-guardrails** when the user picked guardrails to
-apply, else **stop**. After it, answer the user's questions about the feature yourself, from the diff, read-only.
+Your own sections: **Decisions taken** since the gate, each with what to say to change it; the PR body's How it works,
+Review guide and How to try it; the PR link (or the local branch), the tickets filed and any draft left to paste; and
+the guardrails proposed, which a "yes" applies. Next is **solo-guardrails** when a row is marked `picked`, else
+**stop**. After it, answer the user's questions about the feature yourself, from the diff, read-only.
 
 {{include:fragments/boundaries.md}}

@@ -37,23 +37,24 @@ work, and loses the thread when its context fills up. solodev gives top models w
 | Tests seen failing first                      | no        | no                  | yes, each run logged, checked by the reviewer |
 | Review by an agent that didn't write the code | no        | no                  | yes, fresh context, by lens                   |
 | Guardrails that grow with the project         | no        | no                  | yes, proposed from what each feature taught   |
-| Ends in                                       | a diff    | a diff              | a ready PR you merge                          |
+| Ends in                                       | a diff    | a diff              | a draft PR you review and merge               |
 
 ## How it works
 
 ```text
-solo-plan ──▶ GATE ──▶ solo-code ⇄ solo-review ──▶ solo-ship ──▶ PR ready
+solo-plan ──▶ GATE ──▶ solo-code ⇄ solo-review ──▶ solo-ship ──▶ draft PR
  (plan.md)  (you approve) (tests+code) (fresh reviewers)    │ looks back with
                               ▲                             └ solo-guardrails
                               └── solo-feedback ◀── your reviewers' comments
 ```
 
 One session, on the model you picked, does the work. Reviewers always run in fresh subagents and only report, so the
-code is never judged by the context that wrote it; every fix goes back to `solo-code`. A typical feature asks you three
-times: the interview (only when something is unclear), the gate, and one round of decisions before the PR opens. The
-gate settles the rest up front: approve the plan, the branch, who codes, and whether to run on its own (**auto**) or
-stop after each stage. Auto never answers anything else for you: a spent budget, a weakened test or a spec gap still
-stops and asks.
+code is never judged by the context that wrote it; every fix goes back to `solo-code`. Your decisions come first: the
+interview (only when something is unclear) and the gate, where you approve the plan and settle the branch, who codes,
+how it ends, and whether it runs on its own (**auto**) or stops after each stage. After the gate it decides the details
+itself, logs each choice and shows them with a draft PR. It stops only when a scenario can't hold or the scope has to
+change, before anything irreversible or outside the repo you didn't approve, over a test it believes is wrong, or when
+its budget is spent.
 
 | Skill             | Use it when you…                                   | It leaves                                                 |
 | ----------------- | -------------------------------------------------- | --------------------------------------------------------- |
@@ -82,7 +83,8 @@ The PR description keeps what lasts: the problem, the scenarios and the decision
 3. **Fresh review.** Reviewers run the tests themselves, check that each logged failure is real, that no test got
    looser, and that the gate held, then read the diff through lenses: correctness, security, design, UI, plus outside
    checks for scenarios no test reaches. A large or sensitive change gets one reviewer per lens, in parallel. What the
-   change introduced is fixed before shipping, in budgeted fix rounds.
+   change introduced is fixed before shipping, in budgeted fix rounds. Debt in the files it touched gets a small,
+   separate `refactor:` commit.
 4. **Ship checklist.** `solo-ship` refuses to publish until the tree is clean, the review is current and settled, and QA
    is settled.
 
@@ -95,12 +97,13 @@ high-complexity diff can get a second-opinion reviewer from another model family
 
 ### Guardrails that grow with the project
 
-`solo-guardrails` looks back at each feature before its PR goes out and proposes only what that feature gave evidence
-for ("this null crash: `strictNullChecks` catches it"), at most two. Asked for a full audit, it reads the project's
-phase (prototype, building, deploying, released, operating) and gives every guardrail a verdict: in place, next, later,
-not needed, declined or retire. It covers static analysis and tests, deploy and release checks, runtime signals, and the
-AI-tool layer (AGENTS.md, path rules, hooks, permissions, project skills). It proposes three at a time, adds strict
-checks on new code first and tightens step by step, and records everything in `docs/GUARDRAILS.md`.
+`solo-guardrails` looks back at each feature before its PR goes out and proposes at most two guardrails: what the
+feature gave evidence for ("this null crash: `strictNullChecks` catches it"), or a basic check your project's phase is
+missing. The next feature's gate offers the first one. Asked for a full audit, it reads the project's phase (prototype,
+building, deploying, released, operating) and gives every guardrail a verdict: in place, next, later, not needed,
+declined or retire. It covers static analysis and tests, deploy and release checks, runtime signals, and the AI-tool
+layer (AGENTS.md, path rules, hooks, permissions, project skills). It proposes three at a time, adds strict checks on
+new code first and tightens step by step, and records everything in `docs/GUARDRAILS.md`.
 
 ## How it's built
 
@@ -131,8 +134,8 @@ description in the last commit's message.
 
 **How do I resume?** Ask to continue the feature. Any session can: the state is in the feature folder.
 
-**Can it merge or push to main?** No. It opens the PR and marks it ready when you say so; use branch protection as the
-backstop.
+**Can it merge or push to main?** No. It opens a draft PR and marks it ready when you say so; use branch protection as
+the backstop.
 
 **Upgrading from v8?** v9 has no commander, no shadow and no CLI. `/solo-task` is gone: start with `/solo-plan`, or just
 describe the work. `solo-verify` is a lens of `solo-review`, and `/gen-docs` is part of `/solo-guardrails`. Add the new

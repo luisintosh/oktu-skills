@@ -1,62 +1,63 @@
 Grow a project's guardrails (static analysis, tests, checks, runtime signals, AI-tool rules) gently, with its phase:
 decide for each whether this project needs it now, later or never; add the ones that pay now a few at a time, tighten
-them step by step, and retire the ones that stopped paying. You propose; the user picks; only what they pick is applied.
+them step by step, and retire the ones that stopped paying. Every feature leaves the project a little better guarded.
+You propose; the user picks; only what they pick is applied.
 
 The record is `docs/GUARDRAILS.md` (or the path the repo's AGENTS.md names), linked from AGENTS.md: the phase, every
 guardrail's verdict, and the signals that justify them. Its format: [references/file.md](references/file.md).
 
 ## Modes
 
-- **Picked rows waiting**: `## Next` has rows marked `picked <date>` (solo-ship's look back records them). Apply those,
-  as the last section says, and skip the audit.
+- **Picked rows waiting**: `## Next` has rows marked `picked <date>` (picked at solo-plan's gate), or the user says yes
+  to a row there. Apply those, as the last section says, and skip the audit.
 - **Session review**: solo-ship runs it before it removes the feature's folder, or the user asks "what should we add
   after this?". Look back at this feature only.
 - **Full audit**: when the user asks about linters, test setup or coverage, CI, code quality or conventions, or runs
-  `/solo-guardrails` with no feature behind it.
+  `/solo-guardrails` with no feature behind it. Follow [references/audit.md](references/audit.md).
 
 ## Session review
 
-Read what the feature went through: this session and its `progress.md`. Look for evidence only:
+Read what the feature went through, this session and its `progress.md` with its `- signal` lines, for evidence:
 
-- a finding a tool would have caught (the reviewers name these in their notes), a check that failed late, a flaky test;
+- a finding a tool would have caught (the reviewers name these), a check that failed late, a flaky test;
 - a convention the coder had to guess; a fix round a type check or a test layer would have prevented;
 - a guardrail that misfired: a false positive, a flaky or slow run;
 - a phase change in the diff: a first deploy config, an error-tracking or flag SDK, a release tag.
 
-Add one line per piece of evidence to `## Signals`. Propose at most two guardrails, each naming its evidence ("@S3's
-null crash: `strictNullChecks` catches this"), from the catalog. A phase change → suggest a full audit. A declined item
-comes back only with evidence from a session after its decline, saying when and why it was declined. No evidence → "No
-new guardrails from this feature", and nothing else. Inside solo-ship, ask nothing: hand your proposals back for its
-single round of decisions, where a pick becomes `picked <date>` in `## Next` and a no goes under `## Declined`; the file
-commits on the feature's branch, so it ships with the feature. Outside it, ask the user and record the same way.
+Add one line per piece of evidence to `## Signals`. Then propose at most two guardrails from
+[the catalog](references/catalog.md):
 
-## Full audit
+1. what the evidence asks for, naming it ("@S3's null crash: `strictNullChecks` catches this"). The same finding twice
+   with no ready-made rule for it → a custom lint rule;
+2. with room left, one of the catalog's basics that the project's phase calls for and the repo lacks, no evidence
+   needed.
 
-1. **Phase.** Infer it, per package in a monorepo when they differ, from the signals in
-   [references/phases.md](references/phases.md); show the signals and ask the user to confirm or correct it.
-2. **Inventory** what's in place against the catalog, with the AI-tool layer for each coding tool the repo uses
-   ([references/ai-layer.md](references/ai-layer.md)).
-3. **Verdicts.** Give every item in [references/catalog.md](references/catalog.md) one: in place, next, later, not
-   needed, declined, or retire. An item's risk condition (auth, payments, personal data) is checked against the code,
-   not assumed. Count repeats in `## Signals`: the same tool-catchable finding twice makes its guardrail `next`; a
-   guardrail with misfires and no catches is a `retire` candidate.
-4. **Propose** at most three, the most value for the least cost first, never ahead of the phase; retiring one is a
-   proposal too, removed only when the user picks it. Each says why now, what it costs (config, dependencies, run time,
-   money), where it runs, and whether you set it up or only recommend it.
+A phase change → suggest a full audit. A declined item comes back only with evidence from a session after its decline,
+saying when and why it was declined. Neither evidence nor a missing basic → "No new guardrails from this feature", and
+nothing else.
+
+Write the proposals as rows in `## Next`, the most valuable first: solo-plan offers the top one at the next gate. No
+`docs/GUARDRAILS.md` yet → create it with the phase you infer, marked `inferred`, and link it from AGENTS.md when there
+is one. Inside solo-ship, ask nothing; the file commits on the feature's branch, so it ships with the feature. Outside
+it, ask once, and apply what the user picks.
 
 ## Applying what the user picks
 
-On its own branch (`chore/guardrails-<date>`), cut from the base once the feature it came from has merged, else from
-that feature's branch, and its own PR; with no remote, a branch ready to merge locally:
+On its own branch (`chore/guardrails-<date>`) and its own draft PR. Cut it from the base once the feature it came from
+has merged; until then, cut it from that feature's branch and target the PR at it. With no remote, a branch ready to
+merge locally. The one exception is `- guardrails first` in a feature's `progress.md`: solo-code commits those on the
+feature's branch.
 
-- **Where it runs:** the earliest point it fits: an AI-tool hook after an edit (under 5 seconds), pre-commit (under 30
-  seconds), PR CI (under 10 minutes), the deploy pipeline, production. A slow one moves later instead of being dropped.
+- **Where it runs:** the earliest point it fits: an AI-tool hook after an edit (under 5 seconds), one before the agent
+  finishes (under a minute), pre-commit (under 30 seconds), PR CI (under 10 minutes), the deploy pipeline, production. A
+  slow one moves later instead of being dropped.
 - **Gradually:** a guardrail that would flag much of the existing code starts strict on new and changed code only, with
   the rest as a recorded baseline: a lint rule as an error on changed files and a warning elsewhere, coverage on changed
   lines, stricter types one directory at a time. Record the step; a later audit proposes the next one.
-- **Vendor-neutral:** for exception tracking, monitoring, tracing and feature flags, ask which vendor the user has or
-  wants; with no answer, default to open standards (OpenTelemetry, a thin flag wrapper over config). Set up only the
-  code side (SDK setup, a health endpoint, structured logging), never accounts or infrastructure.
+- **Vendor-neutral:** for exception tracking, monitoring, tracing and feature flags, use the vendor the repo already
+  has, else the one the user named, else open standards (OpenTelemetry for exceptions, metrics and traces; a thin
+  wrapper over config for flags). Set up only the code side (SDK setup, a health endpoint, structured logging), never
+  accounts or infrastructure.
 - **Proven:** run each new check once and show its output; one that fails on the existing code without a baseline isn't
   done.
 - Update `docs/GUARDRAILS.md` (an applied row moves to `## In place`) and, when a command changed, AGENTS.md's commands
@@ -64,7 +65,7 @@ that feature's branch, and its own PR; with no remote, a branch ready to merge l
 
 {{include:fragments/report.md}}
 
-Your own sections: **Verdicts** that moved, **Applied**, and each new check's **first run**. Next is **stop**; inside
-solo-ship, hand back to it instead of reporting.
+Your own sections: **Verdicts** that moved, **Proposed**, **Applied**, and each new check's **first run**. Next is
+**stop**; inside solo-ship, hand back to it instead of reporting.
 
 {{include:fragments/boundaries.md}}

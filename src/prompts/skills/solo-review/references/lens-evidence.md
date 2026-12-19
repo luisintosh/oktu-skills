@@ -17,9 +17,12 @@ too, not evidence. With no feature folder, as on a branch reviewed outside a fea
 4. **No test got looser.** Compare each journey test with its version at the last `- approved` commit, or its first
    committed version when it came later, and every other changed test with the base. A `Weakened test:` finding (below)
    names the `git diff` to show.
-5. **The gate held.** `git log --format=%h\ %s -- <folder>/plan.md` and the `- approved` lines: no commit outside the
-   folder before the first approval, and none after a change to `plan.md` that no later `- approved` line covers. A
-   broken gate is a `blocker`.
+5. **The gate held.** `git log --format=%h\ %s -- <folder>/plan.md` and the `- approved` lines: none of this feature's
+   code before the first approval (earlier work on a branch the user chose to stay on doesn't count), and none after a
+   change to `plan.md` that no later `- approved` line covers. A broken gate is a `blocker`.
+
+Your brief says the tree holds changes that aren't the feature's → run everything in a throwaway worktree at HEAD,
+outside the repo.
 
 When 2 or 3 looks wrong and reading can't settle it, replay the red: in a throwaway worktree outside the repo, check out
 the base, copy in only the journey's test files, and run its command. It has to fail on an assertion.

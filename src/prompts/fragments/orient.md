@@ -3,8 +3,8 @@
 Find the feature: the slug the user gave, else the current `feat/<slug>` branch, else an uncommitted
 `docs/features/<slug>/` on this branch (a plan not yet approved), and its folder (or the path AGENTS.md names). No
 folder: this skill's own steps say how to start. With one, read `progress.md` and pick the stage from it. A review is
-current when its `- review` line is at HEAD, or at a commit after which only the feature folder changed; a rebase since
-makes none current.
+current when its `- review` line is at HEAD, or at a commit after which only the feature folder, `docs/GUARDRAILS.md`
+and its link in AGENTS.md changed; a rebase since makes none current.
 
 | `progress.md` shows                                                                 | Stage                    |
 | ----------------------------------------------------------------------------------- | ------------------------ |

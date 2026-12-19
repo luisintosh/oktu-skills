@@ -1,6 +1,6 @@
 Settle one round of outside review on a shipped feature: the comments on its pull request, or a review the user pastes
-or names as a file. Check each claim against the code, let the user decide what to do with it, fix what they approve,
-and answer every reviewer.
+or names as a file. Check each claim against the code, let the user decide once what to do with them, then fix what they
+approve and answer every reviewer without asking again.
 
 The feature's folder is gone by now (solo-ship removes it), so this round lives in this session, its fixes in commits
 and its answers in replies; nothing else records it.
@@ -26,17 +26,20 @@ and its answers in replies; nothing else records it.
 3. **Decide.** Show the items as numbered decisions, the round's one pause: per item who asked, severity, location, the
    ask and a recommended action (fix, push back, defer, drop, answer), with the exact text of every reply that isn't a
    fix. Recommend fixing what you confirmed and is actionable from a person, the user's own account included; from a
-   bot, only confirmed blockers and majors. A claim you couldn't confirm is a recommended push-back. A bare "yes"
-   accepts every recommendation; the user can edit any.
+   bot, only confirmed blockers and majors. What's worth doing later is a deferral, with the ticket it would file shown
+   under it. A claim you couldn't confirm is a recommended push-back. A bare "yes" accepts every recommendation; the
+   user can edit any.
 4. **Fix.** The items to fix are solo-code's fix round, each with the reviewer's words verbatim, in this session or its
    coder subagent, run as its fix rounds do without a feature folder. When the round held a blocker or major, a
    solo-review re-review, `lens: single`, on the diff since the sha from step 1, briefed with the round's checks; a
    security item adds a `lens: security` reviewer in the same turn. The fix-round budget is solo-review's; what's still
-   open after it goes to the user. The coder pushing back on an item the user said to fix → ask the user before anything
-   about it is posted.
-5. **Close.** Push when there's a remote. With a PR, reply in each thread taken in, and leave resolving threads to the
-   reviewer. Edit the PR description only where a fix made it untrue. A new follow-up gets the user's call (ticket or
-   drop) and, once filed, a line under the description's `## Follow-ups`.
+   open after it goes to the user. The coder pushing back on an item the user said to fix → finish the round, post
+   nothing about that item, and put it under Needs you with the coder's reason.
+5. **Learn.** For each comment a tool would have caught, add a line to `## Signals` in `docs/GUARDRAILS.md` (format:
+   `references/file.md` in solo-guardrails, next to this skill), and commit it with the fixes.
+6. **Close.** Push when there's a remote. With a PR, reply in each thread taken in, and leave resolving threads to the
+   reviewer. Edit the PR description only where a fix made it untrue. A ticket the user approved at step 3 is filed and
+   gets a line under the description's `## Follow-ups`; a follow-up found since goes in your report, not filed.
 
 ## Replies
 
@@ -49,7 +52,6 @@ reply goes to the user.
 {{include:fragments/report.md}}
 
 Your own sections: **Items**, each with what was done (fixed, pushed back, deferred, dropped or answered), **Replies
-posted**, and **Checks** that ran. Next is **stop**, or **solo-guardrails** when a fixed item is one a tool would have
-caught.
+posted**, and **Checks** that ran. Next is **stop**, or **solo-guardrails** when you added a signal.
 
 {{include:fragments/boundaries.md}}

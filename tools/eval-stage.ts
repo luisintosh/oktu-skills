@@ -113,7 +113,7 @@ const read = (file: string) => fs.readFile(file, "utf8").catch(() => "")
 
 /**
  * The stage a feature folder shows, as the skills' orient step reads it (fragments/orient.md). `current(sha)` says
- * whether a review at that sha is current: at HEAD, or only the feature folder changed since.
+ * whether a review at that sha is current: at HEAD, or only the feature folder and the guardrails record changed since.
  */
 export function stageOf(plan: string, progress: string, current: (sha: string) => boolean): string {
   if (!/^- approved /m.test(progress)) return "plan"
@@ -121,16 +121,21 @@ export function stageOf(plan: string, progress: string, current: (sha: string) =
   if (journeys.some((j) => !new RegExp(`^- proof ${j} green`, "m").test(progress))) return "code"
   const last = [...progress.matchAll(/^- review \d+ at ([0-9a-f]+)/gm)].at(-1)?.[1]
   if (!last || !current(last)) return "review"
-  const open = /^\|\s*R\d+\s*\|[^\n]*\|\s*open\s*\|/m.test(progress)
+  // `Pre-existing:` and `Tech debt:` minors are outside the change, so they never open a round.
+  const open = /^\|\s*R\d+\s*\|[^\n]*\|\s*open\s*\|(?!\s*(?:Pre-existing|Tech debt):)/m.test(progress)
   const failed = /^\|\s*@?S\d+\s*\|\s*fail\s*\|/m.test(progress)
   // A current review with an open row or a failed check is a fix round: solo-code's.
   return open || failed ? "code" : "ship"
 }
 
-/** A review at `sha` is current when nothing outside the feature folder changed since. */
+/** A review at `sha` is current when only the feature folder, docs/GUARDRAILS.md and AGENTS.md changed since. */
 function currentIn(ws: string): (sha: string) => boolean {
   return (sha) => {
-    const r = sh("git", ["diff", "--name-only", sha, "HEAD", "--", ".", `:!${FEATURES_DIR}`], ws)
+    const r = sh(
+      "git",
+      ["diff", "--name-only", sha, "HEAD", "--", ".", `:!${FEATURES_DIR}`, ":!docs/GUARDRAILS.md", ":!AGENTS.md"],
+      ws,
+    )
     return r.code === 0 && !r.stdout.trim()
   }
 }

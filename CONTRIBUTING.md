@@ -70,10 +70,10 @@ bash test/e2e-install.sh           # E2E_NPX_SKILLS=1 also runs the real `npx sk
 
 Two tiers, cheapest first:
 
-| Tier  | Command               | When                                              | Usage                                 |
-| ----- | --------------------- | ------------------------------------------------- | ------------------------------------- |
-| quiz  | `pnpm run eval:quiz`  | after changing a prompt or a description          | one Sonnet call and one Haiku call    |
-| stage | `pnpm run eval:stage` | after changing the workflow, and before a release | two headless runs with real subagents |
+| Tier  | Command               | When                                              | Usage                                                                   |
+| ----- | --------------------- | ------------------------------------------------- | ----------------------------------------------------------------------- |
+| quiz  | `pnpm run eval:quiz`  | after changing a prompt or a description          | one Sonnet call and one Haiku call                                      |
+| stage | `pnpm run eval:stage` | after changing the workflow, and before a release | three headless runs with real subagents; `auto-run` is a whole workflow |
 
 - `evals/quiz.json` holds the quiz: scenarios (`situation`, `ask`, `expect`) and routing queries (`query`, the `skill`
   that should handle it or `null`). `tools/quiz.ts` gives a model everything a Claude Code install holds

@@ -7,8 +7,9 @@ only points into the code and lists what has to be configured.
 
 1. Each changed source file belongs to the nearest ancestor directory with a `README.md`; each of those READMEs is in
    scope.
-2. Changed files with no such README get one, in the shallowest directory that owns them and isn't a generic container
-   (`src`, `lib`, `app`, `apps`, `packages`, `components`).
+2. Changed files with no such README get one only when the repo already keeps a README per area, in the shallowest
+   directory that owns them and isn't a generic container (`src`, `lib`, `app`, `apps`, `packages`, `components`).
+   Otherwise create none: a variable goes in the env template or the docs page that lists the others.
 3. A change spread across top-level areas with no shared owner updates `docs/ARCHITECTURE.md` instead, when it exists.
    The repo root's `README.md` belongs to the project; leave it alone.
 4. A README whose claims still hold stays untouched; fix wrong lines in place.
@@ -41,7 +42,7 @@ Find variables in your diff, not from memory. Every variable the feature reads g
 ```
 
 External services get the setup a human does outside the repo, copied from the plan's `### Setup`; never invent steps,
-URLs or keys. Every `file:symbol` you cite resolves in the current tree.
+URLs or keys: a source nobody named is `unknown`. Every `file:symbol` you cite resolves in the current tree.
 
 ## Repo docs
 

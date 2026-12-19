@@ -48,13 +48,17 @@ solodev targets top-tier models on Claude Code, Codex and Cursor. Keep it that w
   (`plan.md`, `progress.md`), committed at milestones and deleted by solo-ship in the feature's last commit. PR bodies,
   PR comments and tickets carry communication, never state.
 - **Skills hand off.** Each stage skill orients from the feature folder (`fragments/orient.md`) and ends on the shared
-  report (`fragments/report.md`) with next, auto or stop. Auto never decides for the user.
+  report (`fragments/report.md`) with next, auto or stop.
 - **Capability, not product.** A prompt names the tracker, forge or provider generically, with one example at most.
 - **One session, fresh reviewers.** The session the user talks to does the work; reviewers are always fresh generic
   subagents that only report; every fix is solo-code's, in the session or the coder subagent the gate chose, on any
   provider. No shadow agents.
-- **The user decides.** Auto answers only the next · auto · stop question; every other question a skill asks waits for
-  the user. Nothing approves the gate or merges for them.
+- **Decide early, then run.** The user's decisions belong at the gate. After it a skill takes its own recommendation,
+  logs a `- decision` line and shows it at the end; only the four stops in `fragments/report.md` wait for the user. A
+  prompt that adds a question after the gate needs one of those four reasons. Nothing approves the gate or merges for
+  the user.
+- **Each run leaves the project better.** A bounded cleanup in its own `refactor:` commit, and a guardrail proposed for
+  the next gate.
 - **No new stage or skill** unless the stage evals show it pays for itself.
 - **No model ids.** Subagents get a tier (`fast`, `standard`, `deep`) from the plan's complexity, which the session maps
   to its provider's models.

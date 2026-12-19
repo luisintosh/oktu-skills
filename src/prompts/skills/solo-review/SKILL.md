@@ -11,11 +11,11 @@ reviewers: do the mode and lens it names, start no subagents, and reply with the
 
 - **Plan mode**, before any code: `plan.md` against `progress.md`'s request, or any plan the user hands you (another
   tool's plan, one in the conversation). Read [references/plan.md](references/plan.md).
-- **Code mode**: the diff since the base, `git diff <base>..HEAD`, against the scenarios and the plan. Read the lens
-  file your brief names and stay inside it; other reviewers cover the rest. With `lens: single`, read every lens the
-  brief lists. Whatever your lens, check the `- decision` lines in `progress.md` against the spec: one that contradicts
-  it is a finding, one the spec leaves open goes in `notes`. A large diff: review the riskiest files first and name in
-  `notes` what you didn't reach.
+- **Code mode**: what the branch changed, `git diff <base>...HEAD` (three dots, so commits the base gained since stay
+  out), against the scenarios and the plan. Read the lens file your brief names and stay inside it; other reviewers
+  cover the rest. With `lens: single`, read every lens the brief lists. Whatever your lens, check the `- decision` lines
+  in `progress.md` against the spec: one that contradicts it is a finding; the rest are settled. A large diff: review
+  the riskiest files first and name in `notes` what you didn't reach.
 - **Re-review**: a fix round's diff and the rows your brief gives you. Read
   [references/rereview.md](references/rereview.md) and no lens file.
 
@@ -35,7 +35,8 @@ fix; one that says the code gives a wrong result also names the input that makes
 
 Only what the change introduces or makes reachable counts. A bug that was there before it is a `minor` whose text starts
 `Pre-existing:`. A real finding that a tool the repo doesn't run yet would have caught (a lint rule, a stricter type
-check) stays a finding, and `notes` names that tool for solo-guardrails.
+check) stays a finding, and `notes` names that tool for solo-guardrails; with no such tool, it names the custom lint
+rule that would.
 
 ## Reply
 
