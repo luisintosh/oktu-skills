@@ -31,7 +31,7 @@ When this skill stops, end on this report. A section with nothing in it is left 
 ```
 
 `next` runs the next skill, `auto` runs every remaining one without asking between them, `stop` ends here. The `- run`
-line in `progress.md` holds the gate's choice, so a new session follows it; ask only when there is none, and log a
-change of mind as a new line. In auto, a stage that finishes prints only its headline and In short, and the next skill
-starts; the full report comes when the run stops. A fix round and its re-review always hand over to each other without
-asking.
+line in `progress.md` holds the gate's choice, and a new session follows it: `auto` goes on without asking, `next` ends
+each stage on this report and waits for the user. With no such line, ask. Log a change of mind as a new line. In auto, a
+stage that finishes prints only its headline and In short, and the next skill starts; the full report comes when the run
+stops. A fix round and its re-review always hand over to each other without asking.

@@ -26,7 +26,7 @@ skills:
       Use when the user wants a plan, a branch or a diff reviewed, or once a feature's code is written. Fresh-context
       reviewers find what to fix.
   solo-ship:
-    budget: 1360
+    budget: 1420
     argument_hint: "[<slug>]"
     description: >-
       Use when a reviewed feature is ready for its pull request, or the user asks to open one for a branch. Checks it,

@@ -12,10 +12,11 @@ reviewers: do the mode and lens it names, start no subagents, and reply with the
 - **Plan mode**, before any code: `plan.md` against `progress.md`'s request, or any plan the user hands you (another
   tool's plan, one in the conversation). Read [references/plan.md](references/plan.md).
 - **Code mode**: what the branch changed, `git diff <base>...HEAD` (three dots, so commits the base gained since stay
-  out), against the scenarios and the plan. Read the lens file your brief names and stay inside it; other reviewers
-  cover the rest. With `lens: single`, read every lens the brief lists. Whatever your lens, check the `- decision` lines
-  in `progress.md` against the spec: one that contradicts it is a finding; the rest are settled. A large diff: review
-  the riskiest files first and name in `notes` what you didn't reach.
+  out), or the diff your brief names, against the plan and its scenarios, except those under `### Blocked`. Read the
+  lens file your brief names and stay inside it; other reviewers cover the rest. With `lens: single`, read every lens
+  the brief lists. Whatever your lens, check the `- decision` lines in `progress.md` against the spec: one that
+  contradicts it is a finding; the rest are settled. A large diff: review the riskiest files first and name in `notes`
+  what you didn't reach.
 - **Re-review**: a fix round's diff and the rows your brief gives you. Read
   [references/rereview.md](references/rereview.md) and no lens file.
 

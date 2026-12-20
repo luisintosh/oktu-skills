@@ -51,8 +51,8 @@ solodev targets top-tier models on Claude Code, Codex and Cursor. Keep it that w
   report (`fragments/report.md`) with next, auto or stop.
 - **Capability, not product.** A prompt names the tracker, forge or provider generically, with one example at most.
 - **One session, fresh reviewers.** The session the user talks to does the work; reviewers are always fresh generic
-  subagents that only report; every fix is solo-code's, in the session or the coder subagent the gate chose, on any
-  provider. No shadow agents.
+  subagents that only report; every fix is solo-code's, in the session or a coder subagent, on any provider. No shadow
+  agents.
 - **Decide early, then run.** The user's decisions belong at the gate. After it a skill takes its own recommendation,
   logs a `- decision` line and shows it at the end; only the four stops in `fragments/report.md` wait for the user. A
   prompt that adds a question after the gate needs one of those four reasons. Nothing approves the gate or merges for

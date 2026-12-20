@@ -70,10 +70,11 @@ Written by solo-review: 3 reviewers (evidence, correctness, security); 2 finding
 ```
 
 - **Why:** from `## Spec`. **How it works:** the path one request takes, as numbered `file:symbol` steps.
-- **How to try it:** from the `- try` lines and the `## QA` repro column. A scenario with no steps logged gets steps
-  worked out from the diff, marked as not run; never a guess shown as tested.
-- **Acceptance:** every scenario from `## Spec`, with the test that proves it, the outside check, or `manual` unticked.
-  It's the spec's lasting record once the folder is gone.
+- **How to try it:** from the `- try` lines and the `## QA` repro column. Leave out the blocked scenarios. Any other
+  with no steps logged gets steps worked out from the diff, marked as not run; never a guess shown as tested.
+- **Acceptance:** every scenario from `## Spec`, with the test that proves it, the outside check, or unticked: a
+  `manual` one with its steps, one under `### Blocked` with the ticket it waits on. It's the spec's lasting record once
+  the folder is gone.
 - **Decisions:** the `Decided:` assumptions and every `- decision` line; the ones a user would notice come first, since
   nobody was asked about them. **Setup required:** the plan's `### Setup` and the `## Configuration` of each README the
   diff touched.

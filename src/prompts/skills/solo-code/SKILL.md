@@ -11,8 +11,9 @@ in it, once everything that doesn't depend on it is done.
 
 ## Before you start
 
-- **The plan.** `plan.md`'s `## Spec` holds the scenarios, which are the bar, and `## Plan` the approach, each journey's
-  test path and command, and a test sketch per scenario. Explore only where those fall short.
+- **The plan.** `plan.md`'s `## Spec` holds the scenarios, which are the bar (except those under `### Blocked`), and
+  `## Plan` the approach, each journey's test path and command, and a test sketch per scenario. Explore only where those
+  fall short.
 - **No plan in the repo**, but one in the conversation, a file or a ticket: work from it with the same bar, write no
   folder, keep the proof in your report, and say in it that no gate ran.
 - **Who codes:** the `- coder` line the gate logged. A coder subagent is started as
@@ -66,9 +67,9 @@ as it is; the user decides.
 
 ## Fix rounds
 
-Findings are the open rows in `progress.md`'s `## Review` (`R<n>`) and the `fail` rows in `## QA` (`S<n>`). Fix each at
-its cause, wherever that cause is, or rebut it with a one-line reason citing `file:line`. Test, log and commit as
-[references/fix-rounds.md](references/fix-rounds.md) says.
+Findings are the open rows in `progress.md`'s `## Review` (`R<n>`) and the `fail (code)` rows in `## QA` (`S<n>`). Fix
+each at its cause, wherever that cause is, or rebut it with a one-line reason citing `file:line`. Test, log and commit
+as [references/fix-rounds.md](references/fix-rounds.md) says.
 
 ## Before you report
 
@@ -78,10 +79,11 @@ command. Fix every failure your change causes, in whatever file it shows; only m
 `- try S<n>:` per scenario (the command or steps and data you used, and what shows). Commit the docs and these lines:
 hand over a clean tree.
 
-**Budget:** three attempts at the implementation, an attempt being a report after which a journey has no green, logged
-as `- attempt <n>: <why>`; fix rounds have theirs in solo-review. The session gives the third to a fresh coder subagent,
-one tier up, or `deep` when it coded the first two itself ([references/subagents.md](references/subagents.md)). A spent
-budget goes to the user, with what each attempt showed: a coder on another provider, a smaller scope, or take over.
+**Budget:** three attempts at the implementation. An attempt is one approach carried through with a journey still
+failing, whoever coded it: log `- attempt <n>: <why>`. Fix rounds have theirs in solo-review. The session gives the
+third to a fresh coder subagent, one tier up, or `deep` when it coded the first two
+([references/subagents.md](references/subagents.md)). A spent budget goes to the user, with what each attempt showed: a
+coder on another provider, a smaller scope, or take over.
 
 {{include:fragments/report.md}}
 

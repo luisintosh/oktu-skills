@@ -45,7 +45,7 @@ following one.
 
 A change to `plan.md` after approval reopens the gate: finish the step in hand without committing more code, show the
 gate again with only the change and the decisions it touches, and on a new approval commit the change with a new
-`- approved` line.
+`- approved` line. Delete the `## QA` rows of the scenarios it settled, so they're checked again.
 
 ## Browser
 

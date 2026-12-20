@@ -3,10 +3,10 @@ folder, and open a draft pull request a reviewer can read in a few minutes. You 
 
 {{include:fragments/orient.md}}
 
-No folder: when the last commit on the branch removed it, its message holds the PR body and its parent still holds
-`progress.md` (`git show HEAD~1:<folder>/progress.md`), so resume at Publish. A branch that never had one ("open a PR
-for this branch"): draft the body from the diff and the commits, skip the checklist and the look back, and say in the
-body that no plan or gate ran.
+At Publish with the folder already removed: the last commit's message holds the PR body, and its parent still holds
+`progress.md` (`git show HEAD~1:<folder>/progress.md`). A branch that never had a folder ("open a PR for this branch"):
+draft the body from the diff and the commits, skip the checklist and the look back, and say in the body that no plan or
+gate ran.
 
 {{include:fragments/tracker.md}}
 
@@ -37,16 +37,18 @@ The user answers the report later (a manual check that passed or is waived, a ti
 update the PR description to match. Changed code goes through solo-feedback. Marking the PR ready is the user's, or
 yours when they ask.
 
-A pull, merge or rebase that brings in others' commits before you push: run `install` and `build` from the `- tools:`
-line, then the journey commands, before going on.
+Others' commits pulled, merged or rebased in before you push make the review stale: restore the folder from the removal
+commit's parent if it's gone, run `install` and `build`, and start again at Check. After the push, a conflict with the
+base goes under Needs you.
 
 {{include:fragments/outward.md}}
 
 {{include:fragments/report.md}}
 
-Your own sections: **Decisions taken** since the gate, each with what to say to change it; the PR body's How it works,
-Review guide and How to try it; the PR link (or the local branch), the tickets filed and any draft left to paste; and
-the guardrails proposed, which a "yes" applies. Next is **solo-guardrails** when a row is marked `picked`, else
-**stop**. After it, answer the user's questions about the feature yourself, from the diff, read-only.
+Show the full report in auto too. Your own sections: **Decisions taken** since the gate, each with what to say to change
+it; the PR body's How it works, Review guide and How to try it; the PR link (or the local branch), the tickets filed and
+any draft left to paste; and the guardrails proposed, which a "yes" applies. Next is **solo-guardrails** when a row is
+marked `picked`, else **stop**. After it, answer the user's questions about the feature yourself, from the diff,
+read-only.
 
 {{include:fragments/boundaries.md}}

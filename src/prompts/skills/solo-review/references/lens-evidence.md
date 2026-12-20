@@ -11,7 +11,7 @@ too, not evidence. With no feature folder, as on a branch reviewed outside a fea
 2. **The reds are real.** Each `- proof … red` line in `progress.md` quotes the run that failed without the code. One
    that failed for any reason but the missing behavior (a syntax error, an unrelated broken import, a runner that never
    started) is a `blocker`; one that failed only on loading new code proves no assertion, so check its assertions pin
-   each Then. A journey with no red line goes in `notes`.
+   each Then. No red line → replay it, as below.
 3. **The scenarios are pinned.** Walk each scenario through the diff to the code that makes its Then hold and the
    assertion that proves it; a scenario its journey test doesn't really pin is a `major`.
 4. **No test got looser.** Compare each journey test with its version at the last `- approved` commit, or its first
@@ -24,8 +24,9 @@ too, not evidence. With no feature folder, as on a branch reviewed outside a fea
 Your brief says the tree holds changes that aren't the feature's → run everything in a throwaway worktree at HEAD,
 outside the repo.
 
-When 2 or 3 looks wrong and reading can't settle it, replay the red: in a throwaway worktree outside the repo, check out
-the base, copy in only the journey's test files, and run its command. It has to fail on an assertion.
+To replay a red, also when 2 or 3 looks wrong and reading can't settle it: in a throwaway worktree outside the repo,
+check out the base, copy in the journey's test files and a stub of any new code they load, and run its command. A test
+that doesn't fail on an assertion there is a `blocker`.
 
 {{include:fragments/practices-contract.md}}
 

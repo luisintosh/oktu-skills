@@ -5,8 +5,9 @@ autonomous, so every decision that's the user's has to surface here.
 ## Resume first
 
 A folder for this feature already exists (committed on its `feat/<slug>` branch, or uncommitted under `docs/features/`):
-read its `progress.md`. Approved and unchanged since → the plan is done; hand over to solo-code, whose `SKILL.md` sits
-next to this skill's. Otherwise pick up where it stopped.
+read its `progress.md`. A change to the plan, or a `fail (spec)` in `## QA` → revise it and reopen the gate. Approved
+and unchanged since → the plan is done; hand over to solo-code, whose `SKILL.md` sits next to this skill's. Otherwise
+pick up where it stopped.
 
 ## Size it first
 

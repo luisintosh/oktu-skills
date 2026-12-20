@@ -101,6 +101,26 @@ wording below.
 - **This repo**: budgets count words, and a stage eval (`auto-run`) goes from an approved plan to a shipped branch and
   fails on any question.
 
+## Revisions from the readiness review
+
+These win over the sections above and below where they differ.
+
+- **A new approval resets the proof**: greens and reviews logged before the last `- approved` line no longer count, so a
+  changed plan is always built and reviewed before it ships.
+- **`next` waits, `auto` doesn't**; a new session follows the `- run` line either way. solo-ship shows its full report
+  in auto too.
+- **A coder subagent** runs when the gate chose one, or when a budget moves the work up a tier. An attempt is one
+  approach carried through with a journey still failing, whoever coded it.
+- **Others' commits during ship** make the review stale: solo-ship restores the folder if it's gone and starts again at
+  its checklist.
+- **A failed check keeps its cause** in `## QA`: `fail (code)` opens a fix round, `fail (spec)` reopens the gate, and a
+  new approval deletes the rows it settled so they're checked again. A fix that could change a passed scenario rechecks
+  it.
+- **Orient** finds any feature folder on the branch, and resumes solo-ship at Publish when the last commit removed it.
+- **solo-review**: a plan review commits nothing; a branch with no folder is reviewed with its uncommitted work; a
+  journey with no red line is replayed, and one that doesn't fail is a blocker.
+- **Blocked scenarios** are neither built nor checked; they stay unticked in the PR with the ticket they wait on.
+
 ## Why
 
 v8 runs a feature through one commander skill (`solo-task`) that briefs a separate coder shadow on its own model, keeps

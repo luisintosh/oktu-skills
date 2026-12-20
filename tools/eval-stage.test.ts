@@ -118,8 +118,16 @@ describe("stageOf", () => {
     // Debt outside the change never opens a round.
     expect(stageOf(plan, open.replace("| y |", "| Tech debt: y |"), current)).toBe("ship")
     expect(stageOf(plan, open.replace("| y |", "| Pre-existing: y |"), current)).toBe("ship")
-    const qaFail = `${built}- review 1 at abc123 · single\n\n## QA\n\n| S5 | fail | no link | x |\n`
+    const qaFail = `${built}- review 1 at abc123 · single\n\n## QA\n\n| S5 | fail (code) | no link | x |\n`
     expect(stageOf(plan, qaFail, current)).toBe("code")
+    // A wrong scenario goes back to the gate.
+    expect(stageOf(plan, qaFail.replace("(code)", "(spec)"), current)).toBe("plan")
+    // A new approval voids the greens and the review logged before it.
+    const reviewed = `${built}- review 1 at abc123 · single · 0 blocker\n`
+    expect(stageOf(plan, `${reviewed}- approved 2026-12-19\n`, current)).toBe("code")
+    const rebuilt = `${reviewed}${built}`
+    expect(stageOf(plan, rebuilt, current)).toBe("review")
+    expect(stageOf(plan, `${rebuilt}- review 2 at abc123 · single · 0 blocker\n`, current)).toBe("ship")
     // A stale review with open rows needs a review first.
     expect(stageOf(plan, open.replace("abc123", "def456"), current)).toBe("review")
   })

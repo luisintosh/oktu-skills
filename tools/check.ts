@@ -99,6 +99,7 @@ if (catalog) {
       "Never merge, approve or close it",
       "never push to the default branch",
       "File only what the gate approved",
+      "make the review stale",
     ],
     "solo-feedback": ["the round's one pause", "leave resolving threads to the reviewer"],
     "solo-guardrails": [
@@ -108,7 +109,13 @@ if (catalog) {
       "**The basics**",
     ],
   }
-  for (const name of STAGES) contracts[name] = [...(contracts[name] ?? []), "## Orient"]
+  for (const name of STAGES) {
+    contracts[name] = [
+      ...(contracts[name] ?? []),
+      "## Orient",
+      "line above the last `- approved` line no longer counts",
+    ]
+  }
   for (const name of HANDOFF) {
     contracts[name] = [
       ...(contracts[name] ?? []),
@@ -158,8 +165,15 @@ if (catalog) {
       "You never review a lens yourself",
       "never opens a round",
       "A security row is open",
+      "Commit nothing",
+      "`fail (spec)`",
     ],
-    "solo-review/references/lens-evidence.md": ["The reds are real", "No test got looser", "The gate held"],
+    "solo-review/references/lens-evidence.md": [
+      "The reds are real",
+      "No red line",
+      "No test got looser",
+      "The gate held",
+    ],
     "solo-plan/references/gate.md": [
       "never approves it",
       "a skill can't",

@@ -116,14 +116,18 @@ const read = (file: string) => fs.readFile(file, "utf8").catch(() => "")
  * whether a review at that sha is current: at HEAD, or only the feature folder and the guardrails record changed since.
  */
 export function stageOf(plan: string, progress: string, current: (sha: string) => boolean): string {
-  if (!/^- approved /m.test(progress)) return "plan"
+  // What ran before the last approval no longer counts: the plan changed after it.
+  const approval = [...progress.matchAll(/^- approved /gm)].at(-1)
+  if (!approval) return "plan"
+  if (/^\|\s*@?S\d+\s*\|\s*fail \(spec\)\s*\|/m.test(progress)) return "plan"
+  const since = progress.slice(approval.index)
   const journeys = [...plan.matchAll(/^\s*- id: (J\d+)/gm)].map((m) => m[1]!)
-  if (journeys.some((j) => !new RegExp(`^- proof ${j} green`, "m").test(progress))) return "code"
-  const last = [...progress.matchAll(/^- review \d+ at ([0-9a-f]+)/gm)].at(-1)?.[1]
+  if (journeys.some((j) => !new RegExp(`^- proof ${j} green`, "m").test(since))) return "code"
+  const last = [...since.matchAll(/^- review \d+ at ([0-9a-f]+)/gm)].at(-1)?.[1]
   if (!last || !current(last)) return "review"
   // `Pre-existing:` and `Tech debt:` minors are outside the change, so they never open a round.
   const open = /^\|\s*R\d+\s*\|[^\n]*\|\s*open\s*\|(?!\s*(?:Pre-existing|Tech debt):)/m.test(progress)
-  const failed = /^\|\s*@?S\d+\s*\|\s*fail\s*\|/m.test(progress)
+  const failed = /^\|\s*@?S\d+\s*\|\s*fail(?: \(code\))?\s*\|/m.test(progress)
   // A current review with an open row or a failed check is a fix round: solo-code's.
   return open || failed ? "code" : "ship"
 }

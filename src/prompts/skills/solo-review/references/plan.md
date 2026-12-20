@@ -27,6 +27,6 @@ Check the spec against the request, then the plan against the spec and the code 
   Then about what the client holds or sends, proven only by a journey below the UI, is a major: it needs a component or
   UI test, or `uncovered`.
 - Each command runs with the repo's own runner; a wrong runner or path is a blocker.
-- Every scenario is claimed, by a journey or as `uncovered`. More than one journey has a one-line reason; more than
-  three is a finding. A new test dependency is named.
+- Every scenario is claimed: by a journey, as `uncovered`, or under `### Blocked` with the ticket it waits on. More than
+  one journey has a one-line reason; more than three is a finding. A new test dependency is named.
 - From `released` on in `docs/GUARDRAILS.md`, a `### Rollout` section says how it ships and rolls back.

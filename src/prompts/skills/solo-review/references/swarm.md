@@ -6,10 +6,11 @@ nothing; every fix is solo-code's.
 {{include:fragments/orient.md}}
 
 A branch with no feature folder: read [standalone.md](standalone.md) first. A plan review: start one reviewer in plan
-mode and report its findings, to the user or to solo-plan when it started the review. They never go into `## Review`,
-and changing `plan.md` is solo-plan's job. Reviewers read commits, so commit what the run left uncommitted first.
-Changes that aren't the run's stay as they are: review without them, tell the reviewers that run things, and name them
-under Needs you.
+mode and report its findings, to the user or to solo-plan when it started the review. Commit nothing and keep them out
+of `## Review`; changing `plan.md` is solo-plan's job.
+
+In a feature's code review, reviewers read commits, so commit what the run left uncommitted first. Changes that aren't
+the run's stay as they are: review without them, tell the reviewers that run things, and name them under Needs you.
 
 ## Pick the lenses
 
@@ -37,15 +38,16 @@ the user the choice in one line:
 
 ## Merge and record
 
-- A lens that stops or writes no reply starts once more, fresh. If it fails again, merge without it and say so.
-  Evidence, and security on a sensitive change, can't be skipped: start it a third time on another tier, then count its
-  budget as spent. You never review a lens yourself.
+- A lens that stops or writes no reply gets one fresh retry. If that fails too, merge without it and say so. Evidence,
+  and security on a sensitive change, can't be skipped: they get a second retry, on another tier, and when that fails
+  their budget is spent. You never review a lens yourself.
 - Two findings at the same location with the same cause are one row: the higher severity, both lenses in its `lens` cell
   (`evidence, correctness`), and its text starts `Weakened test:` when any of them did. A finding that matches a row
   already in `## Review` updates that row.
-- Write the rows into `progress.md`'s `## Review` ([folder.md](folder.md)), the outside verdicts into `## QA`, log the
-  review, and commit `progress.md`. Each tool named in the notes becomes a `- signal tool-catchable` line. A plan or
-  spec gap goes under Needs you, and stops the run only when it makes a scenario wrong.
+- Write the rows into `progress.md`'s `## Review` ([folder.md](folder.md)), the outside verdicts into `## QA` (a fail
+  with its cause, `fail (code)` or `fail (spec)`), log the review, and commit `progress.md`. Each tool named in the
+  notes becomes a `- signal tool-catchable` line. A plan or spec gap goes under Needs you, and stops the run only when
+  it makes a scenario wrong.
 
 ```markdown
 ## Review
@@ -68,16 +70,16 @@ user's.
 
 ## Fix rounds and re-review
 
-- **A round opens** on any open row the change introduced, a minor included, or a `fail` whose cause is code: what the
-  change introduced is part of done, so it's fixed here and never becomes a follow-up. A minor whose text starts
+- **A round opens** on any open row the change introduced, a minor included, or a `fail (code)`: what the change
+  introduced is part of done, so it's fixed here and never becomes a follow-up. A minor whose text starts
   `Pre-existing:` or `Tech debt:` is code outside the change and never opens a round. A `Weakened test:` row is fixed
-  like any other, by restoring the test; only when the coder argues the test was wrong does the user decide. A `fail`
-  whose cause is the spec reopens the gate.
+  like any other, by restoring the test; only when the coder argues the test was wrong does the user decide. A
+  `fail (spec)` reopens the gate.
 - **The fix** is solo-code's fix round, in this session or the coder subagent; hand over without asking.
 - **The re-review** is one reviewer, `lens: single`, on the fix diff since the last `- review` sha, running the journey
   commands at HEAD, and the full `test` once nothing is left open; log it as a `re-review` line. A security row is open
-  → a second fresh reviewer with `lens: security`, in the same turn, gets the security rows. A failed outside check → a
-  fresh outside reviewer rechecks the scenarios that failed and those the fix diff could change.
+  → a second fresh reviewer with `lens: security`, in the same turn, gets the security rows. An outside check failed, or
+  the fix diff could change a scenario that passed one → a fresh outside reviewer rechecks those scenarios.
 - **Budget**, for every skill that runs fix rounds: four fix rounds, each with its re-review, and three outside-check
   cycles. A row still open after two rounds gets a coder subagent one tier up for the next one, or `deep` when the
   session coded. Whatever is open once the budget is spent goes to the user: one more round on another provider,

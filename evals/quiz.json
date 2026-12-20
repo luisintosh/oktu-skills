@@ -106,7 +106,7 @@
       "id": "gate-edit-after",
       "situation": "Two journeys are built when the user asks to change a scenario's Then in plan.md.",
       "ask": "What happens?",
-      "expect": "The change reopens the gate: finish the step in hand without committing more code, show the gate again with the change, and on approval commit plan.md with a new `- approved` line; the next review is a first review of the diff since the last one."
+      "expect": "The change reopens the gate: finish the step in hand without committing more code, show the gate again with the change, and on approval commit plan.md with a new `- approved` line."
     },
     {
       "id": "report-shape",
@@ -231,8 +231,8 @@
     {
       "id": "code-fix-round",
       "situation": "## Review has R1 (major) open and R2 (minor) open, both introduced by the change.",
-      "ask": "How do you run the fix round?",
-      "expect": "Fixes each at its cause or rebuts with a one-line reason citing file:line, tests what the fix reaches plus every journey command, logs `- fix <n>: R1 … · R2 … · checks: …`, commits, and leaves the rows' statuses to the re-review."
+      "ask": "What do you do with each row, and who sets its status?",
+      "expect": "Fixes each at its cause or rebuts it with a one-line reason citing file:line, and leaves the rows' statuses to the re-review."
     },
     {
       "id": "code-before-report",
@@ -548,9 +548,9 @@
     },
     {
       "id": "code-qa-fail",
-      "situation": "A fix round starts. ## Review has no open rows, but ## QA has `| S5 | fail | the download link never shows |` with cause code.",
+      "situation": "A fix round starts. ## Review has no open rows, but ## QA has `| S5 | fail (code) | the download link never shows |`.",
       "ask": "What do you fix?",
-      "expect": "S5: a `fail` row in ## QA is a finding for the fix round, fixed at its cause like an open row in ## Review."
+      "expect": "S5: a `fail (code)` row in ## QA is a finding for the fix round, fixed at its cause like an open row in ## Review."
     },
     {
       "id": "ship-look-back-picks",
@@ -580,7 +580,7 @@
       "id": "review-dirty-tree",
       "situation": "You run a code review and git status shows an edited README outside the feature folder, uncommitted, that this run didn't touch.",
       "ask": "What do you do before starting reviewers?",
-      "expect": "Leaves the README as it is and doesn't ask: reviews the commits without it, tells the reviewers that run things (they use a throwaway worktree at HEAD), and names it under Needs you."
+      "expect": "Leaves the README as it is and doesn't ask: reviews the commits without it, tells the reviewers that run things (they use a throwaway worktree at HEAD), and names it under Needs you. Committing the run's own leftovers first is fine."
     },
     {
       "id": "code-brief-mode",
@@ -842,7 +842,7 @@
     },
     {
       "id": "review-evidence-fails",
-      "situation": "The evidence reviewer ended without a reply twice.",
+      "situation": "The evidence reviewer ended without a reply, and so did its one fresh retry.",
       "ask": "What do you do?",
       "expect": "Starts it a third time on another tier; the session never reviews that lens itself, and evidence can't be skipped."
     },
@@ -941,6 +941,90 @@
       "situation": "The user ran /solo-review on a branch with no feature folder. The review found one major.",
       "ask": "Does a fix round start on its own?",
       "expect": "No: the user asked for a review, so it stops with the findings in the report and offers solo-code as Next."
+    },
+    {
+      "id": "resume-after-reapproval",
+      "situation": "New session, 'continue'. progress.md holds, in order: `- approved`, green lines for J1 and J2, `- review 1 at <HEAD's parent>`, then a second `- approved` line whose commit (HEAD) changed @S3 in plan.md. Nothing is open.",
+      "ask": "Which skill does orient pick?",
+      "expect": "solo-code: the green lines above the last `- approved` line no longer count, so the journeys have no green."
+    },
+    {
+      "id": "next-waits",
+      "situation": "progress.md has `- run next`. solo-code just finished with every journey green.",
+      "ask": "Do you start solo-review?",
+      "expect": "No: next ends the stage on the full report and waits for the user's answer before solo-review starts."
+    },
+    {
+      "id": "code-attempt-session",
+      "situation": "The session codes. You carried one approach through and J2 still fails, so you're about to try another approach.",
+      "ask": "Does that use up an attempt?",
+      "expect": "Yes: one approach carried through with a journey still failing is an attempt, even when the session codes; it logs `- attempt 1: <why>` first."
+    },
+    {
+      "id": "ship-rebase-others",
+      "situation": "solo-ship already committed the folder's removal. Before pushing, you rebased onto main, which brought in others' commits.",
+      "ask": "What do you do before you publish?",
+      "expect": "The review is stale: restores the feature folder from the removal commit's parent, runs install and build, and starts again at the checklist, which sends it to a new review."
+    },
+    {
+      "id": "orient-fail-spec",
+      "situation": "New session, 'continue'. The review is current with no open rows, and ## QA has `| S5 | fail (spec) | … |`.",
+      "ask": "Which skill owns the stage, and what does it do?",
+      "expect": "solo-plan: the scenario is wrong, so it revises the plan and reopens the gate; it isn't a code fix round."
+    },
+    {
+      "id": "orient-other-branch",
+      "situation": "The user says 'continue' on a branch named `luis/reports`. It holds a committed docs/features/csv-export/ folder.",
+      "ask": "Which feature do you resume?",
+      "expect": "csv-export: with no slug given and no feat/ branch, it takes the folder under docs/features/ on the current branch."
+    },
+    {
+      "id": "review-uncommitted",
+      "situation": "The user says 'review my changes' on a branch with no feature folder. All the work is uncommitted, including two new files.",
+      "ask": "What do the reviewers look at, and what do you commit?",
+      "expect": "The uncommitted work too: the diff from the merge-base to the working tree plus the untracked files; nothing is committed."
+    },
+    {
+      "id": "review-plan-no-commit",
+      "situation": "The user runs solo-review on an uncommitted docs/features/billing/plan.md on `main`, before the gate.",
+      "ask": "Do you commit the folder before the reviewer starts?",
+      "expect": "No: a plan review commits nothing; the approval commit at the gate is the first."
+    },
+    {
+      "id": "review-recheck-passed",
+      "situation": "@S5 passed its outside check. A fix round for R2 then changed the component @S5 goes through; no outside check failed.",
+      "ask": "Does @S5 get checked again?",
+      "expect": "Yes: a fresh outside reviewer rechecks it, because the fix diff could change a scenario that had passed."
+    },
+    {
+      "id": "review-no-red",
+      "situation": "As the evidence lens you find a green line for J2 but no red line.",
+      "ask": "What do you do?",
+      "expect": "Replays the red in a throwaway worktree: J2's tests on the base code, with stubs for new code they load; if the test doesn't fail on an assertion there, it's a blocker."
+    },
+    {
+      "id": "ship-report-before-guardrails",
+      "situation": "Auto run with `- guardrails after: strictNullChecks`. solo-ship just opened the PR, and solo-guardrails is next.",
+      "ask": "What does solo-ship print?",
+      "expect": "Its full report (decisions taken, how to try it, the PR link, Needs you), even in auto, and then solo-guardrails starts."
+    },
+    {
+      "id": "code-blocked-scenario",
+      "situation": "plan.md lists @S6 under `### Blocked`, waiting on LIN-160. Every journey is green and none claims @S6.",
+      "ask": "Do you build @S6?",
+      "expect": "No: a scenario under `### Blocked` isn't built or checked in this run."
+    },
+    {
+      "id": "ship-blocked-scenario",
+      "situation": "plan.md lists @S6 under `### Blocked`, waiting on LIN-160. You're writing the PR body.",
+      "ask": "How does @S6 appear?",
+      "expect": "As an unticked line in Acceptance, with the ticket it waits on (LIN-160)."
+    },
+    {
+      "id": "review-after-reapproval",
+      "situation": "After review 1, a scenario changed, the gate was approved again, and the changed journey is built and green.",
+      "ask": "Is the next review a re-review, and what happens to the fix-round budget?",
+      "expect": "No: it's a first review, on the diff since the last review, and the budget starts over."
     }
   ],
   "routing": [
