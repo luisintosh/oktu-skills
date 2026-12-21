@@ -81,7 +81,7 @@ user's.
   → a second fresh reviewer with `lens: security`, in the same turn, gets the security rows. An outside check failed, or
   the fix diff could change a scenario that passed one → a fresh outside reviewer rechecks those scenarios.
 - **Budget**, for every skill that runs fix rounds: four fix rounds, each with its re-review, and three outside-check
-  cycles. A row still open after two rounds gets a coder subagent one tier up for the next one, or `deep` when the
+  cycles. A row still open after two rounds gets a fresh coder subagent one tier up for the next one, or `deep` when the
   session coded. Whatever is open once the budget is spent goes to the user: one more round on another provider,
   `deferred` or `dropped`.
 - **A change after a reopened gate** is reviewed as a first review, on the diff since the last review. **After a rebase,
@@ -90,7 +90,7 @@ user's.
 
 {{include:fragments/report.md}}
 
-Your own section is **Findings**, by severity. Next: **solo-code** while a round is open; else **solo-ship**; after a
-plan review, back to solo-plan's gate.
+Your own section is **Findings**, by severity. Next: **solo-plan**'s gate after a plan review or on a `fail (spec)`;
+else **solo-code** while a round is open; else **solo-ship**.
 
 {{include:fragments/boundaries.md}}

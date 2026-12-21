@@ -18,12 +18,13 @@ in it, once everything that doesn't depend on it is done.
   folder, keep the proof in your report, and say in it that no gate ran.
 - **Who codes:** the `- coder` line the gate logged. A coder subagent is started as
   [references/subagents.md](references/subagents.md) says.
-- **The gate logged `- guardrails first`**: set those checks up as the branch's first commit, before any journey, as the
-  applying section of solo-guardrails (its `SKILL.md` sits next to this skill's) says, but on this branch, and log a new
-  `- tools:` line with their commands.
+- **The gate logged `- guardrails first`**: set those checks up as the branch's first commit, as the applying section of
+  solo-guardrails (its `SKILL.md` sits next to this skill's) says, but on this branch, and log a new `- tools:` line
+  with their commands.
 - **The plan has to change**, because a scenario can't hold or the scope moves: load solo-plan to reopen the gate; don't
-  edit `plan.md` yourself. A journey whose scenarios changed needs a new red and green. A better approach to the same
-  scenarios doesn't reopen it: take it and log the decision.
+  edit `plan.md` yourself. After a new approval, a journey whose scenarios changed needs a new red and green, every
+  other one a fresh green, and attempts start over. A better approach to the same scenarios doesn't reopen it: take it
+  and log the decision.
 
 ## The bar
 
@@ -37,7 +38,7 @@ the sketch on the repo's fixtures; a sketch that doesn't fit the code is yours t
 
 Write the tests and the code together. For a journey's red, take out the behavior (keep stubs so the test loads), run
 its command, log it and restore the code; the red fails on an assertion, not a syntax error or a missing import. A test
-that still passes doesn't pin its scenarios yet, so fix it first. Write to the lists in
+that still passes doesn't pin its scenarios yet: fix it. Write to the lists in
 [references/practices.md](references/practices.md) as you go; the reviewers check your diff against them. Every changed
 line traces to a scenario or to a finding you were sent, except the cleanup below.
 
@@ -50,9 +51,9 @@ flaked, or a convention you had to guess, as a `- signal` line.
 
 Once every journey is green, look at the files your change already touches for the smells under Design in
 [references/practices.md](references/practices.md), and fix the ones worth fixing, within the cleanup limit there.
-Behavior stays the same: the same tests pass, unedited. Commit it apart from the feature (`refactor: …`), so a reviewer
-can read each alone. Nothing worth it → skip it. A coder subagent does this only when the session asks, once the
-journeys are committed. A bug that was there before isn't cleanup: leave it for the reviewers to report.
+Behavior stays the same: the same tests pass, unedited. Commit it apart from the feature (`refactor: …`). Nothing worth
+it → skip. A coder subagent does this only when asked, once the journeys are committed. A bug that was there before
+isn't cleanup: leave it for the reviewers to report.
 
 ## Docs
 

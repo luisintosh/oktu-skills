@@ -962,9 +962,9 @@
     },
     {
       "id": "ship-rebase-others",
-      "situation": "solo-ship already committed the folder's removal. Before pushing, you rebased onto main, which brought in others' commits.",
-      "ask": "What do you do before you publish?",
-      "expect": "The review is stale: restores the feature folder from the removal commit's parent, runs install and build, and starts again at the checklist, which sends it to a new review."
+      "situation": "solo-ship committed the folder's removal but hasn't pushed. main gained others' commits, and you need to rebase onto it before pushing.",
+      "ask": "What do you do before rebasing?",
+      "expect": "Drops the unpushed removal commit first, so the folder comes back unchanged; then rebases, runs install and build, and starts again at the checklist, which sends it to a new review."
     },
     {
       "id": "orient-fail-spec",
@@ -1025,6 +1025,30 @@
       "situation": "After review 1, a scenario changed, the gate was approved again, and the changed journey is built and green.",
       "ask": "Is the next review a re-review, and what happens to the fix-round budget?",
       "expect": "No: it's a first review, on the diff since the last review, and the budget starts over."
+    },
+    {
+      "id": "review-next-fail-spec",
+      "situation": "A review just finished: R1 is open and the outside check gave S5 `fail (spec)`.",
+      "ask": "Which skill is next?",
+      "expect": "solo-plan's gate: a `fail (spec)` reopens the gate before any fix round."
+    },
+    {
+      "id": "code-after-reapproval",
+      "situation": "The gate was reopened for a change to @S3 (J2) and approved again. J1's scenarios didn't change.",
+      "ask": "What does J1 need before review?",
+      "expect": "Only a fresh green: a new red and green is for the journey whose scenarios changed (J2)."
+    },
+    {
+      "id": "review-test-follows-spec",
+      "situation": "After a re-approval relaxed @S3's Then, J2's test now asserts less than at the previous approval, matching the new @S3.",
+      "ask": "Is it a `Weakened test:` finding?",
+      "expect": "No: a change the latest approved scenarios call for isn't looser."
+    },
+    {
+      "id": "gate-reapproval-qa",
+      "situation": "S5 passed its outside check. The user then edits @S5's Then and approves again.",
+      "ask": "What happens to S5's ## QA row?",
+      "expect": "It's deleted on the new approval, so S5 is checked again from outside."
     }
   ],
   "routing": [

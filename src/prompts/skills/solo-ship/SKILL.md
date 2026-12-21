@@ -37,9 +37,9 @@ The user answers the report later (a manual check that passed or is waived, a ti
 update the PR description to match. Changed code goes through solo-feedback. Marking the PR ready is the user's, or
 yours when they ask.
 
-Others' commits pulled, merged or rebased in before you push make the review stale: restore the folder from the removal
-commit's parent if it's gone, run `install` and `build`, and start again at Check. After the push, a conflict with the
-base goes under Needs you.
+Others' commits pulled, merged or rebased in before you push make the review stale. When your last commit removed the
+folder and isn't pushed, drop it first (`git reset --keep HEAD~1`), so the folder comes back unchanged. Then run
+`install` and `build`, and start again at Check. After the push, a conflict with the base goes under Needs you.
 
 {{include:fragments/outward.md}}
 
