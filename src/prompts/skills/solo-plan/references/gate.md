@@ -43,9 +43,10 @@ and `- browser` lines the decisions settled, then `- approved <date>`, and commi
 the same commit. That commit is the approval. Then start solo-code; under next, each later stage asks before the
 following one.
 
-A change to `plan.md` after approval reopens the gate: finish the step in hand without committing more code, show the
-gate again with only the change and the decisions it touches, and on a new approval commit the change with a new
-`- approved` line. Delete the `## QA` rows of the scenarios it changed or settled, so they're checked again.
+A change to `plan.md` after approval reopens the gate. The user asked for it → finish the step in hand without
+committing more code; the run found it → the run first finishes what doesn't depend on it. Then show the gate again with
+only the change and the decisions it touches, and on a new approval commit the change with a new `- approved` line.
+Delete the `## QA` rows of the scenarios it changed or settled, so they're checked again.
 
 ## Browser
 
