@@ -170,6 +170,7 @@ if (catalog) {
     ],
     "solo-review/references/lens-evidence.md": [
       "The reds are real",
+      "through the exported function that holds it",
       "No red line",
       "No test got looser",
       "The gate held",

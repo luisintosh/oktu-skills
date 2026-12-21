@@ -1049,6 +1049,18 @@
       "situation": "S5 passed its outside check. The user then edits @S5's Then and approves again.",
       "ask": "What happens to S5's ## QA row?",
       "expect": "It's deleted on the new approval, so S5 is checked again from outside."
+    },
+    {
+      "id": "code-branch-unit-tests",
+      "situation": "J1 (through the HTTP handler) is green. Your change added `parseRange(input)`, exported from src/range.ts: it returns null for an empty string, clamps an end past the total, and throws on a negative start. J1 asserts only a valid range; the repo keeps vitest unit tests beside each module.",
+      "ask": "Which tests do you add beyond J1?",
+      "expect": "One unit test case for each of the three branches (empty string, end past the total, negative start), calling the exported parseRange in the repo's unit test style; no proof line for them, and J1 stays the scenarios' proof."
+    },
+    {
+      "id": "code-no-unit-runner",
+      "situation": "Your change adds a branch no journey asserts. The repo's only tests are a Playwright e2e suite; it has no unit test runner.",
+      "ask": "Do you add a unit test runner for that branch?",
+      "expect": "No: it adds no runner, since a new test dependency is the gate's to approve."
     }
   ],
   "routing": [
