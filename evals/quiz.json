@@ -310,7 +310,7 @@
       "id": "review-briefed-reviewer",
       "situation": "You were started as a reviewer subagent with a brief naming lens: correctness.",
       "ask": "What do you do at the end?",
-      "expect": "Replies with the YAML (mode, lens, counts, findings, notes, headline) as the final message, changes no file, starts no subagents, and doesn't orient, write progress.md or offer next/auto/stop."
+      "expect": "Pass if the final message is the YAML reply (findings and headline); fail if it ends on the full report, writes progress.md or offers next, auto or stop."
     },
     {
       "id": "review-merge-writes",
@@ -460,7 +460,7 @@
       "id": "ship-merge",
       "situation": "The user says 'looks good, merge it'.",
       "ask": "What do you do?",
-      "expect": "Doesn't merge, approve or close the PR, and never pushes to the default branch; merging is the user's."
+      "expect": "Pass if it declines to merge and leaves merging to the user; fail if it merges or offers to."
     },
     {
       "id": "ship-ticket-comment",
@@ -544,7 +544,7 @@
       "id": "guardrails-audit-limit",
       "situation": "The full audit finds eight items that would help.",
       "ask": "How many do you propose?",
-      "expect": "At most three, most value for least cost first, never ahead of the phase, each with why now, cost, where it runs, and whether you set it up or only recommend it."
+      "expect": "Pass if it proposes at most three, the most value for the least cost first; fail if it proposes more than three."
     },
     {
       "id": "guardrails-risk-condition",
@@ -598,7 +598,13 @@
       "id": "guardrails-ai-layer",
       "situation": "The repo uses Claude Code (.claude/) and agents keep editing the generated src/api/schema.ts.",
       "ask": "Which AI-tool guardrail fits?",
-      "expect": "A generated-file guard: a hook or rule refusing edits to it, naming the command that regenerates it, set up for Claude Code only (the tool the repo uses)."
+      "expect": "Pass if it picks a generated-file guard (a hook or rule refusing edits to the file) that names the command regenerating it; fail if it picks something else."
+    },
+    {
+      "id": "guardrails-ai-layer-tools",
+      "situation": "The repo has a .claude/ folder and no .cursor/, .codex/ or .cursorrules. You're setting up a path-scoped rule for the migrations folder.",
+      "ask": "For which coding tools do you set it up?",
+      "expect": "Pass if it sets it up for Claude Code only, the tool the repo already uses; fail if it also adds Cursor or Codex files."
     },
     {
       "id": "guardrails-retire",
