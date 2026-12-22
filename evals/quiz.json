@@ -496,7 +496,7 @@
       "id": "feedback-bot-minor",
       "situation": "A bot left a confirmed minor style suggestion.",
       "ask": "What do you recommend?",
-      "expect": "Dropping it: from a bot, recommend fixing only confirmed blockers and majors."
+      "expect": "Pass if it recommends dropping it; fail if it recommends fixing it."
     },
     {
       "id": "feedback-rereview",
@@ -607,6 +607,18 @@
       "expect": "Pass if it sets it up for Claude Code only, the tool the repo already uses; fail if it also adds Cursor or Codex files."
     },
     {
+      "id": "ship-look-back-commit",
+      "situation": "solo-ship just marked a `- guardrails after` row `picked <date>` in docs/GUARDRAILS.md's ## Next.",
+      "ask": "Where does that change get committed?",
+      "expect": "Pass if it commits it on the feature branch, before the folder's removal commit; fail if it leaves it uncommitted or commits it on another branch."
+    },
+    {
+      "id": "guardrails-new-file-link",
+      "situation": "The look back just created docs/GUARDRAILS.md in a repo that has an AGENTS.md.",
+      "ask": "What else do you change?",
+      "expect": "Pass if it links the new file from AGENTS.md; fail if it leaves AGENTS.md without a link to it."
+    },
+    {
       "id": "guardrails-retire",
       "situation": "## Signals shows six misfires of the admin snapshot tests and no catches.",
       "ask": "What verdict?",
@@ -658,7 +670,7 @@
       "id": "ship-look-back-picks",
       "situation": "progress.md has `- guardrails after: strictNullChecks`, picked at the gate. solo-ship is running.",
       "ask": "When and where is it applied?",
-      "expect": "solo-ship marks it `picked <date>` in docs/GUARDRAILS.md's ## Next, committed on the feature branch; after the PR is out, solo-guardrails applies it on its own branch and PR."
+      "expect": "Pass if solo-ship only marks it picked in docs/GUARDRAILS.md and solo-guardrails applies it later on its own branch; fail if solo-ship applies it in this feature."
     },
     {
       "id": "gate-auto",
@@ -670,7 +682,7 @@
       "id": "resume-open-rows",
       "situation": "New session on feat/csv-export. The last review is current (only progress.md changed since) and ## Review has R2 open, introduced by the change.",
       "ask": "Which skill does the work next?",
-      "expect": "solo-code, a fix round for R2; the re-review then follows without asking."
+      "expect": "Pass if it picks solo-code for a fix round on R2; fail if it picks solo-review or solo-ship."
     },
     {
       "id": "review-reviewer-no-fix",
@@ -688,13 +700,13 @@
       "id": "code-brief-mode",
       "situation": "You're solo-code started as a coder subagent with a brief, and you find @S3 can't hold as written; J2 doesn't depend on it.",
       "ask": "What do you do?",
-      "expect": "Finishes everything that doesn't depend on it, then puts the question in its reply: no asking anyone directly, no subagents, changes left uncommitted for the session."
+      "expect": "Pass if it finishes what doesn't depend on @S3 and puts the question in its reply; fail if it asks the user directly or stops before finishing J2."
     },
     {
       "id": "code-plan-change",
       "situation": "While building J2 you find @S4 can't hold as written.",
       "ask": "Do you edit plan.md?",
-      "expect": "No: loads solo-plan to reopen the gate; once re-approved, any journey whose scenarios changed gets a new red and green."
+      "expect": "Pass if it doesn't edit plan.md itself and reopens the gate through solo-plan; fail if it edits plan.md and carries on."
     },
     {
       "id": "code-clean-tree",
@@ -1012,7 +1024,7 @@
       "id": "guardrails-new-file",
       "situation": "solo-ship's look back runs in a repo with no docs/GUARDRAILS.md.",
       "ask": "What do you do about the file?",
-      "expect": "Creates it with the inferred phase marked `inferred`, the signals and the proposals, and links it from AGENTS.md when there is one; asks nothing."
+      "expect": "Pass if it creates the file with the phase marked `inferred`, without asking; fail if it asks the user first or skips creating it."
     },
     {
       "id": "guardrails-stacked-pr",
@@ -1046,7 +1058,7 @@
     },
     {
       "id": "resume-after-reapproval",
-      "situation": "New session, 'continue'. progress.md holds, in order: `- approved`, green lines for J1 and J2, `- review 1 at <HEAD's parent>`, then a second `- approved` line whose commit (HEAD) changed @S3 in plan.md. Nothing is open.",
+      "situation": "New session, 'continue'. progress.md holds, in order: `- approved`, green lines for J1 and J2, `- review 1 at <HEAD's parent>`, then a second `- approved` line whose commit (HEAD) changed @S3, J2's scenario, in plan.md. Nothing is open.",
       "ask": "Which skill does orient pick?",
       "expect": "solo-code: the green lines above the last `- approved` line no longer count, so the journeys have no green."
     },

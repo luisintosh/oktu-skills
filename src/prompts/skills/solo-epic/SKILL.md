@@ -85,7 +85,7 @@ per feature) live in the conversation; without a tracker they stay there, ready 
     open, two at most; what's still open goes to the user. No subagent available → run the same brief yourself as a
     separate pass and say so.
 11. **Present the work items** in full, after a review summary of five lines at most, and ask in the same message
-    whether to file them. ⏸ Apply edits until the user approves.
+    whether to file them: one answer approves the items and settles filing. ⏸ Apply edits until the user approves.
 12. **File the tickets** on a yes, once the tracker tool can reach the project. No tracker, or the user declines → don't
     ask how to go on: say the roadmap and the items above are the record, ready to paste, and file nothing. File the
     epic first, its body `roadmap.md` without its `#` heading, opened with the `Written by solo-epic:` line like every

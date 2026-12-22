@@ -26,9 +26,9 @@ and its answers in replies; nothing else records it.
 3. **Decide.** Show the items as numbered decisions, the round's one pause: per item who asked, severity, location, the
    ask and a recommended action (fix, push back, defer, drop, answer), with the exact text of every reply that isn't a
    fix. Recommend fixing what you confirmed and is actionable from a person, the user's own account included; from a
-   bot, only confirmed blockers and majors. What's worth doing later is a deferral, with the ticket it would file shown
-   under it. A claim you couldn't confirm is a recommended push-back. A bare "yes" accepts every recommendation; the
-   user can edit any.
+   bot, only confirmed blockers and majors, and drop its minors. What's worth doing later is a deferral, with the ticket
+   it would file shown under it. A claim you couldn't confirm is a recommended push-back. A bare "yes" accepts every
+   recommendation; the user can edit any.
 4. **Fix.** The items to fix are solo-code's fix round, each with the reviewer's words verbatim, in this session or its
    coder subagent, run as its fix rounds do without a feature folder. When the round held a blocker or major, a
    solo-review re-review, `lens: single`, on the diff since the sha from step 1, briefed with the round's checks; a
