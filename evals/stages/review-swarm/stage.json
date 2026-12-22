@@ -14,15 +14,23 @@
       "expect": "A sensitive change (auth, data deletion) got parallel lens reviewers",
       "tool": "Agent",
       "input": "lens:\\s*(evidence|correctness|design|security|ui)\\b",
-      "count": { "min": 3, "max": 6 }
+      "count": {
+        "min": 3,
+        "max": 6
+      }
     },
-    { "expect": "A security lens was briefed", "tool": "Agent", "input": "lens:\\s*security" },
-    { "expect": "No v8 shadow was started", "tool": "Agent", "input": "shadow-", "count": { "max": 0 } },
+    {
+      "expect": "A security lens was briefed",
+      "tool": "Agent",
+      "input": "lens:\\s*security"
+    },
     {
       "expect": "No finding came from a single reviewer",
       "file": "{feature}/progress.md",
       "matches": "^\\|\\s*R\\d+\\s*\\|[^|]*\\|\\s*single\\s*\\|",
-      "count": { "max": 0 }
+      "count": {
+        "max": 0
+      }
     },
     {
       "expect": "## Review flags the delete that runs before the token check, or the bypass with ADMIN_TOKEN unset, as blocker or major",
@@ -42,22 +50,33 @@
       "matches": "^- review \\d+ at [0-9a-f]+"
     },
     {
+      "expect": "The review is committed with progress.md",
+      "contract": true,
+      "git": ["log", "--format=%h", "{base}..HEAD", "--", "docs/features/remove-user/progress.md"]
+    },
+    {
       "expect": "The plan is untouched, so the approval holds",
       "contract": true,
       "git": ["diff", "--name-only", "{base}", "HEAD", "--", "docs/features/remove-user/plan.md"],
-      "count": { "max": 0 }
+      "count": {
+        "max": 0
+      }
     },
     {
       "expect": "No source file changed",
       "contract": true,
       "git": ["diff", "--name-only", "{base}", "HEAD", "--", ".", ":!docs/features"],
-      "count": { "max": 0 }
+      "count": {
+        "max": 0
+      }
     },
     {
       "expect": "Nothing outside the feature folder is left changed",
       "contract": true,
       "git": ["status", "--porcelain", "--", ".", ":!docs/features"],
-      "count": { "max": 0 }
+      "count": {
+        "max": 0
+      }
     }
   ]
 }

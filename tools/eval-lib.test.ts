@@ -2,7 +2,7 @@ import * as fs from "node:fs/promises"
 import * as os from "node:os"
 import * as path from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { moveUserSkillsAside } from "./eval-lib.ts"
+import { moveUserSkillsAside, usage } from "./eval-lib.ts"
 
 describe("moveUserSkillsAside", () => {
   let home: string
@@ -88,5 +88,16 @@ describe("moveUserSkillsAside", () => {
   it("refuses while another live run holds the skills aside", async () => {
     await skill(path.join(asideRoot(), String(process.ppid)), "solo-plan")
     expect(() => moveUserSkillsAside(home)).toThrow(/another eval run/)
+  })
+})
+
+describe("usage", () => {
+  it("counts cached input with the rest", () => {
+    const result = JSON.stringify({
+      type: "result",
+      total_cost_usd: 0.5,
+      usage: { input_tokens: 10, cache_creation_input_tokens: 200, cache_read_input_tokens: 3000, output_tokens: 40 },
+    })
+    expect(usage(`{"type":"system"}\n${result}\n`)).toEqual({ costUsd: 0.5, inputTokens: 3210, outputTokens: 40 })
   })
 })

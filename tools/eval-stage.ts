@@ -4,9 +4,12 @@
  * (docs/features/<slug>/), run headless with a turn cap, and graded by scripts that read git, the feature folder and the
  * transcript.
  *   validate                     build each stage's starting point and check it (no agents)
- *   run [--tier smoke] [--stage <id>] [--changed [<ref>]] [--judge] [--keep]
+ *   run [--tier smoke] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--judge] [--keep]
  *                                run the selected stages; --changed keeps only those whose prompts changed since <ref>
- *                                (default master); --judge grades the `judge` expectations with one cheap model call
+ *                                (default master); --model picks the agent's model (default sonnet); --judge grades the
+ *                                `judge` expectations with one cheap model call
+ * Each run loads project settings only and no MCP server, so the user's CLAUDE.md, hooks, skills and plugins stay out;
+ * a run whose init event shows otherwise fails.
  */
 import * as fsSync from "node:fs"
 import * as fs from "node:fs/promises"
@@ -67,7 +70,7 @@ const Stage = z
   .object({
     tier: z.enum(["smoke", "stage"]),
     skill: z.string(),
-    /** Prompt names (skills and shadows) whose change selects this stage under --changed. */
+    /** Skills whose prompt change selects this stage under --changed. */
     covers: z.array(z.string()).min(1),
     prompt: z.string(),
     maxTurns: z.number().int().positive(),
@@ -352,9 +355,24 @@ function gradeJudged(graded: Graded[], t: Transcript): Graded[] {
     log,
     "</log>",
   ].join("\n")
-  const r = sh("claude", ["-p", text, "--model", "haiku", "--tools", "", "--output-format", "json"], os.tmpdir(), {
-    timeoutMs: 180_000,
-  })
+  const r = sh(
+    "claude",
+    [
+      "-p",
+      text,
+      "--model",
+      "haiku",
+      "--tools",
+      "",
+      "--setting-sources",
+      "",
+      "--strict-mcp-config",
+      "--output-format",
+      "json",
+    ],
+    os.tmpdir(),
+    { timeoutMs: 180_000 },
+  )
   let verdicts: { n: number; pass: boolean; why: string }[] = []
   try {
     const answer = (JSON.parse(r.stdout) as { result: string }).result
@@ -367,6 +385,26 @@ function gradeJudged(graded: Graded[], t: Transcript): Graded[] {
     const v = i === -1 ? undefined : verdicts.find((x) => x.n === i + 1)
     return v ? { ...g, pass: v.pass, detail: `judge: ${v.why}` } : g
   })
+}
+
+/**
+ * What the agent loaded beyond the workspace's project settings, from its init event: any MCP server, or a skill from
+ * the user's own `~/.claude/skills` (Claude Code's bundled skills and plugins are part of the host and stay).
+ */
+export function stageLeaks(stdout: string, userSkills: string[]): string[] {
+  for (const line of stdout.split("\n")) {
+    if (!line.includes('"subtype":"init"')) continue
+    const init = JSON.parse(line) as { mcp_servers?: { name?: string }[]; skills?: string[] }
+    const mcp = (init.mcp_servers ?? []).map((s) => `mcp:${s.name ?? "?"}`)
+    const skills = (init.skills ?? []).filter((s) => userSkills.includes(s)).map((s) => `skill:${s}`)
+    return [...mcp, ...skills]
+  }
+  return ["no init event"]
+}
+
+const userSkills = () => {
+  const dir = path.join(os.homedir(), ".claude", "skills")
+  return fsSync.existsSync(dir) ? fsSync.readdirSync(dir) : []
 }
 
 /** Paths the --changed selection maps to prompt names; `*` selects every stage. */
@@ -406,6 +444,7 @@ async function runStages(args: string[]): Promise<number> {
   if (!(await isDir(path.join(root, "dist")))) throw new Error("no dist/: run `pnpm run build` first")
   const tier = flag(args, "--tier")
   const only = flag(args, "--stage")
+  const model = flag(args, "--model") ?? "sonnet"
   let stages = (await loadStages()).filter((s) => (!tier || s.tier === tier) && (!only || s.id === only))
   if (args.includes("--changed")) {
     const ref = flag(args, "--changed")
@@ -431,6 +470,11 @@ async function runStages(args: string[]): Promise<number> {
           "--output-format",
           "stream-json",
           "--verbose",
+          "--model",
+          model,
+          "--setting-sources",
+          "project",
+          "--strict-mcp-config",
           "--max-turns",
           String(stage.maxTurns),
           "--allowedTools",
@@ -443,22 +487,36 @@ async function runStages(args: string[]): Promise<number> {
       const transcriptFile = path.join(os.tmpdir(), `solodev-stage-${stage.id}-${Date.now()}.jsonl`)
       await fs.writeFile(transcriptFile, agent.stdout)
       const t = parseTranscript(agent.stdout)
+      const leaked = stageLeaks(agent.stdout, userSkills())
       const stageDir = path.join(stagesDir, stage.id)
       let graded = await grade(stage.checks, t, { ws, base, slug: stage.slug, stageDir })
       if (args.includes("--judge")) graded = gradeJudged(graded, t)
       const passed = graded.filter((g) => g.pass === true).length
-      const failures = graded.filter((g) => g.pass === false)
+      const failures = [
+        ...graded.filter((g) => g.pass === false),
+        ...(leaked.length
+          ? [
+              {
+                expect: "Only the workspace's settings loaded",
+                contract: false,
+                pass: false,
+                detail: leaked.join(", "),
+              },
+            ]
+          : []),
+      ]
       const skipped = graded.filter((g) => g.pass === null).length
       const contract = graded.filter((g) => g.contract)
       const contractFailed = contract.filter((g) => g.pass === false).length
       if (failures.length) failed++
-      const cost = usage(agent.stdout).costUsd
+      const used = usage(agent.stdout)
+      const cost = used.costUsd
       await fs.appendFile(
         path.join(resultsDir, `${stage.id}.jsonl`),
-        `${JSON.stringify({ stage: stage.id, date: new Date().toISOString(), passed, failed: failures.length, contractFailed, skipped, turns: t.turns, endedBy: t.subtype, wallSeconds, costUsd: cost, failures: failures.map((f) => f.expect) })}\n`,
+        `${JSON.stringify({ stage: stage.id, date: new Date().toISOString(), model, passed, failed: failures.length, contractFailed, skipped, turns: t.turns, endedBy: t.subtype, wallSeconds, costUsd: cost, inputTokens: used.inputTokens, outputTokens: used.outputTokens, failures: failures.map((f) => f.expect) })}\n`,
       )
       console.log(
-        `${failures.length ? "✗" : "✓"} ${stage.id}: ${passed}/${graded.length - skipped} checks${skipped ? ` (${skipped} judge skipped)` : ""} · contract ${contract.length - contractFailed}/${contract.length} · ${t.turns ?? "?"} turns${t.subtype === "error_max_turns" ? " (hit the cap)" : ""} · ${wallSeconds}s · $${cost?.toFixed(2) ?? "?"}`,
+        `${failures.length ? "✗" : "✓"} ${stage.id} (${model}): ${passed}/${graded.length - skipped} checks${skipped ? ` (${skipped} judge skipped)` : ""} · contract ${contract.length - contractFailed}/${contract.length} · ${t.turns ?? "?"} turns${t.subtype === "error_max_turns" ? " (hit the cap)" : ""} · ${wallSeconds}s · ${used.inputTokens ?? "?"} in / ${used.outputTokens ?? "?"} out tokens`,
       )
       for (const f of failures) console.log(`  ✗ ${f.contract ? "[contract] " : ""}${f.expect} — ${f.detail}`)
       console.log(`  transcript: ${transcriptFile}`)
@@ -487,7 +545,7 @@ async function main(argv: string[]): Promise<number> {
     }
   }
   console.error(
-    "Usage: node tools/eval-stage.ts validate | run [--tier smoke|stage] [--stage <id>] [--changed [<ref>]] [--judge] [--keep]",
+    "Usage: node tools/eval-stage.ts validate | run [--tier smoke|stage] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--judge] [--keep]",
   )
   return 2
 }

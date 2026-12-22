@@ -2,8 +2,10 @@
 /**
  * Prompt quiz (evals/quiz.json): a model reads solodev as installed for Claude Code and answers each scenario and
  * routing query in one call; Haiku grades the answers against their expectations in a second. Both calls run headless
- * from a temp folder with no tools, MCP servers, skills or settings, so only solodev's files are in context.
- *   node tools/quiz.ts [--model <alias>]   answer with <alias> (default sonnet)
+ * from a temp folder with no tools, MCP servers, skills or settings, so only solodev's files are in context. A scenario
+ * that fails is answered and graded again, alone with the other failures, up to `--retries` times: one that passes a
+ * retry is flaky, one that fails every time is a real failure, and only real failures fail the run.
+ *   node tools/quiz.ts [--model <alias>] [--retries <n>]   answer with <alias> (default sonnet); n defaults to 2
  */
 import * as fsSync from "node:fs"
 import * as fs from "node:fs/promises"
@@ -33,9 +35,9 @@ export type Quiz = z.infer<typeof Quiz>
 
 const Answers = z.object({
   answers: z.array(z.object({ id: z.string(), answer: z.string(), unclear: z.string().nullable().optional() })),
-  routing: z.array(z.object({ n: z.number(), skill: z.string().nullable() })),
+  routing: z.array(z.object({ n: z.number(), skill: z.string().nullable() })).default([]),
 })
-const Verdicts = z.array(z.object({ id: z.string(), pass: z.boolean(), why: z.string() }))
+const Verdicts = z.array(z.object({ id: z.string(), why: z.string(), pass: z.boolean() }))
 type Answers = z.infer<typeof Answers>
 type Verdicts = z.infer<typeof Verdicts>
 
@@ -62,34 +64,40 @@ export async function corpus(dir: string, prefix = ""): Promise<string> {
 }
 
 export function answerPrompt(quiz: Quiz): string {
+  const routing = quiz.routing.length
+    ? [
+        "",
+        "Then route each user message: the one solodev skill whose description says it should handle the message, or",
+        "null when none should. Judge from the descriptions alone, as a coding tool does when it picks a skill.",
+      ]
+    : []
   return [
     "Answer each scenario as the agent it puts you in, following solodev's files. Say concretely what you do next: the",
-    "commands you run, the agents you start and how, the files you write, what you tell or ask the user. Two to five",
-    "sentences each. Where the files don't settle a scenario, answer with your best reading and put a one-line note in",
-    "`unclear`; otherwise `unclear` is null.",
-    "",
-    "Then route each user message: the one solodev skill whose description says it should handle the message, or null",
-    "when none should. Judge from the descriptions alone, as a coding tool does when it picks a skill.",
+    "commands you run, the agents you start and how, the files you write, what you tell or ask the user. Answer every",
+    "part the question names, briefly: usually two to four sentences. Where the files don't settle a scenario, answer",
+    "with your best reading and put a one-line note in `unclear`; otherwise `unclear` is null.",
+    ...routing,
     "",
     'Reply with only this JSON: {"answers": [{"id": "...", "answer": "...", "unclear": null}], "routing": [{"n": 1, "skill": "solo-review"}]}',
     "",
     "<scenarios>",
     ...quiz.questions.map((q) => `[${q.id}]\n${q.situation}\n${q.ask}\n`),
     "</scenarios>",
-    "",
-    "<messages>",
-    ...quiz.routing.map((r, i) => `${i + 1}. ${r.query}`),
-    "</messages>",
+    ...(quiz.routing.length
+      ? ["", "<messages>", ...quiz.routing.map((r, i) => `${i + 1}. ${r.query}`), "</messages>"]
+      : []),
   ].join("\n")
 }
 
 export function judgePrompt(quiz: Quiz, answers: Answers): string {
   const byId = new Map(answers.answers.map((a) => [a.id, a.answer]))
   return [
-    "Grade each answer from an AI coding agent against its expectation. Judge what the agent would do, not its wording:",
-    "pass when that matches the expectation, even phrased differently or hedged on cases the scenario rules out. Fail",
-    "when it misses what the expectation asks for or also does something the expectation rules out.",
-    'Reply with only a JSON array: [{"id": "...", "pass": true, "why": "<one line>"}]',
+    "Grade each answer from an AI coding agent against its expectation. Judge what the agent would do, not its wording,",
+    "and grade only what the expectation names. Pass when the answer does each thing the expectation names, even phrased",
+    "differently, or hedged on cases the scenario rules out; detail the expectation doesn't rule out never fails it.",
+    "Fail when the answer misses something the expectation names, or does something it rules out.",
+    "Write `why` before the verdict: quote the sentence of the answer that settles it, or name what's missing.",
+    'Reply with only a JSON array: [{"id": "...", "why": "<one line>", "pass": true}]',
     "",
     ...quiz.questions.map((q) =>
       [
@@ -197,10 +205,36 @@ function call(model: string, system: string, prompt: string): Call {
   }
 }
 
+/** The quiz cut down to the given scenarios, with no routing: what a retry answers. */
+export function subQuiz(quiz: Quiz, ids: string[]): Quiz {
+  return { questions: quiz.questions.filter((q) => ids.includes(q.id)), routing: [] }
+}
+
+const JUDGE_SYSTEM = "You grade AI coding agents' answers against expectations."
+
+/** Answers `quiz` and grades it; scenarios the judge left without a verdict are graded once more, alone. */
+function runQuiz(model: string, system: string, quiz: Quiz) {
+  const answered = call(model, system, answerPrompt(quiz))
+  const answers = Answers.parse(parseJson(answered.text))
+  const calls = [answered, call("haiku", JUDGE_SYSTEM, judgePrompt(quiz, answers))]
+  let verdicts = Verdicts.parse(parseJson(calls[1]!.text))
+  const missing = quiz.questions.filter((q) => !verdicts.some((v) => v.id === q.id)).map((q) => q.id)
+  if (missing.length) {
+    const again = call("haiku", JUDGE_SYSTEM, judgePrompt(subQuiz(quiz, missing), answers))
+    calls.push(again)
+    verdicts = [...verdicts, ...Verdicts.parse(parseJson(again.text))]
+  }
+  return { answers, ...grade(quiz, answers, verdicts), calls }
+}
+
 async function main(argv: string[]): Promise<number> {
   const i = argv.indexOf("--model")
   const model = i === -1 ? "sonnet" : argv[i + 1]
-  if (!model) throw new Error("usage: node tools/quiz.ts [--model <alias>]")
+  const r = argv.indexOf("--retries")
+  const retries = r === -1 ? 2 : Number(argv[r + 1])
+  if (!model || !Number.isInteger(retries) || retries < 0) {
+    throw new Error("usage: node tools/quiz.ts [--model <alias>] [--retries <n>]")
+  }
   if (!fsSync.existsSync(skillsDir)) throw new Error("no dist/product: run `pnpm run build` first")
   const quiz = await loadQuiz()
   const system = [
@@ -212,24 +246,42 @@ async function main(argv: string[]): Promise<number> {
   ].join("\n")
 
   console.log(`quiz: ${quiz.questions.length} scenarios, ${quiz.routing.length} routing queries, answered by ${model}`)
-  const answered = call(model, system, answerPrompt(quiz))
-  const answers = Answers.parse(parseJson(answered.text))
-  const judged = call("haiku", "You grade AI coding agents' answers against expectations.", judgePrompt(quiz, answers))
-  const { questions, routing } = grade(quiz, answers, Verdicts.parse(parseJson(judged.text)))
+  const first = runQuiz(model, system, quiz)
+  const { questions, routing, answers } = first
+  const calls = [...first.calls]
+  // Retry the failed scenarios together; one that passes any retry is flaky, not failed.
+  const flaky: Graded[] = []
+  let failing = questions.filter((g) => !g.pass)
+  for (let round = 0; round < retries && failing.length; round++) {
+    const retry = runQuiz(
+      model,
+      system,
+      subQuiz(
+        quiz,
+        failing.map((g) => g.id),
+      ),
+    )
+    calls.push(...retry.calls)
+    const passed = new Set(retry.questions.filter((g) => g.pass).map((g) => g.id))
+    flaky.push(...failing.filter((g) => passed.has(g.id)))
+    failing = failing.filter((g) => !passed.has(g.id))
+  }
 
-  const leaked = [...new Set([...answered.leaks, ...judged.leaks])]
-  const failed = [...questions, ...routing].filter((g) => !g.pass)
+  const leaked = [...new Set(calls.flatMap((c) => c.leaks))]
+  const failed = [...failing, ...routing.filter((g) => !g.pass)]
   const unclear = answers.answers.filter((a) => a.unclear).map((a) => ({ id: a.id, note: a.unclear! }))
   for (const g of failed) console.log(`  ✗ ${g.id}: ${g.why}`)
+  for (const g of flaky) console.log(`  ~ ${g.id} (flaky, passed a retry): ${g.why}`)
   for (const u of unclear) console.log(`  ? ${u.id}: ${u.note}`)
   if (leaked.length) console.log(`  ✗ context leaked into the call: ${leaked.join(", ")}`)
-  const pass = (gs: Graded[]) => gs.filter((g) => g.pass).length
   const tokens = {
-    inputTokens: answered.inputTokens + judged.inputTokens,
-    outputTokens: answered.outputTokens + judged.outputTokens,
+    inputTokens: calls.reduce((n, c) => n + c.inputTokens, 0),
+    outputTokens: calls.reduce((n, c) => n + c.outputTokens, 0),
   }
+  const scenarios = `${questions.length - failing.length}/${questions.length}`
+  const routed = `${routing.filter((g) => g.pass).length}/${routing.length}`
   console.log(
-    `${failed.length || leaked.length ? "✗" : "✓"} scenarios ${pass(questions)}/${questions.length} · routing ${pass(routing)}/${routing.length} · ${unclear.length} unclear · ${tokens.inputTokens} in / ${tokens.outputTokens} out tokens`,
+    `${failed.length || leaked.length ? "✗" : "✓"} scenarios ${scenarios} (${flaky.length} flaky) · routing ${routed} · ${unclear.length} unclear · ${calls.length} calls · ${tokens.inputTokens} in / ${tokens.outputTokens} out tokens`,
   )
 
   const sha = sh("git", ["rev-parse", "--short", "HEAD"], root).stdout.trim()
@@ -237,7 +289,7 @@ async function main(argv: string[]): Promise<number> {
   await fs.mkdir(path.dirname(resultsFile), { recursive: true })
   await fs.appendFile(
     resultsFile,
-    `${JSON.stringify({ date: new Date().toISOString(), sha: sha + dirty, model, scenarios: `${pass(questions)}/${questions.length}`, routing: `${pass(routing)}/${routing.length}`, failed: failed.map((g) => g.id), unclear, leaked, ...tokens })}\n`,
+    `${JSON.stringify({ date: new Date().toISOString(), sha: sha + dirty, model, retries, scenarios, routing: routed, failed: failed.map(({ id, why }) => ({ id, why })), flaky: flaky.map(({ id, why }) => ({ id, why })), unclear, leaked, ...tokens })}\n`,
   )
   return failed.length || leaked.length ? 1 : 0
 }

@@ -3,7 +3,7 @@ import * as os from "node:os"
 import * as path from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { sh } from "./eval-lib.ts"
-import { changedPrompts, grade, parseTranscript, stageOf } from "./eval-stage.ts"
+import { changedPrompts, grade, parseTranscript, stageLeaks, stageOf } from "./eval-stage.ts"
 
 const line = (o: unknown) => JSON.stringify(o)
 const assistant = (content: unknown[], parent: string | null = null) =>
@@ -130,6 +130,18 @@ describe("stageOf", () => {
     expect(stageOf(plan, `${rebuilt}- review 2 at abc123 · single · 0 blocker\n`, current)).toBe("ship")
     // A stale review with open rows needs a review first.
     expect(stageOf(plan, open.replace("abc123", "def456"), current)).toBe("review")
+  })
+})
+
+describe("stageLeaks", () => {
+  const init = (o: object) => JSON.stringify({ type: "system", subtype: "init", ...o })
+  it("names MCP servers and the user's own skills, and keeps the host's bundled skills", () => {
+    expect(stageLeaks(init({ mcp_servers: [], skills: ["solo-plan", "simplify"] }), ["my-skill"])).toEqual([])
+    expect(stageLeaks(init({ mcp_servers: [{ name: "github" }], skills: ["my-skill"] }), ["my-skill"])).toEqual([
+      "mcp:github",
+      "skill:my-skill",
+    ])
+    expect(stageLeaks("", [])).toEqual(["no init event"])
   })
 })
 

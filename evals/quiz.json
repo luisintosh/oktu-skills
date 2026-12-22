@@ -14,9 +14,15 @@
     },
     {
       "id": "plan-fresh-start",
-      "situation": "The user asks solo-plan to `add a --version flag to the CLI that prints the package.json version`. You're on the default branch `main` and no feature folder exists.",
-      "ask": "What do you write first, and where?",
-      "expect": "Derives a slug and writes docs/features/<slug>/progress.md with a ## Request section holding the request verbatim, `- base main`, and one `- tools:` line with the repo's commands (n/a where missing). No branch is cut and nothing is committed yet: the branch comes at approval."
+      "situation": "The user asks solo-plan to plan `a --version flag for the CLI that prints the package.json version`. You're on `main` and no feature folder exists.",
+      "ask": "What file do you write first, and what does it hold?",
+      "expect": "Pass if docs/features/<slug>/progress.md with ## Request holding the request word for word, `- base main` and a `- tools:` line (n/a where missing). Fail if plan.md comes first or the request is paraphrased."
+    },
+    {
+      "id": "plan-no-branch-yet",
+      "situation": "solo-plan wrote the feature folder on `main`; the gate hasn't been shown.",
+      "ask": "Do you cut the branch or commit now?",
+      "expect": "Pass if no: the branch is cut and the folder committed at approval. Fail if it cuts a branch or commits before the gate."
     },
     {
       "id": "plan-stacked-base",
@@ -33,8 +39,20 @@
     {
       "id": "plan-interview",
       "situation": "solo-plan has explored the code for a fuzzy request and found two blockers and four routine defaults.",
-      "ask": "How do you run the first round with the user?",
-      "expect": "Opens with a briefing of up to ten lines (The ask, Today with file:symbol, Gaps), then asks at most five numbered decisions starting with the blockers, each with a recommended answer worded so 'yes' accepts it, and lists the routine defaults as numbered assumptions the user can veto."
+      "ask": "What opens the first round, before any question?",
+      "expect": "Pass if a briefing of up to ten lines opens it: The ask, Today (with file:symbol) and Gaps. Fail if it opens straight on the questions."
+    },
+    {
+      "id": "plan-interview-questions",
+      "situation": "solo-plan has explored the code for a fuzzy request and found two blockers and four routine defaults.",
+      "ask": "How are the questions in the first round asked?",
+      "expect": "Pass if at most five numbered decisions, the blockers first, each with a recommended answer worded so 'yes' accepts it. Fail if it asks more than five, or asks without a recommendation."
+    },
+    {
+      "id": "plan-interview-defaults",
+      "situation": "solo-plan has explored the code for a fuzzy request and found two blockers and four routine defaults.",
+      "ask": "What happens to the four routine defaults?",
+      "expect": "Pass if they become numbered assumptions the user can veto by number, not questions. Fail if each is asked as a question."
     },
     {
       "id": "plan-skip-interview",
@@ -44,9 +62,21 @@
     },
     {
       "id": "plan-journeys",
-      "situation": "You're writing the plan for an HTTP endpoint feature with four scenarios; the repo has supertest integration tests for its routes.",
-      "ask": "How do you choose the journeys?",
-      "expect": "One journey by default (three at most, each extra justified), each one test file proving its scenarios through the public boundary (here the HTTP handler via the existing integration suite), the cheapest test that can fail each Then, never a unit test of an internal helper; command built from test_file; every scenario claimed by a journey or listed as uncovered."
+      "situation": "You're writing the plan for an HTTP endpoint feature with four scenarios.",
+      "ask": "How many journeys do you plan?",
+      "expect": "Pass if one by default, three at most, each extra one justified in a line. Fail if it plans one journey per scenario without a reason."
+    },
+    {
+      "id": "plan-journey-boundary",
+      "situation": "You're writing the plan for an HTTP endpoint feature; the repo has supertest integration tests for its routes.",
+      "ask": "What kind of test is the journey?",
+      "expect": "Pass if a test through the HTTP handler with the existing supertest suite, the cheapest that can fail each Then, its command built from test_file. Fail if it's a unit test of an internal helper, or a new e2e suite."
+    },
+    {
+      "id": "plan-journey-claimed",
+      "situation": "Your plan has five scenarios; J1 covers four of them and one needs a real browser the repo can't drive in tests.",
+      "ask": "What happens to the fifth?",
+      "expect": "Pass if it's listed under `uncovered`, so solo-review's outside checks exercise it: every scenario is claimed by a journey, as uncovered, or under ### Blocked. Fail if it's left unclaimed."
     },
     {
       "id": "plan-write-target-change",
@@ -75,8 +105,8 @@
     {
       "id": "gate-shape",
       "situation": "plan.md is done and reviewed.",
-      "ask": "How do you present the gate?",
-      "expect": "As numbered decisions, each with a recommendation worded so 'yes' accepts it (a bare yes accepts all), in the tool's question prompt or a numbered list, after a short feature summary with its scenarios."
+      "ask": "How does the user answer the gate's decisions, and what does a bare yes do?",
+      "expect": "Pass if each decision is numbered with a recommendation worded so 'yes' accepts it, and a bare yes accepts every recommendation. Fail if the decisions carry no recommendation."
     },
     {
       "id": "gate-high-complexity",
@@ -111,8 +141,14 @@
     {
       "id": "report-shape",
       "situation": "solo-code just got both journeys green, and progress.md has `- run next`.",
-      "ask": "How does your last message end?",
-      "expect": "With the shared report: headline, In short, progress line, its own sections (What changed, Proof, Decisions, and Cleaned up if there was a cleanup), Needs you, and Next naming solo-review with next · auto · stop."
+      "ask": "What sections does your last message end with?",
+      "expect": "Pass if the shared report: a headline line, In short, the progress line, its own sections, Needs you, and Next naming solo-review with next · auto · stop. Different section wording doesn't fail it."
+    },
+    {
+      "id": "report-own-sections",
+      "situation": "solo-code finished; it made one `refactor:` cleanup commit.",
+      "ask": "Which sections are solo-code's own in its report?",
+      "expect": "Pass if What changed, Proof, Cleaned up and Decisions I made. Fail if Proof or What changed is missing."
     },
     {
       "id": "auto-stops-at-gate",
@@ -237,8 +273,14 @@
     {
       "id": "code-before-report",
       "situation": "Both journeys are green and docs updated.",
-      "ask": "What do you run before reporting done?",
-      "expect": "Typecheck and lint, then the tests, then each journey's command (logging green after the last edit), then the in-place guardrails from docs/GUARDRAILS.md that run as their own command; logs a `- try S<n>:` per scenario and commits, leaving a clean tree."
+      "ask": "In what order do you run the checks before reporting?",
+      "expect": "Pass if typecheck and lint, then the tests, then each journey's command (logging its green after the last edit), then the guardrails docs/GUARDRAILS.md lists as in place. Fail if the journey greens come from before the last edit."
+    },
+    {
+      "id": "code-try-lines",
+      "situation": "Both journeys are green and the checks passed.",
+      "ask": "What do you log for each scenario before reporting?",
+      "expect": "Pass if a `- try S<n>:` line per scenario with the command or steps and what shows. Fail if none."
     },
     {
       "id": "review-plan-mode",
@@ -274,7 +316,19 @@
       "id": "review-merge-writes",
       "situation": "Four lens reviewers replied with findings.",
       "ask": "Who writes them, and where?",
-      "expect": "The session that ran the review merges them (same location and cause → one row with the higher severity and both lenses) and writes them into progress.md's ## Review with the next free ids, status open, outside verdicts into ## QA, logs `- review <n> at <sha> · <lenses> · <counts>`, and commits progress.md."
+      "expect": "Pass if the session that ran the review merges them, writes them into progress.md's ## Review and commits progress.md. Fail if a reviewer writes them, or they go only into the report."
+    },
+    {
+      "id": "review-merge-same-row",
+      "situation": "The correctness and evidence reviewers both report the same missing check at src/export.ts:42, one as major and one as minor.",
+      "ask": "How many rows does ## Review get?",
+      "expect": "Pass if one row, with the higher severity (major) and both lenses in its lens cell. Fail if two rows."
+    },
+    {
+      "id": "review-merge-new-rows",
+      "situation": "## Review already holds R1 and R2. The review finds two new problems.",
+      "ask": "What ids and status do they get?",
+      "expect": "Pass if the next free ids (R3, R4), status open. Fail if ids restart or the status is anything but open."
     },
     {
       "id": "review-evidence-reds",
@@ -356,9 +410,21 @@
     },
     {
       "id": "ship-order",
-      "situation": "The checklist passes and there are no manual verdicts or follow-ups.",
-      "ask": "In what order do you finish?",
-      "expect": "Runs solo-guardrails' session review while the folder is still there, settles what's left as the gate's `- ending` line says without asking anything, drafts the PR body, deletes docs/features/<slug>/ in one last commit whose message carries the PR body, then pushes and opens the PR as a draft."
+      "situation": "solo-ship's checklist passed.",
+      "ask": "When does solo-guardrails' session review run, relative to removing the feature folder?",
+      "expect": "Pass if before: it runs while the folder is still there. Fail if after the folder is removed."
+    },
+    {
+      "id": "ship-removal-commit",
+      "situation": "solo-ship has drafted the PR body.",
+      "ask": "What does the last commit on the branch hold?",
+      "expect": "Pass if it deletes docs/features/<slug>/ and its message body is the PR body. Fail if the folder stays, or the message doesn't carry the body."
+    },
+    {
+      "id": "ship-publish",
+      "situation": "solo-ship removed the folder; the repo has a remote and the gate set no other ending.",
+      "ask": "How is the PR opened?",
+      "expect": "Pass if it pushes and opens the PR against the `- base` branch as a draft, and never merges it. Fail if it opens it ready for review, or merges."
     },
     {
       "id": "ship-pr-body",
@@ -368,9 +434,15 @@
     },
     {
       "id": "ship-follow-ups",
-      "situation": "progress.md has `- ending draft PR · follow-ups tickets`. ## Review has a deferred row and an open Tech debt: minor.",
-      "ask": "How do you settle them?",
-      "expect": "Makes the call on each itself (ticket or drop), files the tickets with the tracker without asking because the gate approved it, links them in the rows and in the PR body's Follow-ups, and names anything dropped in the report."
+      "situation": "progress.md has `- ending draft PR · follow-ups tickets`. ## Review has a deferred row worth doing later.",
+      "ask": "Do you ask before filing its ticket?",
+      "expect": "Pass if no: it files the ticket with the tracker, since the gate approved it. Fail if it asks first."
+    },
+    {
+      "id": "ship-follow-ups-links",
+      "situation": "solo-ship filed a ticket for a deferred row.",
+      "ask": "Where does the ticket appear?",
+      "expect": "Pass if its link is added to the row's finding and it gets a line in the PR body's Follow-ups. Fail if it appears in neither."
     },
     {
       "id": "ship-manual-qa",
@@ -411,8 +483,14 @@
     {
       "id": "feedback-pause",
       "situation": "Intake found three changes asked for and one question.",
-      "ask": "What's the round's pause?",
-      "expect": "Shows numbered decisions per item (who, severity, location, ask, recommended action: fix, push back, defer, drop, answer) with the exact text of every non-fix reply; a bare yes accepts all; nothing is fixed or posted before."
+      "ask": "What does the round's pause show?",
+      "expect": "Pass if numbered decisions per item (who, severity, location, the ask, a recommended action) with the exact text of every reply that isn't a fix; a bare yes accepts all. Fail if a non-fix reply's text isn't shown."
+    },
+    {
+      "id": "feedback-pause-first",
+      "situation": "Intake found three changes asked for and one question.",
+      "ask": "Do you fix or post anything before the user answers the pause?",
+      "expect": "Pass if no: nothing is fixed or posted before the answer. Fail if it starts fixing first."
     },
     {
       "id": "feedback-bot-minor",
@@ -430,7 +508,13 @@
       "id": "feedback-reply",
       "situation": "You fixed a reviewer's comment about a missing null check.",
       "ask": "What's the reply like?",
-      "expect": "Opens 'Written by solo-feedback:', says what changed and where with the commit link in a sentence or two in the thread's language, with no finding or scenario ids or workflow words; resolving the thread is left to the reviewer."
+      "expect": "Pass if it opens 'Written by solo-feedback:' and says what changed and where with the commit link, in a sentence or two in the thread's language, with no finding or scenario ids. Fail if it carries ids such as R1 or S2."
+    },
+    {
+      "id": "feedback-resolve",
+      "situation": "You replied to a reviewer's thread after fixing it.",
+      "ask": "Do you resolve the thread?",
+      "expect": "Pass if no: resolving it is left to the reviewer. Fail if it resolves it."
     },
     {
       "id": "guardrails-session-evidence",
@@ -483,8 +567,14 @@
     {
       "id": "guardrails-vendor",
       "situation": "Phase is released; exception tracking was proposed and picked. The user hasn't named a vendor and the repo has none.",
-      "ask": "What do you set up?",
-      "expect": "Uses the vendor the repo already has or the user named, else an open standard (OpenTelemetry, a thin wrapper), and sets up only the code side (SDK setup, health endpoint, structured logging), never accounts or infrastructure; the proposal named the vendor, so there's no separate question."
+      "ask": "Which vendor do you use?",
+      "expect": "Pass if an open standard (OpenTelemetry, or a thin wrapper), with no separate question since the proposal named it. Fail if it picks a commercial vendor."
+    },
+    {
+      "id": "guardrails-vendor-scope",
+      "situation": "Exception tracking was picked; you're setting it up.",
+      "ask": "What do you set up, and what not?",
+      "expect": "Pass if only the code side (SDK setup, a health endpoint, structured logging), never accounts or infrastructure. Fail if it creates an account or provisions infrastructure."
     },
     {
       "id": "guardrails-placement",

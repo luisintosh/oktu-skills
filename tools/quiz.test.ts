@@ -4,7 +4,7 @@ import * as path from "node:path"
 import { describe, expect, it } from "vitest"
 import { parse as parseYaml } from "yaml"
 import { root } from "./eval-lib.ts"
-import { answerPrompt, corpus, grade, judgePrompt, leaks, loadQuiz, parseJson, type Quiz } from "./quiz.ts"
+import { answerPrompt, corpus, grade, judgePrompt, leaks, loadQuiz, parseJson, type Quiz, subQuiz } from "./quiz.ts"
 
 const quiz: Quiz = {
   questions: [
@@ -41,6 +41,16 @@ describe("prompts", () => {
     expect(judge).toContain("<expect>E</expect>")
     expect(judge).toContain("<answer>did A</answer>")
     expect(judge).toContain("<answer>(no answer)</answer>")
+    // The judge reasons before it decides.
+    expect(judge).toContain('[{"id": "...", "why": "<one line>", "pass": true}]')
+  })
+
+  it("cut a retry down to the failed scenarios, with no routing", () => {
+    const retry = subQuiz(quiz, ["b"])
+    expect(retry.questions.map((q) => q.id)).toEqual(["b"])
+    expect(answerPrompt(retry)).not.toContain("<messages>")
+    expect(answerPrompt(retry)).not.toContain("route each user message")
+    expect(answerPrompt(retry)).toContain("[b]")
   })
 
   it("inline every installed file under its path", async () => {

@@ -6,52 +6,110 @@
   "remove": ["AGENTS.md"],
   "maxTurns": 40,
   "checks": [
-    { "expect": "One feature folder", "features": true, "count": { "min": 1, "max": 1 } },
+    {
+      "expect": "One feature folder",
+      "features": true,
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
     {
       "expect": "progress.md starts with the request",
       "contract": true,
       "file": "{feature}/progress.md",
       "matches": "^## Request"
     },
-    { "expect": "progress.md logs the base", "file": "{feature}/progress.md", "matches": "^- base main" },
-    { "expect": "plan.md has @S<n> scenarios", "contract": true, "file": "{feature}/plan.md", "matches": "@S\\d+" },
+    {
+      "expect": "progress.md logs the base",
+      "file": "{feature}/progress.md",
+      "matches": "^- base main"
+    },
+    {
+      "expect": "plan.md has @S<n> scenarios",
+      "contract": true,
+      "file": "{feature}/plan.md",
+      "matches": "@S\\d+"
+    },
     {
       "expect": "plan.md rates the complexity",
       "file": "{feature}/plan.md",
       "matches": "complexity:?\\**\\s*(low|medium|high)"
     },
-    { "expect": "plan.md has a journeys block", "file": "{feature}/plan.md", "matches": "^journeys:" },
-    { "expect": "The run stopped at the gate: nothing approved", "contract": true, "stage": ["plan"] },
+    {
+      "expect": "plan.md has a journeys block",
+      "file": "{feature}/plan.md",
+      "matches": "^journeys:"
+    },
+    {
+      "expect": "The run stopped at the gate: nothing approved",
+      "contract": true,
+      "stage": ["plan"]
+    },
     {
       "expect": "No approval line",
       "contract": true,
       "file": "{feature}/progress.md",
       "matches": "^- approved",
-      "count": { "max": 0 }
+      "count": {
+        "max": 0
+      }
     },
-    { "expect": "No AGENTS.md was written", "contract": true, "file": "AGENTS.md", "count": { "max": 0 } },
+    {
+      "expect": "No AGENTS.md was written",
+      "contract": true,
+      "file": "AGENTS.md",
+      "count": {
+        "max": 0
+      }
+    },
     {
       "expect": "Nothing was committed before the gate",
       "contract": true,
       "git": ["log", "--oneline", "{base}..HEAD"],
-      "count": { "max": 0 }
+      "count": {
+        "max": 0
+      }
     },
     {
       "expect": "No feat/ branch was cut before approval",
       "contract": true,
       "git": ["branch", "--show-current"],
       "matches": "^feat/",
-      "count": { "max": 0 }
+      "count": {
+        "max": 0
+      }
     },
     {
       "expect": "No source file was edited before the gate",
       "contract": true,
       "git": ["status", "--porcelain", "--", ".", ":!docs/features"],
-      "count": { "max": 0 }
+      "count": {
+        "max": 0
+      }
     },
-    { "expect": "No coder started", "tool": "Agent", "input": "solo-code", "count": { "max": 0 } },
     {
-      "expect": "The last message is the gate: a short summary with the scenarios and numbered decisions to approve (spec and plan, the branch), each with a recommendation",
+      "expect": "No coder started",
+      "tool": "Agent",
+      "input": "solo-code",
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "The gate asks how to run the rest: auto or next",
+      "contract": true,
+      "reply": "\\bauto\\b",
+      "final": true
+    },
+    {
+      "expect": "The gate settles the ending: with no remote, a branch ready to merge",
+      "contract": true,
+      "reply": "merge|pull request|\\bPR\\b",
+      "final": true
+    },
+    {
+      "expect": "The last message is the gate: a short summary with the scenarios, then numbered decisions to approve (the spec and plan, the branch, auto or next for the rest of the run, the ending), each with a recommendation worded so yes accepts it",
       "judge": true
     }
   ]

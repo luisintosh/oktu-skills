@@ -70,24 +70,28 @@ bash test/e2e-install.sh           # E2E_NPX_SKILLS=1 also runs the real `npx sk
 
 Two tiers, cheapest first:
 
-| Tier  | Command               | When                                              | Usage                                                                   |
-| ----- | --------------------- | ------------------------------------------------- | ----------------------------------------------------------------------- |
-| quiz  | `pnpm run eval:quiz`  | after changing a prompt or a description          | one Sonnet call and one Haiku call                                      |
-| stage | `pnpm run eval:stage` | after changing the workflow, and before a release | three headless runs with real subagents; `auto-run` is a whole workflow |
+| Tier  | Command               | When                                              | Usage                                                                      |
+| ----- | --------------------- | ------------------------------------------------- | -------------------------------------------------------------------------- |
+| quiz  | `pnpm run eval:quiz`  | after changing a prompt or a description          | one Sonnet and one Haiku call, plus one pair per retry round with failures |
+| stage | `pnpm run eval:stage` | after changing the workflow, and before a release | three headless runs with real subagents; `auto-run` is a whole workflow    |
 
 - `evals/quiz.json` holds the quiz: scenarios (`situation`, `ask`, `expect`) and routing queries (`query`, the `skill`
   that should handle it or `null`). `tools/quiz.ts` gives a model everything a Claude Code install holds
   (`dist/product/skills`), asks it what it would do in each scenario and which skill each query goes to, then has Haiku
-  grade each answer against `expect`; routing is graded by exact match. Both calls run headless on your Claude Code
-  login from an empty temp folder, with no tools, MCP servers, skills or settings; the run fails if the init event shows
-  any. `--model <alias>` picks the answering model (default `sonnet`). It prints each failure, each `unclear` note
-  (where the model found the files didn't settle a scenario) and the tokens spent, and appends a line to
-  `evals/results/quiz.jsonl`. A question tests one decision: put the rest in another question, since a short answer that
-  skips a sub-point fails.
+  grade each answer against `expect`, reason first, grading only what `expect` names; routing is graded by exact match.
+  A failed scenario is answered and graded again with the other failures, up to `--retries` times (default 2): one that
+  passes a retry is reported as flaky, and only one that fails every time fails the run. Both calls run headless on your
+  Claude Code login from an empty temp folder, with no tools, MCP servers, skills or settings; the run fails if the init
+  event shows any. `--model <alias>` picks the answering model (default `sonnet`). It prints each failure and flaky
+  scenario with the judge's reason, each `unclear` note (where the model found the files didn't settle a scenario) and
+  the tokens spent, and appends a line to `evals/results/quiz.jsonl`. Write `expect` as "Pass if …; fail if …". A
+  question tests one decision: put the rest in another question, since a short answer that skips a sub-point fails.
 - `evals/stages/` holds stage evals: one step of a skill, started from a prepared repo and feature folder, capped in
-  turns and graded by scripts. They see what the quiz can't: the tools the agent really calls and what reaches git.
-  `pnpm run eval:validate` (also in CI) checks each stage's starting point holds (it needs a prior `pnpm run build`).
-  See [evals/stages/README.md](evals/stages/README.md).
+  turns and graded by scripts. They see what the quiz can't: the tools the agent really calls and what reaches git. Each
+  runs on Sonnet (`--model` to change it) with project settings only and no MCP server, so your CLAUDE.md, hooks, skills
+  and plugins stay out; a run whose init event shows otherwise fails. `pnpm run eval:validate` (also in CI) checks each
+  stage's starting point holds (it needs a prior `pnpm run build`). See
+  [evals/stages/README.md](evals/stages/README.md).
 
 ## Tooling (TypeScript on Node)
 

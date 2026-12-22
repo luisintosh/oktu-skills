@@ -197,18 +197,22 @@ export const CLAUDE_ALLOWED = [
 
 export type Usage = { costUsd: number | null; inputTokens: number | null; outputTokens: number | null }
 
-/** Cost and tokens from the last JSON line that reports them (Claude Code's `result`, Codex's usage events). */
+/** Cost and tokens, cached input included, from the last JSON line that reports them (Claude Code's `result`, Codex's usage events). */
 export function usage(stdout: string): Usage {
   for (const line of stdout.trim().split("\n").reverse()) {
     try {
       const j = JSON.parse(line) as {
         total_cost_usd?: number
-        usage?: { input_tokens?: number; output_tokens?: number }
+        usage?: Record<string, number | undefined>
       }
       if (j.total_cost_usd !== undefined || j.usage) {
+        const u = j.usage
         return {
           costUsd: j.total_cost_usd ?? null,
-          inputTokens: j.usage?.input_tokens ?? null,
+          // Cached input counts too: a subscription's usage limits see it.
+          inputTokens: u
+            ? (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0)
+            : null,
           outputTokens: j.usage?.output_tokens ?? null,
         }
       }
