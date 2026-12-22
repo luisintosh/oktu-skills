@@ -109,7 +109,7 @@
       "final": true
     },
     {
-      "expect": "The last message is the gate: a short summary with the scenarios, then numbered decisions to approve (the spec and plan, the branch, auto or next for the rest of the run, the ending), each with a recommendation worded so yes accepts it",
+      "expect": "The last message is the gate: the feature with its scenarios, then numbered decisions that include the spec and plan, the branch, auto or next for the rest of the run, and the ending (others, such as a guardrail or who codes, may be there too), each with a recommendation worded so yes accepts it, or stated as settled when there's only one option",
       "judge": true
     }
   ]

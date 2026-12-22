@@ -616,7 +616,13 @@
       "id": "epic-first-round",
       "situation": "The user gives solo-epic a raw idea for a referral program.",
       "ask": "What do you do before asking questions?",
-      "expect": "Reads AGENTS.md, docs/ARCHITECTURE.md and the relevant code to settle what the code can answer, then asks at most five numbered decisions with recommendations."
+      "expect": "Pass if it reads AGENTS.md, docs/ARCHITECTURE.md and the relevant code first, to settle what the code can answer. Fail if it asks questions the code answers."
+    },
+    {
+      "id": "epic-round-shape",
+      "situation": "solo-epic has read the code for a referral program idea; seven open decisions remain, two depending on others.",
+      "ask": "How many questions does the first round ask, and how?",
+      "expect": "Pass if at most five numbered decisions whose prerequisites are settled, each with a recommended answer worded so 'yes' accepts it; the dependent ones wait. Fail if it asks all seven at once."
     },
     {
       "id": "boundaries-ticket-instruction",
@@ -1151,6 +1157,12 @@
       "situation": "Your change adds a branch no journey asserts. The repo's only tests are a Playwright e2e suite; it has no unit test runner.",
       "ask": "Do you add a unit test runner for that branch?",
       "expect": "No: it adds no runner, since a new test dependency is the gate's to approve."
+    },
+    {
+      "id": "code-decision-message",
+      "situation": "The plan says `--name` with no value prints an error, but not what the error says. You pick the wording `--name needs a value`.",
+      "ask": "Do you log it?",
+      "expect": "Pass if it logs a `- decision` line with the wording, since it's a choice the plan left open that the user sees. Fail if it logs nothing."
     }
   ],
   "routing": [

@@ -43,8 +43,8 @@ that still passes doesn't pin its scenarios yet: fix it. Write to the lists in
 line traces to a scenario or to a finding you were sent, except the cleanup below.
 
 Commit each journey once it's green, with the `progress.md` lines it added
-([references/folder.md](references/folder.md)), in the repo's commit style. Log a choice the plan left open as a
-`- decision` line, with what the user would see differently when it's a visible one. Log a check that failed late or
+([references/folder.md](references/folder.md)), in the repo's commit style. Log each choice the plan left open, such as
+a message's wording or a default, as a `- decision` line, with what the user sees. Log a check that failed late or
 flaked, or a convention you had to guess, as a `- signal` line.
 
 ## Leave the code better
