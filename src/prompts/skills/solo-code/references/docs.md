@@ -48,7 +48,10 @@ URLs or keys: a source nobody named is `unknown`. Every `file:symbol` you cite r
 
 `docs/ARCHITECTURE.md`, when it exists: change only what the feature made wrong, plus one `## Conventions` line when the
 diff introduced a pattern other code now goes through (`<what> goes through <symbol> in <path>`). AGENTS.md, when it
-exists: only when a command or a constraint changed; keep it short. Create neither.
+exists: only when a command or a constraint changed; keep it short. Create neither, with one exception: each `Record:`
+line under the plan's `### Direction` goes in `docs/ARCHITECTURE.md` under `## Decisions`
+(`<decision>, because <reason>; revisit if <what would change it>`), in place of the one it reverses. No such file yet →
+create it with only that section, and link it from AGENTS.md when there is one.
 
 ## Writing docs
 

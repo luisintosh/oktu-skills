@@ -9,9 +9,15 @@
 
 <one-paragraph goal>
 
+## Problem
+
+<Who has it, and what they do about it today.>
+
+- <evidence> — sourced: <link or `file:line`> | belief | unknown
+
 ## Success criteria
 
-- ...
+- <measure>: <today's number, or unknown> → <target> by <when>, read from <where>
 
 ## Non-goals
 
@@ -19,11 +25,31 @@
 
 ## Assumptions
 
-1. <assumption> — default: <value>
+1. <assumption> — default: <value>. If wrong: <F2, F5>
+
+## Core flow
+
+1. <what the user knows and does> → <what they get>. If it fails: <how they recover>
+2. ...
 
 ## Approach
 
-<chosen approach>. Alternatives considered: <one line each>.
+<chosen approach>. Alternatives considered: <one line each, with what ruled it out>.
+
+### Costly to reverse
+
+- **<short name>:** <decision>, because <reason>. Revisit if <what would change it>. Recorded by F1
+
+Likeliest change of direction: <what>. It would cost <what has to be redone>.
+
+## Features
+
+### F1: <outcome-oriented title>
+
+<one-line outcome>. Serves: flow step <n>, <success criterion>. Data: <entities it creates, changes or reads>. Work
+item: F1 (its ticket once filed)
+
+**Depends on:** [] | [F2, F3] **Effort:** S|M|L **Risk:** low|standard
 
 ## Data model
 
@@ -45,14 +71,6 @@ erDiagram
 | -------- | ---- | --------------------- |
 | timezone | text | not null, default UTC |
 
-## Features
-
-### F1: <outcome-oriented title>
-
-<one-line outcome>. Data: <entities it creates, changes or reads>. Work item: F1 (its ticket once filed)
-
-**Depends on:** [] | [F2, F3] **Effort:** S|M|L **Risk:** low|standard
-
 ## Sequencing
 
 | Wave | Features |
@@ -61,6 +79,8 @@ erDiagram
 | 2    | F3       |
 
 MVP line: through wave <n>.
+
+Checkpoint: read <number> <when>. <result> → continue; <result> → change direction.
 
 ## Risks
 
@@ -92,6 +112,14 @@ As a <type of user>, I want <capability> so that <benefit>.
 
 <Why now: the success criterion or business goal it serves, customer requests, metrics, related work. Link evidence —
 the roadmap, `file:line`, issues — instead of pasting it.>
+
+## Direction
+
+Decided in the roadmap (the epic, once filed). A different choice is a decision to raise at the spec gate.
+
+- Flow step <n>: <what the user knows, does and gets here>
+- **<short name>:** <the decision, and what it means for this feature>
+- Records in `docs/ARCHITECTURE.md`: **<short name>**, its reason and when to revisit it
 
 ## Data model
 
@@ -136,4 +164,8 @@ A work item's Data model section names entities and fields only (the tables stay
 feature touches, not instructions. Omit the whole section when the feature touches no data.
 
 One `Blocked by F<m>` line per `Depends on:` entry (none when `[]`); filing rewrites each to the tracker's reference.
-Omit the mermaid block when no diagram helps; apart from Data model, an empty section says "None."
+Omit the mermaid block when no diagram helps; apart from Direction and Data model, an empty section says "None."
+
+A work item's Direction names only the flow steps and decisions the feature touches, each stated so it reads without the
+epic open. The Records line goes only in the feature the roadmap names. Omit a line that doesn't apply, and the section
+when none does. "None." under Costly to reverse means the approach makes no such decision.

@@ -10,5 +10,10 @@ write the requirements it covers.
 - **Unreadable sources:** a link you can't open or a file you weren't given is a blocker until the user shares it or
   says to proceed without it.
 
+**The ticket's epic** was approved before the ticket. Its core flow, data model and costly-to-reverse decisions bind
+this feature where the ticket's Direction and Data model sections name them, and an open question there is still open. A
+plan that needs something else asks the user in the interview, and an approved change goes back to the epic
+(`/solo-epic`). An epic that has moved on since the ticket was written is a conflict to raise too.
+
 When two sources disagree, such as the ticket and the prototype, or the board and the code, raise it as an open question
 instead of picking one.

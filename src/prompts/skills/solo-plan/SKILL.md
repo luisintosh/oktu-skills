@@ -32,8 +32,9 @@ defines its commands; a conflict between candidates is a question for the first 
 Answer "can this be built as asked?" from the code, not from the request's wording: what exists today that the feature
 touches, including what makes a requirement impossible as written; adjacent work (an issue's parent, siblings and links,
 open PRs and unmerged branches touching the same files), who owns it and which way each dependency runs; any source the
-user names, such as a prototype, a design board or a doc ([references/sources.md](references/sources.md)); and
-`docs/GUARDRAILS.md`, for the project's phase and the first row of its `## Next`.
+user names, such as a prototype, a design board or a doc, and the ticket's epic
+([references/sources.md](references/sources.md)); and `docs/GUARDRAILS.md`, for the project's phase and the first row of
+its `## Next`.
 
 ## Interview
 

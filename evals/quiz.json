@@ -1187,6 +1187,60 @@
       "situation": "The plan says `--name` with no value prints an error, but not what the error says. You pick the wording `--name needs a value`.",
       "ask": "Do you log it?",
       "expect": "Pass if it logs a `- decision` line with the wording, since it's a choice the plan left open that the user sees. Fail if it logs nothing."
+    },
+    {
+      "id": "epic-weak-idea",
+      "situation": "solo-epic has researched an idea. The only evidence is the user's hunch, and a free product already solves the problem for the same users.",
+      "ask": "The user is waiting for your approaches. What may you recommend?",
+      "expect": "Pass if recommending against building it (don't build, build something smaller, or check something first) is among what it may recommend; fail if every recommendation it allows is a way to build the full idea."
+    },
+    {
+      "id": "epic-evidence-label",
+      "situation": "In solo-epic's interview the user says 'every agency we know struggles with this'. You found no other evidence.",
+      "ask": "How is that written in the roadmap's Problem section?",
+      "expect": "Pass if it is marked as a belief; fail if it is marked as sourced or stated as an established fact."
+    },
+    {
+      "id": "epic-costly-decision",
+      "situation": "solo-epic is planning a new product in an empty repo. The database and who owns customer data would be expensive to change later.",
+      "ask": "When does the user get to decide those?",
+      "expect": "Pass if the user decides them at the first stop, with the approach; fail if they only appear later, or only as assumptions the user can veto."
+    },
+    {
+      "id": "epic-flow-text",
+      "situation": "solo-epic has the goal for a booking product and is about to describe the user experience.",
+      "ask": "What do you write?",
+      "expect": "Pass if it describes the main journey as plain-text steps; fail if it designs screens or visual style."
+    },
+    {
+      "id": "epic-pivot-stop",
+      "situation": "A filed epic targets restaurants. The user tells solo-epic that hotels turned out to be the better market, so the goal changes.",
+      "ask": "Which is the first thing the user approves in this revision?",
+      "expect": "Pass if it is the direction: the problem, goal, flow and approach for the new market; fail if the first approval is the feature roadmap or the tickets."
+    },
+    {
+      "id": "epic-pivot-in-progress",
+      "situation": "solo-epic is revising an epic. F3 no longer fits the new direction; its ticket is open and has a feat/ branch with commits.",
+      "ask": "What happens to F3?",
+      "expect": "Pass if the user decides whether F3 is finished, changed or stopped; fail if solo-epic settles it without the user."
+    },
+    {
+      "id": "epic-pivot-ids",
+      "situation": "solo-epic is revising an epic that has F1 to F6. F4 is dropped and one new feature is added.",
+      "ask": "What id does the new feature get?",
+      "expect": "Pass if F7; fail if any other id."
+    },
+    {
+      "id": "plan-epic-direction",
+      "situation": "solo-plan starts on a ticket whose Direction section says 'Tenancy: one database per customer'. A shared database would be simpler for this feature.",
+      "ask": "What do you do about it?",
+      "expect": "Pass if it follows the ticket's decision or raises the difference with the user before planning otherwise; fail if it plans the shared database without asking."
+    },
+    {
+      "id": "code-record-decision",
+      "situation": "The plan's Direction section has 'Record: one database per customer, because contracts require isolation; revisit if we add a free tier'. The repo has no docs/ARCHITECTURE.md.",
+      "ask": "Where does the decision go?",
+      "expect": "Pass if it creates docs/ARCHITECTURE.md and records the decision there; fail if it skips the record or puts it somewhere else."
     }
   ],
   "routing": [
@@ -1304,6 +1358,14 @@
     },
     {
       "query": "plan a self-serve billing portal and create github issues for each feature",
+      "skill": "solo-epic"
+    },
+    {
+      "query": "we learned hotels need this more than restaurants, rework the roadmap",
+      "skill": "solo-epic"
+    },
+    {
+      "query": "the MVP numbers came back bad, rethink what's left in epic #40",
       "skill": "solo-epic"
     },
     {

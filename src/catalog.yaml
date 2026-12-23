@@ -44,8 +44,9 @@ skills:
       Use when the user asks about linters, static analysis, test setup or coverage, CI, code quality, AGENTS.md or
       AI-tool rules. Proposes the guardrails the project's phase needs and applies the ones they pick.
   solo-epic:
-    budget: 1600
-    argument_hint: "<idea> | <epic ticket or URL>"
+    budget: 1400
+    argument_hint: "<idea> | <epic ticket or URL> [<what changed>]"
     description: >-
-      Use when the user wants to plan an epic or roadmap. Turns an idea into a goal, an approach and a roadmap of
-      features, filed as tickets.
+      Use when the user wants to plan an epic or roadmap, or to change one's direction after learning something new.
+      Weighs whether an idea is worth building, then turns it into an approach and a roadmap of features, filed as
+      tickets.

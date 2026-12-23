@@ -121,6 +121,23 @@ These win over the sections above and below where they differ.
   journey with no red line is replayed, and one that doesn't fail is a blocker.
 - **Blocked scenarios** are neither built nor checked; they stay unticked in the PR with the ticket they wait on.
 
+## Revisions from the epic review
+
+These win over the sections above and below where they differ.
+
+- **The idea can lose.** solo-epic weighs the problem and its evidence (`sourced`, `belief`, `unknown`) before the goal,
+  looks up public facts as well as the code, and can recommend not building, building less, or checking something first.
+- **The first stop settles the direction**: problem, goal, core flow and approach, with the approach's costly-to-reverse
+  decisions, what would change each, and the likeliest change of direction. There are still three stops.
+- **Flow, then features, then data model.** The core flow is plain text, with no screens; features are cut from it.
+- **Pivots.** Revising starts from what was learned and re-enters at the earliest step it touches, with only the stops
+  from there. Shipped, in-progress and not-started features are treated differently; what happens to work in progress is
+  the user's decision, and its ticket gets a comment, which isn't a progress comment. Feature ids are never reused.
+- **A fresh reviewer reads the roadmap** before the user approves it, besides the one that reads the work items.
+- **The direction reaches the code.** A work item's Direction section names the flow steps and decisions it follows, and
+  solo-plan treats them as binding. The first feature that relies on a decision records it in `docs/ARCHITECTURE.md`,
+  which solo-code may create for that and nothing else.
+
 ## Why
 
 v8 runs a feature through one commander skill (`solo-task`) that briefs a separate coder shadow on its own model, keeps
@@ -522,7 +539,7 @@ round lives in the session and its fixes in commits; the PR description is edite
 
 ### solo-epic
 
-Unchanged, except that drafts without a tracker stay in the conversation instead of the state folder.
+As in v8, with drafts in the conversation instead of the state folder, and the revisions from the epic review above.
 
 ## Workflow
 

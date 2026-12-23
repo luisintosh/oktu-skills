@@ -64,7 +64,7 @@ its budget is spent.
 | `solo-ship`       | are ready to open the PR                           | a PR a reviewer reads in minutes; the feature folder gone |
 | `solo-feedback`   | got PR comments or a written review                | fixes you approved, and a reply in every thread           |
 | `solo-guardrails` | ask about linters, tests, CI or AI-tool rules      | a few guardrails, picked by you, in `docs/GUARDRAILS.md`  |
-| `solo-epic`       | plan an epic or roadmap                            | an epic with one ready-to-assign ticket per feature       |
+| `solo-epic`       | plan an epic or roadmap, or change its direction   | an epic with one ready-to-assign ticket per feature       |
 
 ### The feature folder
 

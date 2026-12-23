@@ -19,6 +19,8 @@ Check the spec against the request, then the plan against the spec and the code 
 
 - The approach fits the code as it is: it reuses what exists instead of building a parallel module, and the rejected
   alternatives are real, not strawmen.
+- A request with a Direction section: the plan follows its flow steps and decisions or raises the difference, and has a
+  `Record:` line for each decision the ticket says to record.
 - What's missing: error paths, a migration and how it rolls back, callers that rely on behavior the plan changes, setup
   a human has to do, and any choice a user would notice that the plan leaves open, since the run won't ask about it
   later.

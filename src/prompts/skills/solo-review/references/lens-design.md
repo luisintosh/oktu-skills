@@ -1,7 +1,7 @@
 # Design lens
 
 Judge how the change fits the repo, not whether it works. A convention written in `docs/ARCHITECTURE.md`, when it
-exists, counts as a project rule.
+exists, counts as a project rule. A `Record:` line in the plan with no matching decision there is `major`.
 
 A design finding counts only when the diff introduces or extends the smell; search for the other sites before calling it
 a pattern. The finding names the sites in the diff, plus those outside it that fit the cleanup limit below. Report the

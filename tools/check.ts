@@ -108,6 +108,13 @@ if (catalog) {
       "only what they pick is applied",
       "**The basics**",
     ],
+    "solo-epic": [
+      "No ticket without an explicit yes",
+      "recommend against building",
+      "costly-to-reverse decisions",
+      "Feature ids are never reused",
+      "Their branch and pull request stay theirs",
+    ],
   }
   for (const name of STAGES) {
     contracts[name] = [

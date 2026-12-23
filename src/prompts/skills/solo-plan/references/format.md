@@ -29,6 +29,8 @@ from outside the system, through an API, a CLI or the UI, so a test or an outsid
 - The approach in a short paragraph, and the alternatives you rejected, one line each with why. Only one viable approach
   → say so in a line.
 - Data or API changes, risks, and anything the user has to decide.
+- `### Direction`, only when the ticket has one: the epic's decisions this plan follows, and
+  `Record: <decision, reason, when to revisit it>` for each one the ticket says to record.
 - Dependencies: what this feature waits on, such as an unmerged branch, a sibling issue or an infrastructure change, and
   who owns each.
 - `### Setup`: what a human does outside the repo (an API key, a webhook endpoint, a scope, a migration on a hosted
