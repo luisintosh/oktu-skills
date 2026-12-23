@@ -51,20 +51,20 @@ function frontmatter(raw: string | undefined): Record<string, unknown> | undefin
 }
 
 const SKILLS = [
-  "solo-plan",
-  "solo-code",
-  "solo-review",
-  "solo-ship",
-  "solo-feedback",
-  "solo-guardrails",
-  "solo-wireframe",
-  "solo-explain",
-  "solo-epic",
+  "oktu-plan",
+  "oktu-code",
+  "oktu-review",
+  "oktu-ship",
+  "oktu-feedback",
+  "oktu-guardrails",
+  "oktu-wireframe",
+  "oktu-explain",
+  "oktu-epic",
 ]
-/** The stages that orient from the feature folder (solo-plan has its own resume step). */
-const STAGES = ["solo-code", "solo-review", "solo-ship"]
-/** Skills that end on the report with its next/auto/stop handoff (solo-plan ends on the gate, which asks it). */
-const HANDOFF = [...STAGES, "solo-feedback", "solo-guardrails"]
+/** The stages that orient from the feature folder (oktu-plan has its own resume step). */
+const STAGES = ["oktu-code", "oktu-review", "oktu-ship"]
+/** Skills that end on the report with its next/auto/stop handoff (oktu-plan ends on the gate, which asks it). */
+const HANDOFF = [...STAGES, "oktu-feedback", "oktu-guardrails"]
 /** Top models over-trigger on shouted rules; write "do X when Y" instead. */
 const SHOUTED = /\b(MUST|NEVER|CRITICAL|ALWAYS)\b/
 
@@ -95,16 +95,16 @@ if (catalog) {
 const flat = (text: string) => text.replace(/\s+/g, " ")
 if (catalog) {
   const contracts: Record<string, string[]> = {
-    "solo-plan": ["`/solo-epic`", "No code before that commit", "references/gate.md", "**Complexity**", "(**auto**)"],
-    "solo-code": [
+    "oktu-plan": ["`/oktu-epic`", "No code before that commit", "references/gate.md", "**Complexity**", "(**auto**)"],
+    "oktu-code": [
       "fails because the behavior is missing",
       "no `@S<n>` tags in code",
       "references/docs.md",
       "**Started with a brief**",
       "## Leave the code better",
     ],
-    "solo-review": ["deferred", "rebutted", "lens: single", "Weakened test:", "change no file", "Pre-existing:"],
-    "solo-ship": [
+    "oktu-review": ["deferred", "rebutted", "lens: single", "Weakened test:", "change no file", "Pre-existing:"],
+    "oktu-ship": [
       "Nothing ships past a failed item",
       "Never merge, approve or close it",
       "never push to the default branch",
@@ -112,28 +112,28 @@ if (catalog) {
       "make the review stale",
       "**The change, explained**",
     ],
-    "solo-feedback": ["the round's one pause", "leave resolving threads to the reviewer"],
-    "solo-guardrails": [
+    "oktu-feedback": ["the round's one pause", "leave resolving threads to the reviewer"],
+    "oktu-guardrails": [
       "No new guardrails from this feature",
       "never ahead of the phase",
       "only what they pick is applied",
       "**The basics**",
     ],
-    "solo-wireframe": [
+    "oktu-wireframe": [
       "Don't ask, assume",
       "Don't read the rest or rewrite it",
       "Take no screenshots",
       "edit only the lines the user's reply is about",
       "Nothing goes into the repo",
     ],
-    "solo-explain": [
+    "oktu-explain": [
       "change no file, unless the user asks",
       "One idea per reply",
       "and where it breaks",
       "not a question dialog",
       "carry no client names or data",
     ],
-    "solo-epic": [
+    "oktu-epic": [
       "leave wireframes out and don't mention them",
       "No ticket without an explicit yes",
       "recommend against building",
@@ -171,7 +171,7 @@ if (catalog) {
     else if (words > skill.budget) fail(`skills/${name}/SKILL.md is ${words} words, over its budget of ${skill.budget}`)
     const refs = await skillReferences(name)
     const refBodies = await Promise.all(refs.map((r) => renderPrompt(`skills/${name}/references/${r}`)))
-    // A phrase may live in the skill body or one of its references (solo-review keeps the running session's half in
+    // A phrase may live in the skill body or one of its references (oktu-review keeps the running session's half in
     // references/swarm.md).
     const withRefs = [body, ...refBodies].map(flat).join(" ")
     for (const phrase of contracts[name] ?? []) {
@@ -189,7 +189,7 @@ if (catalog) {
   }
   // Rules a reference has to keep, on the rendered reference.
   const referenceContracts: Record<string, string[]> = {
-    "solo-review/references/swarm.md": [
+    "oktu-review/references/swarm.md": [
       "all started in the same turn",
       "When unsure, go parallel",
       "merge without it",
@@ -201,21 +201,21 @@ if (catalog) {
       "Commit nothing",
       "`fail (spec)`",
     ],
-    "solo-review/references/lens-evidence.md": [
+    "oktu-review/references/lens-evidence.md": [
       "The reds are real",
       "through the exported function that holds it",
       "No red line",
       "No test got looser",
       "The gate held",
     ],
-    "solo-plan/references/gate.md": [
+    "oktu-plan/references/gate.md": [
       "never approves it",
       "a skill can't",
       "Needed from you before I start",
       "The ending",
     ],
-    "solo-explain/references/change.md": ["no question at the end", "Group the diff by purpose", "change no file"],
-    "solo-ship/references/checklist.md": ["The tree is clean", "The review is current and settled", "QA is settled"],
+    "oktu-explain/references/change.md": ["no question at the end", "Group the diff by purpose", "change no file"],
+    "oktu-ship/references/checklist.md": ["The tree is clean", "The review is current and settled", "QA is settled"],
   }
   for (const [ref, phrases] of Object.entries(referenceContracts)) {
     const body = await renderPrompt(`skills/${ref}`).catch(() => "")

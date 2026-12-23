@@ -1,12 +1,9 @@
-![Solodev](assets/header.jpg)
+# Oktu
 
-# SoloDev
-
-**Ship features with AI the way a careful team would.** Describe a feature, approve one plan, and get back a reviewed,
-tested, documented pull request, on [Claude Code](https://code.claude.com), [Codex](https://developers.openai.com/codex)
-or [Cursor](https://cursor.com). Nine skills, each owning one job: use one when you need it, or let them hand off to
-each other and run the whole workflow. The name comes from
-[_Solo Leveling_](https://www.crunchyroll.com/series/GDKHZEJ0K/solo-leveling), where one hunter levels up alone.
+**A toolset for developers who ship with AI agents.** Describe a feature, approve one plan, and get back a reviewed,
+tested, documented pull request, the way a careful team would work, on [Claude Code](https://code.claude.com),
+[Codex](https://developers.openai.com/codex) or [Cursor](https://cursor.com). It starts with nine skills, each owning
+one job: use one when you need it, or let them hand off to each other and run the whole workflow.
 
 [![Claude Code](https://img.shields.io/badge/Claude_Code-supported-d97757)](https://code.claude.com)
 [![Codex](https://img.shields.io/badge/Codex-supported-10a37f)](https://developers.openai.com/codex)
@@ -14,7 +11,7 @@ each other and run the whole workflow. The name comes from
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue)](LICENSE)
 
 ```bash
-npx skills add luisintosh/solodev          # -g for every repo
+npx skills add luisintosh/oktu-skills          # -g for every repo
 ```
 
 Then just ask for the work. The right skill loads on its own:
@@ -23,15 +20,15 @@ Then just ask for the work. The right skill loads on its own:
 Let's work on LIN-142: CSV export for reports
 ```
 
-> I built solodev for my own work; it's the workflow I use every day to ship features with AI agents. —
+> I built Oktu for my own work; it's the workflow I use every day to ship features with AI agents. —
 > [Luis Mendieta](https://github.com/luisintosh)
 
 ## Why
 
 Ask one agent to "build feature X" and it guesses at the scope, writes tests that pass by construction, reviews its own
-work, and loses the thread when its context fills up. solodev gives top models what they can't give themselves:
+work, and loses the thread when its context fills up. Oktu gives top models what they can't give themselves:
 
-|                                               | One agent | Plan mode (`/plan`) | solodev                                       |
+|                                               | One agent | Plan mode (`/plan`) | Oktu                                          |
 | --------------------------------------------- | --------- | ------------------- | --------------------------------------------- |
 | Plan you approve before code                  | no        | a plan              | requirements + acceptance scenarios + plan    |
 | Tests seen failing first                      | no        | no                  | yes, each run logged, checked by the reviewer |
@@ -42,39 +39,39 @@ work, and loses the thread when its context fills up. solodev gives top models w
 ## How it works
 
 ```text
-solo-plan ──▶ GATE ──▶ solo-code ⇄ solo-review ──▶ solo-ship ──▶ draft PR
+oktu-plan ──▶ GATE ──▶ oktu-code ⇄ oktu-review ──▶ oktu-ship ──▶ draft PR
  (plan.md)  (you approve) (tests+code) (fresh reviewers)    │ looks back with
-                              ▲                             └ solo-guardrails
-                              └── solo-feedback ◀── your reviewers' comments
+                              ▲                             └ oktu-guardrails
+                              └── oktu-feedback ◀── your reviewers' comments
 ```
 
 One session, on the model you picked, does the work. Reviewers always run in fresh subagents and only report, so the
-code is never judged by the context that wrote it; every fix goes back to `solo-code`. Your decisions come first: the
+code is never judged by the context that wrote it; every fix goes back to `oktu-code`. Your decisions come first: the
 interview (only when something is unclear) and the gate, where you approve the plan and settle the branch, who codes,
 how it ends, and whether it runs on its own (**auto**) or stops after each stage. After the gate it decides the details
 itself, logs each choice and shows them with a draft PR. It stops only when a scenario can't hold or the scope has to
 change, before anything irreversible or outside the repo you didn't approve, over a test it believes is wrong, or when
-its budget is spent. Once the PR is up, `solo-ship`'s report explains the change to you: what's different, the ideas in
+its budget is spent. Once the PR is up, `oktu-ship`'s report explains the change to you: what's different, the ideas in
 it, why it's built that way and what could break.
 
 | Skill             | Use it when you…                                    | It leaves                                                 |
 | ----------------- | --------------------------------------------------- | --------------------------------------------------------- |
-| `solo-plan`       | want to work on a ticket or a change with unknowns  | `.solodev/features/<slug>/plan.md`, approved at a gate    |
-| `solo-code`       | have an approved plan, or want to resume a feature  | tests and code, each test seen failing then passing       |
-| `solo-review`     | want a plan or any branch reviewed                  | findings by severity, from fresh-context reviewers        |
-| `solo-ship`       | are ready to open the PR                            | a PR a reviewer reads in minutes; the feature folder gone |
-| `solo-feedback`   | got PR comments or a written review                 | fixes you approved, and a reply in every thread           |
-| `solo-guardrails` | ask about linters, tests, CI or AI-tool rules       | a few guardrails, picked by you, in `docs/GUARDRAILS.md`  |
-| `solo-wireframe`  | want to see a screen or a flow before building it   | gray wireframes to compare, on one page in your browser   |
-| `solo-explain`    | want to understand a domain, a codebase or a change | a guided explanation in the chat; no files                |
-| `solo-epic`       | plan an epic or roadmap, or change its direction    | an epic with one ready-to-assign ticket per feature       |
+| `oktu-plan`       | want to work on a ticket or a change with unknowns  | `.oktu/tasks/<slug>/plan.md`, approved at a gate          |
+| `oktu-code`       | have an approved plan, or want to resume a feature  | tests and code, each test seen failing then passing       |
+| `oktu-review`     | want a plan or any branch reviewed                  | findings by severity, from fresh-context reviewers        |
+| `oktu-ship`       | are ready to open the PR                            | a PR a reviewer reads in minutes; the feature folder gone |
+| `oktu-feedback`   | got PR comments or a written review                 | fixes you approved, and a reply in every thread           |
+| `oktu-guardrails` | ask about linters, tests, CI or AI-tool rules       | a few guardrails, picked by you, in `docs/GUARDRAILS.md`  |
+| `oktu-wireframe`  | want to see a screen or a flow before building it   | gray wireframes to compare, on one page in your browser   |
+| `oktu-explain`    | want to understand a domain, a codebase or a change | a guided explanation in the chat; no files                |
+| `oktu-epic`       | plan an epic or roadmap, or change its direction    | an epic with one ready-to-assign ticket per feature       |
 
 ### The feature folder
 
-While a feature is built, its state lives in your repo, in `.solodev/features/<slug>/`: `plan.md` (the spec, its `@S1`,
-`@S2`… scenarios, the complexity, and the plan's **journeys**, each one test file proving a group of scenarios) and
+While a feature is built, its state lives in your repo, in `.oktu/tasks/<slug>/`: `plan.md` (the spec, its `@S1`, `@S2`…
+scenarios, the complexity, and the plan's **journeys**, each one test file proving a group of scenarios) and
 `progress.md` (the request, a log of approvals, test runs, reviews and fix rounds, and the findings). It's committed at
-each milestone, so any session can pick the feature up again, and `solo-ship` deletes it in the feature's last commit.
+each milestone, so any session can pick the feature up again, and `oktu-ship` deletes it in the feature's last commit.
 The PR description keeps what lasts: the problem, the scenarios and the decisions.
 
 ### Quality gates, without a CLI
@@ -88,19 +85,19 @@ The PR description keeps what lasts: the problem, the scenarios and the decision
    checks for scenarios no test reaches. A large or sensitive change gets one reviewer per lens, in parallel. What the
    change introduced is fixed before shipping, in budgeted fix rounds. Debt in the files it touched gets a small,
    separate `refactor:` commit.
-4. **Ship checklist.** `solo-ship` refuses to publish until the tree is clean, the review is current and settled, and QA
+4. **Ship checklist.** `oktu-ship` refuses to publish until the tree is clean, the review is current and settled, and QA
    is settled.
 
 ### Models
 
-You pick the session's model; solodev never pins one. Subagents get a tier (`fast`, `standard`, `deep`) from the plan's
+You pick the session's model; Oktu never pins one. Subagents get a tier (`fast`, `standard`, `deep`) from the plan's
 complexity, mapped to your tool's current models, and the gate tells you when a stronger session model pays off. The
 coder can run in a subagent too, on the same tool or another provider (Codex, Gemini, Cursor, any agent CLI), and a
 high-complexity diff can get a second-opinion reviewer from another model family.
 
 ### Guardrails that grow with the project
 
-`solo-guardrails` looks back at each feature before its PR goes out and proposes at most two guardrails: what the
+`oktu-guardrails` looks back at each feature before its PR goes out and proposes at most two guardrails: what the
 feature gave evidence for ("this null crash: `strictNullChecks` catches it"), or a basic check your project's phase is
 missing. The next feature's gate offers the first one. Asked for a full audit, it reads the project's phase (prototype,
 building, deploying, released, operating) and gives every guardrail a verdict: in place, next, later, not needed,
@@ -118,7 +115,7 @@ flowchart LR
 ```
 
 - **Markdown only.** The skills bundle no script your agent runs: what you install is what you can read. The one page
-  `solo-wireframe` copies, `references/template.md`, is HTML that runs only in your browser.
+  `oktu-wireframe` copies, `references/template.md`, is HTML that runs only in your browser.
 - **Prompts are tested like software.** A quiz of decision scenarios and routing queries runs after every prompt change,
   and stage evals run real workflow steps headless, graded by scripts on what reached git.
 - **Lean.** Each skill has a word budget enforced in CI, and detail loads only when a step needs it.
@@ -129,11 +126,11 @@ Source, evals and build: [`src/`](src), [`evals/`](evals) and [`tools/`](tools),
 ## FAQ
 
 **What lands in my repo?** The feature's code, tests and docs; the feature folder while it's built (removed by
-`solo-ship`); and `docs/GUARDRAILS.md`, linked from your AGENTS.md, once `solo-ship` or `solo-guardrails` has a
+`oktu-ship`); and `docs/GUARDRAILS.md`, linked from your AGENTS.md, once `oktu-ship` or `oktu-guardrails` has a
 guardrail to propose. On a squash merge the feature folder never reaches your default branch.
 
 **Do I need GitHub, or a remote at all?** No. Any forge or tracker your tool can reach works (`gh`, `glab`, or an MCP
-server for GitLab, Jira, Linear…). With no remote, `solo-ship` leaves a branch ready to merge locally and keeps the PR
+server for GitLab, Jira, Linear…). With no remote, `oktu-ship` leaves a branch ready to merge locally and keeps the PR
 description in the last commit's message.
 
 **How do I resume?** Ask to continue the feature. Any session can: the state is in the feature folder.
@@ -141,19 +138,19 @@ description in the last commit's message.
 **Can it merge or push to main?** No. It opens a draft PR and marks it ready when you say so; use branch protection as
 the backstop.
 
-**Upgrading from v8?** v9 has no commander, no shadow and no CLI. `/solo-task` is gone: start with `/solo-plan`, or just
-describe the work. `solo-verify` is a lens of `solo-review`, and `/gen-docs` is part of `/solo-guardrails`. Add the new
-skills, remove the old ones and the files v8 wrote:
+**Upgrading from v8?** The project was called solodev, and its skills `solo-*`. v9 has no commander, no shadow and no
+CLI. `/solo-task` is gone: start with `/oktu-plan`, or just describe the work. `solo-verify` is a lens of `oktu-review`,
+and `/gen-docs` is part of `/oktu-guardrails`. Add the new skills, remove the old ones and the files v8 wrote:
 
 ```bash
-npx skills add luisintosh/solodev
-npx skills remove solo-task solo-verify gen-docs
+npx skills add luisintosh/oktu-skills
+npx skills remove solo-task solo-plan solo-code solo-review solo-verify solo-epic gen-docs
 rm -f .claude/agents/shadow-coder.md .cursor/agents/shadow-coder.md .codex/agents/shadow-coder.toml
 rm -rf ~/.agents/solodev     # v8's feature folders, outside your repos
 ```
 
 Add `-g` to the `npx` commands, and use `~/.claude/agents` and friends, if you installed globally. Finish a v8 feature
-before upgrading, or copy its `spec.md` into `.solodev/features/<slug>/plan.md` and start again at `/solo-plan`.
+before upgrading, or copy its `spec.md` into `.oktu/tasks/<slug>/plan.md` and start again at `/oktu-plan`.
 
 **Requirements:** Git and one coding tool you're logged in to. Optional: a browser tool for UI checks, such as your
 coding tool's built-in browser, Chrome DevTools MCP or [agent-browser](https://github.com/vercel-labs/agent-browser);

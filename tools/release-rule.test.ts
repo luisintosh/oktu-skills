@@ -7,13 +7,13 @@ describe("skillsRuleViolations", () => {
   })
 
   it("accepts a release commit that touches only skills/", () => {
-    const c = { sha: "b".repeat(40), subject: "release v8.1.0", files: ["skills/solo-task/SKILL.md"] }
+    const c = { sha: "b".repeat(40), subject: "release v8.1.0", files: ["skills/oktu-plan/SKILL.md"] }
     expect(skillsRuleViolations([c])).toEqual([])
   })
 
   it("rejects a non-release commit that touches skills/", () => {
-    const c = { sha: "c".repeat(40), subject: "fix: tweak skill", files: ["skills/solo-task/SKILL.md", "src/a.ts"] }
-    const release = { sha: "b".repeat(40), subject: "release v8.1.0", files: ["skills/solo-task/SKILL.md"] }
+    const c = { sha: "c".repeat(40), subject: "fix: tweak skill", files: ["skills/oktu-plan/SKILL.md", "src/a.ts"] }
+    const release = { sha: "b".repeat(40), subject: "release v8.1.0", files: ["skills/oktu-plan/SKILL.md"] }
     expect(skillsRuleViolations([c, release])).toEqual([
       'ccccccc "fix: tweak skill" changes skills/ — only `pnpm run release` may write it',
     ])

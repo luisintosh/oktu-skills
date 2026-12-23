@@ -1,7 +1,7 @@
 {
   "tier": "stage",
-  "skill": "solo-explain",
-  "covers": ["solo-explain"],
+  "skill": "oktu-explain",
+  "covers": ["oktu-explain"],
   "prompt": "what does this branch change? its base is main",
   "branch": "feat/charge-retries",
   "maxTurns": 20,

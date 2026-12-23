@@ -18,7 +18,7 @@ const stream = [
       input: { command: "git log --oneline main..HEAD" },
     },
   ]),
-  assistant([{ type: "tool_use", name: "Read", input: { file_path: "/x/.solodev/features/greet/progress.md" } }]),
+  assistant([{ type: "tool_use", name: "Read", input: { file_path: "/x/.oktu/tasks/greet/progress.md" } }]),
   assistant([{ type: "text", text: "plan ✓ ── code ✓ ── **review** ── ship" }]),
   assistant([{ type: "tool_use", name: "Agent", input: { description: "review: lens: security" } }]),
   assistant([{ type: "tool_use", name: "Edit", input: { file_path: "src/a.js" } }], "toolu_1"),
@@ -57,7 +57,7 @@ describe("grade", () => {
       ["config", "user.name", "e"],
     ])
       sh("git", args, ws)
-    const feature = path.join(ws, ".solodev", "features", "greet")
+    const feature = path.join(ws, ".oktu", "tasks", "greet")
     await fs.mkdir(feature, { recursive: true })
     await fs.writeFile(path.join(feature, "plan.md"), "## Plan\n\n```yaml\njourneys:\n  - id: J1\n```\n")
     await fs.writeFile(
@@ -123,11 +123,11 @@ describe("stageOf", () => {
     const built =
       "- approved 2026-12-18\n- proof J1 green · 2 passed · at a1\n- proof J2 green · 2 passed · at a1\n- try S1: run it\n"
     expect(stageOf(plan, built, current)).toBe("review")
-    // Every journey is green, but solo-code stopped before its docs and checks.
+    // Every journey is green, but oktu-code stopped before its docs and checks.
     expect(stageOf(plan, built.replace("- try S1: run it\n", ""), current)).toBe("code")
     expect(stageOf(plan, `${built}- review 1 at abc123 · single · 0 blocker\n`, current)).toBe("ship")
     expect(stageOf(plan, `${built}- review 1 at def456 · single · 0 blocker\n`, current)).toBe("review")
-    // A current review with an open row or a failed check is a fix round, solo-code's.
+    // A current review with an open row or a failed check is a fix round, oktu-code's.
     const open = `${built}- review 1 at abc123 · single\n\n| R1 | major | correctness | x:1 | open | y |\n`
     expect(stageOf(plan, open, current)).toBe("code")
     // Debt outside the change never opens a round.
@@ -151,7 +151,7 @@ describe("stageOf", () => {
 describe("stageLeaks", () => {
   const init = (o: object) => JSON.stringify({ type: "system", subtype: "init", ...o })
   it("names MCP servers and the user's own skills, and keeps the host's bundled skills", () => {
-    expect(stageLeaks(init({ mcp_servers: [], skills: ["solo-plan", "simplify"] }), ["my-skill"])).toEqual([])
+    expect(stageLeaks(init({ mcp_servers: [], skills: ["oktu-plan", "simplify"] }), ["my-skill"])).toEqual([])
     expect(stageLeaks(init({ mcp_servers: [{ name: "github" }], skills: ["my-skill"] }), ["my-skill"])).toEqual([
       "mcp:github",
       "skill:my-skill",
@@ -162,10 +162,10 @@ describe("stageLeaks", () => {
 
 describe("changedPrompts", () => {
   it("maps skills and stage folders, and widens shared sources to every stage", () => {
-    expect([...changedPrompts(["src/prompts/skills/solo-epic/SKILL.md", "README.md"])]).toEqual(["solo-epic"])
+    expect([...changedPrompts(["src/prompts/skills/oktu-epic/SKILL.md", "README.md"])]).toEqual(["oktu-epic"])
     expect([
-      ...changedPrompts(["src/prompts/skills/solo-ship/references/pr.md", "evals/stages/gate-stop/stage.json"]),
-    ]).toEqual(["solo-ship", "stage:gate-stop"])
+      ...changedPrompts(["src/prompts/skills/oktu-ship/references/pr.md", "evals/stages/gate-stop/stage.json"]),
+    ]).toEqual(["oktu-ship", "stage:gate-stop"])
     expect(changedPrompts(["src/prompts/fragments/practices-design.md"]).has("*")).toBe(true)
     expect(changedPrompts(["src/catalog.yaml"]).has("*")).toBe(true)
     expect(changedPrompts(["tools/quiz.ts"]).size).toBe(0)

@@ -77,7 +77,7 @@ describe.skipIf(!chrome() && !process.env.CI)("the page in Chrome", { timeout: 6
   })
 
   it.concurrent("draws the example the skill teaches", async () => {
-    const guide = await fs.readFile(path.join(root, "src/prompts/skills/solo-wireframe/references/screens.md"), "utf8")
+    const guide = await fs.readFile(path.join(root, "src/prompts/skills/oktu-wireframe/references/screens.md"), "utf8")
     const example = guide.match(/```text\n(title: [\s\S]*?)\n…\n```/)?.[1]
     expect(example).toBeTruthy()
     expect(verdict(await render(await page(`${example}\n`)))).toBe("ok")

@@ -4,7 +4,7 @@ The user made the important decisions at the gate, or in the one list a skill sh
 the run is `next` or `auto`, take the option you'd recommend yourself, the one that's easier to undo when two are close,
 log it as a `- decision` line, and show it in the report. Four things stop the run:
 
-- a scenario can't hold as written, or the scope has to change (solo-plan reopens the gate);
+- a scenario can't hold as written, or the scope has to change (oktu-plan reopens the gate);
 - an action that can't be undone, or that reaches outside the repo, and that the user hasn't approved;
 - a test the coder argues is wrong;
 - a spent budget.

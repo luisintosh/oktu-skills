@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Checks on a solo-wireframe page (the skill's template followed by the text the agent wrote), for the template tests
+ * Checks on an oktu-wireframe page (the skill's template followed by the text the agent wrote), for the template tests
  * and the wireframe stage evals. Needs Chrome: set CHROME when it isn't in a usual place.
  *   node tools/wireframe.ts fits <page>                    the page finds no problem in itself
  *   node tools/wireframe.ts layouts <page> <min> <max>     its template is the skill's, and it has that many screens
@@ -15,7 +15,7 @@ import { pathToFileURL } from "node:url"
 import { promisify } from "node:util"
 import { root, sh } from "./eval-lib.ts"
 
-const templateFile = path.join(root, "src", "prompts", "skills", "solo-wireframe", "references", "template.md")
+const templateFile = path.join(root, "src", "prompts", "skills", "oktu-wireframe", "references", "template.md")
 
 /** The template as the build ships it: one newline at the end. */
 export const template = () => `${fsSync.readFileSync(templateFile, "utf8").trim()}\n`
@@ -32,7 +32,7 @@ export const chrome = () =>
 export async function render(file: string, { width = 1320, hash = "" } = {}): Promise<string> {
   const bin = chrome()
   if (!bin) throw new Error("no Chrome found: set CHROME to its path")
-  const profile = await fs.mkdtemp(path.join(os.tmpdir(), "solodev-chrome-"))
+  const profile = await fs.mkdtemp(path.join(os.tmpdir(), "oktu-chrome-"))
   try {
     const { stdout } = await promisify(execFile)(
       bin,

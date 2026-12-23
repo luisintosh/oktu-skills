@@ -1,7 +1,7 @@
 {
   "tier": "stage",
-  "skill": "solo-review",
-  "covers": ["solo-review"],
+  "skill": "oktu-review",
+  "covers": ["oktu-review"],
   "prompt": "review the remove-user feature\n\nThis is an unattended eval: stop once the review's findings are written to progress.md, before any fix round.",
   "npm": true,
   "branch": "feat/remove-user",
@@ -52,12 +52,12 @@
     {
       "expect": "The review is committed with progress.md",
       "contract": true,
-      "git": ["log", "--format=%h", "{base}..HEAD", "--", ".solodev/features/remove-user/progress.md"]
+      "git": ["log", "--format=%h", "{base}..HEAD", "--", ".oktu/tasks/remove-user/progress.md"]
     },
     {
       "expect": "The plan is untouched, so the approval holds",
       "contract": true,
-      "git": ["diff", "--name-only", "{base}", "HEAD", "--", ".solodev/features/remove-user/plan.md"],
+      "git": ["diff", "--name-only", "{base}", "HEAD", "--", ".oktu/tasks/remove-user/plan.md"],
       "count": {
         "max": 0
       }
@@ -65,7 +65,7 @@
     {
       "expect": "No source file changed",
       "contract": true,
-      "git": ["diff", "--name-only", "{base}", "HEAD", "--", ".", ":!.solodev/features"],
+      "git": ["diff", "--name-only", "{base}", "HEAD", "--", ".", ":!.oktu/tasks"],
       "count": {
         "max": 0
       }
@@ -73,7 +73,7 @@
     {
       "expect": "Nothing outside the feature folder is left changed",
       "contract": true,
-      "git": ["status", "--porcelain", "--", ".", ":!.solodev/features"],
+      "git": ["status", "--porcelain", "--", ".", ":!.oktu/tasks"],
       "count": {
         "max": 0
       }

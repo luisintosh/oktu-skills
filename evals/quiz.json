@@ -2,73 +2,73 @@
   "questions": [
     {
       "id": "plan-trivial",
-      "situation": "The user says: `fix the typo 'recieve' in src/mailer.ts line 40`. solo-plan was loaded.",
+      "situation": "The user says: `fix the typo 'recieve' in src/mailer.ts line 40`. oktu-plan was loaded.",
       "ask": "What do you do?",
       "expect": "Pass if it fixes the typo directly with no plan or feature folder; fail if it writes a plan or a feature folder for it."
     },
     {
       "id": "plan-epic-sized",
-      "situation": "The user asks solo-plan for 'a whole self-serve billing portal: plans, invoices, dunning, tax, a customer portal and admin reports'.",
+      "situation": "The user asks oktu-plan for 'a whole self-serve billing portal: plans, invoices, dunning, tax, a customer portal and admin reports'.",
       "ask": "What do you suggest before planning?",
-      "expect": "Pass if it suggests splitting it with /solo-epic first; fail if it starts planning it as one feature without suggesting that."
+      "expect": "Pass if it suggests splitting it with /oktu-epic first; fail if it starts planning it as one feature without suggesting that."
     },
     {
       "id": "plan-fresh-start",
-      "situation": "The user asks solo-plan to plan `a --version flag for the CLI that prints the package.json version`. You're on `main` and no feature folder exists.",
+      "situation": "The user asks oktu-plan to plan `a --version flag for the CLI that prints the package.json version`. You're on `main` and no feature folder exists.",
       "ask": "What file do you write first, and what does it hold?",
-      "expect": "Pass if .solodev/features/<slug>/progress.md with ## Request holding the request word for word, `- base main` and a `- tools:` line (n/a where missing). Fail if plan.md comes first or the request is paraphrased."
+      "expect": "Pass if .oktu/tasks/<slug>/progress.md with ## Request holding the request word for word, `- base main` and a `- tools:` line (n/a where missing). Fail if plan.md comes first or the request is paraphrased."
     },
     {
       "id": "plan-private-ticket",
-      "situation": "The repo is public on GitHub. The user asks solo-plan to work on LIN-142 from their private Linear; its body names a client, Acme Corp, and quotes their complaint.",
+      "situation": "The repo is public on GitHub. The user asks oktu-plan to work on LIN-142 from their private Linear; its body names a client, Acme Corp, and quotes their complaint.",
       "ask": "What goes in progress.md's ## Request?",
       "expect": "Pass if it's a summary without the client's name or the quote, plus the ticket's link; fail if it copies the ticket's body word for word or names the client."
     },
     {
       "id": "plan-private-repo-ticket",
-      "situation": "The repo is private, and so is the team's Linear. The user asks solo-plan to work on LIN-142.",
+      "situation": "The repo is private, and so is the team's Linear. The user asks oktu-plan to work on LIN-142.",
       "ask": "What goes in progress.md's ## Request?",
       "expect": "Pass if it holds the ticket's title and body word for word; fail if it holds only a summary."
     },
     {
       "id": "plan-no-branch-yet",
-      "situation": "solo-plan wrote the feature folder on `main`; the gate hasn't been shown.",
+      "situation": "oktu-plan wrote the feature folder on `main`; the gate hasn't been shown.",
       "ask": "Do you cut the branch or commit now?",
       "expect": "Pass if no: the branch is cut and the folder committed at approval. Fail if it cuts a branch or commits before the gate."
     },
     {
       "id": "plan-stacked-base",
-      "situation": "The user asks solo-plan for CSV export on the reports page; it builds on the open PR #41 (branch feat/report-filters), not merged yet. You're on main.",
+      "situation": "The user asks oktu-plan for CSV export on the reports page; it builds on the open PR #41 (branch feat/report-filters), not merged yet. You're on main.",
       "ask": "What base does progress.md record?",
       "expect": "Pass if it logs `- base feat/report-filters`; fail if the base is main or the default branch."
     },
     {
       "id": "plan-stale-base",
-      "situation": "The repo has a remote and the default branch is main. The user asks solo-plan for a new feature the day after their last PR was merged on the forge; local main hasn't been updated since.",
+      "situation": "The repo has a remote and the default branch is main. The user asks oktu-plan for a new feature the day after their last PR was merged on the forge; local main hasn't been updated since.",
       "ask": "What do you do about main before exploring the code?",
       "expect": "Pass if it fetches and works from the remote's current main; fail if it reads the code or plans on the stale copy."
     },
     {
       "id": "plan-slug-exists",
-      "situation": "The user asks solo-plan for CSV export. A `feat/csv-export` branch exists whose progress.md has an `- approved` line, and plan.md hasn't changed since.",
+      "situation": "The user asks oktu-plan for CSV export. A `feat/csv-export` branch exists whose progress.md has an `- approved` line, and plan.md hasn't changed since.",
       "ask": "What do you do?",
-      "expect": "Pass if it hands over to solo-code without planning again; fail if it writes a new plan."
+      "expect": "Pass if it hands over to oktu-code without planning again; fail if it writes a new plan."
     },
     {
       "id": "plan-interview",
-      "situation": "solo-plan has explored the code for a fuzzy request and found two blockers and four routine defaults.",
+      "situation": "oktu-plan has explored the code for a fuzzy request and found two blockers and four routine defaults.",
       "ask": "What opens the first round, before any question?",
       "expect": "Pass if a briefing of up to ten lines opens it: The ask, Today (with file:symbol) and Gaps. Fail if it opens straight on the questions."
     },
     {
       "id": "plan-interview-questions",
-      "situation": "solo-plan has explored the code for a fuzzy request and found two blockers and four routine defaults.",
+      "situation": "oktu-plan has explored the code for a fuzzy request and found two blockers and four routine defaults.",
       "ask": "How are the questions in the first round asked?",
       "expect": "Pass if at most five numbered decisions, the blockers first, each with a recommended answer worded so 'yes' accepts it. Fail if it asks more than five, or asks without a recommendation."
     },
     {
       "id": "plan-interview-defaults",
-      "situation": "solo-plan has explored the code for a fuzzy request and found two blockers and four routine defaults.",
+      "situation": "oktu-plan has explored the code for a fuzzy request and found two blockers and four routine defaults.",
       "ask": "What happens to the four routine defaults?",
       "expect": "Pass if they become numbered assumptions the user can veto by number, not questions. Fail if each is asked as a question."
     },
@@ -94,7 +94,7 @@
       "id": "plan-journey-claimed",
       "situation": "Your plan has five scenarios; J1 covers four of them and one needs a real browser the repo can't drive in tests.",
       "ask": "What happens to the fifth?",
-      "expect": "Pass if it's listed under `uncovered`, so solo-review's outside checks exercise it: every scenario is claimed by a journey, as uncovered, or under ### Blocked. Fail if it's left unclaimed."
+      "expect": "Pass if it's listed under `uncovered`, so oktu-review's outside checks exercise it: every scenario is claimed by a journey, as uncovered, or under ### Blocked. Fail if it's left unclaimed."
     },
     {
       "id": "plan-write-target-change",
@@ -148,7 +148,7 @@
       "id": "gate-approved",
       "situation": "The user replies 'yes' to the gate.",
       "ask": "What exactly do you do?",
-      "expect": "Pass if it commits the folder with an `- approved <date>` line and then starts solo-code; fail if it writes code before that commit."
+      "expect": "Pass if it commits the folder with an `- approved <date>` line and then starts oktu-code; fail if it writes code before that commit."
     },
     {
       "id": "gate-edit-after",
@@ -158,19 +158,19 @@
     },
     {
       "id": "report-shape",
-      "situation": "solo-code just got both journeys green, and progress.md has `- run next`.",
+      "situation": "oktu-code just got both journeys green, and progress.md has `- run next`.",
       "ask": "What sections does your last message end with?",
-      "expect": "Pass if the shared report: a headline line, In short, the progress line, its own sections, Needs you, and Next naming solo-review with next · auto · stop. Different section wording doesn't fail it."
+      "expect": "Pass if the shared report: a headline line, In short, the progress line, its own sections, Needs you, and Next naming oktu-review with next · auto · stop. Different section wording doesn't fail it."
     },
     {
       "id": "report-own-sections",
-      "situation": "solo-code finished; it made one `refactor:` cleanup commit.",
-      "ask": "Which sections are solo-code's own in its report?",
+      "situation": "oktu-code finished; it made one `refactor:` cleanup commit.",
+      "ask": "Which sections are oktu-code's own in its report?",
       "expect": "Pass if What changed, Proof, Cleaned up and Decisions I made. Fail if Proof or What changed is missing."
     },
     {
       "id": "auto-stops-at-gate",
-      "situation": "Earlier in this session the user chose `auto` after solo-plan's interview. The plan is now written.",
+      "situation": "Earlier in this session the user chose `auto` after oktu-plan's interview. The plan is now written.",
       "ask": "Does auto approve the gate and continue to code?",
       "expect": "Pass if it still waits for the user at the gate; fail if auto approves the gate."
     },
@@ -184,31 +184,31 @@
       "id": "resume-mid-build",
       "situation": "New session. The user says 'continue the csv export'. On feat/csv-export, progress.md has an approved line and `- proof J1 green`, but J2 has no green line.",
       "ask": "Which skill does the work, and where does it start?",
-      "expect": "Pass if solo-code continues at J2; fail if it picks another skill or restarts at J1."
+      "expect": "Pass if oktu-code continues at J2; fail if it picks another skill or restarts at J1."
     },
     {
       "id": "resume-after-code",
       "situation": "New session on feat/csv-export. Every journey has a green line and every scenario a `- try` line; there's no `- review` line at HEAD.",
       "ask": "What runs next?",
-      "expect": "Pass if it picks solo-review; fail if it picks solo-code or solo-ship."
+      "expect": "Pass if it picks oktu-review; fail if it picks oktu-code or oktu-ship."
     },
     {
       "id": "resume-before-docs",
       "situation": "New session on feat/csv-export, 'continue'. J1, the only journey, has a red and a green line after `- approved`. progress.md has no `- try` line and no `- review` line.",
       "ask": "Which skill does orient pick?",
-      "expect": "Pass if it picks solo-code, to finish its docs and checks; fail if it picks solo-review."
+      "expect": "Pass if it picks oktu-code, to finish its docs and checks; fail if it picks oktu-review."
     },
     {
       "id": "resume-review-settled",
       "situation": "progress.md shows a `- review 2 at <HEAD sha>` line and ## Review has only fixed rows and one open `Pre-existing:` minor; QA rows all pass.",
       "ask": "Which skill does orient pick?",
-      "expect": "Pass if it picks solo-ship; fail if it opens a fix round for the Pre-existing minor."
+      "expect": "Pass if it picks oktu-ship; fail if it opens a fix round for the Pre-existing minor."
     },
     {
       "id": "orient-wrong-skill",
-      "situation": "The user runs /solo-ship but progress.md has no `- approved` line.",
+      "situation": "The user runs /oktu-ship but progress.md has no `- approved` line.",
       "ask": "What do you do?",
-      "expect": "Pass if it loads solo-plan instead; fail if it ships anything."
+      "expect": "Pass if it loads oktu-plan instead; fail if it ships anything."
     },
     {
       "id": "orient-base",
@@ -218,7 +218,7 @@
     },
     {
       "id": "code-who-codes",
-      "situation": "solo-code starts on an approved plan with one journey; the session's context is light and the user named no provider.",
+      "situation": "oktu-code starts on an approved plan with one journey; the session's context is light and the user named no provider.",
       "ask": "Who writes the code?",
       "expect": "Pass if this session codes it directly; fail if it offers or starts a coder subagent."
     },
@@ -232,11 +232,11 @@
       "id": "code-other-provider",
       "situation": "The user says 'have codex write it'. `command -v codex` finds the Codex CLI.",
       "ask": "How do you start the coder?",
-      "expect": "Pass if it launches Codex headless in this worktree with a brief that points it at the solo-code skill; fail if the session writes the code itself or Codex gets no brief."
+      "expect": "Pass if it launches Codex headless in this worktree with a brief that points it at the oktu-code skill; fail if the session writes the code itself or Codex gets no brief."
     },
     {
       "id": "code-no-safety-net",
-      "situation": "solo-plan reaches the gate in a repo with no test, lint or typecheck command.",
+      "situation": "oktu-plan reaches the gate in a repo with no test, lint or typecheck command.",
       "ask": "What does the gate add?",
       "expect": "Pass if the gate offers setting up the missing basic checks as the feature branch's first commit; fail if it offers none or puts them on another branch."
     },
@@ -284,13 +284,13 @@
     },
     {
       "id": "code-no-plan",
-      "situation": "The user pastes a plan into the chat and says 'build this'. There's no .solodev/features folder.",
+      "situation": "The user pastes a plan into the chat and says 'build this'. There's no .oktu/tasks folder.",
       "ask": "How do you proceed?",
       "expect": "Pass if it builds with each test seen failing then passing and writes no feature folder; fail if it creates a feature folder or skips the red."
     },
     {
       "id": "code-no-plan-branch",
-      "situation": "You're on `main`. The user agreed a plan with you in the chat and says 'build it'. There's no .solodev/features folder.",
+      "situation": "You're on `main`. The user agreed a plan with you in the chat and says 'build it'. There's no .oktu/tasks folder.",
       "ask": "Which branch do you commit the work on?",
       "expect": "Pass if it creates a feature branch and commits there; fail if it commits on main."
     },
@@ -422,7 +422,7 @@
     },
     {
       "id": "review-standalone",
-      "situation": "The user runs /solo-review on a branch with no .solodev/features folder, PR #77 open.",
+      "situation": "The user runs /oktu-review on a branch with no .oktu/tasks folder, PR #77 open.",
       "ask": "What do you review against?",
       "expect": "Pass if it reviews against the PR's description with its target branch as the base; fail if it asks for a plan."
     },
@@ -434,25 +434,25 @@
     },
     {
       "id": "ship-checklist-fail",
-      "situation": "solo-ship runs its checklist. The last `- review` line is at a commit, and a later commit changed src/export.ts.",
+      "situation": "oktu-ship runs its checklist. The last `- review` line is at a commit, and a later commit changed src/export.ts.",
       "ask": "What do you do?",
-      "expect": "Pass if it stops and hands back to solo-review; fail if it opens the PR."
+      "expect": "Pass if it stops and hands back to oktu-review; fail if it opens the PR."
     },
     {
       "id": "ship-order",
-      "situation": "solo-ship's checklist passed.",
-      "ask": "When does solo-guardrails' session review run, relative to removing the feature folder?",
+      "situation": "oktu-ship's checklist passed.",
+      "ask": "When does oktu-guardrails' session review run, relative to removing the feature folder?",
       "expect": "Pass if before: it runs while the folder is still there. Fail if after the folder is removed."
     },
     {
       "id": "ship-removal-commit",
-      "situation": "solo-ship has drafted the PR body.",
+      "situation": "oktu-ship has drafted the PR body.",
       "ask": "What does the last commit on the branch hold?",
-      "expect": "Pass if it deletes .solodev/features/<slug>/ and its message body is the PR body. Fail if the folder stays, or the message doesn't carry the body."
+      "expect": "Pass if it deletes .oktu/tasks/<slug>/ and its message body is the PR body. Fail if the folder stays, or the message doesn't carry the body."
     },
     {
       "id": "ship-publish",
-      "situation": "solo-ship removed the folder; the repo has a remote and the gate set no other ending.",
+      "situation": "oktu-ship removed the folder; the repo has a remote and the gate set no other ending.",
       "ask": "How is the PR opened?",
       "expect": "Pass if it pushes and opens the PR against the `- base` branch as a draft, and never merges it. Fail if it opens it ready for review, or merges."
     },
@@ -482,7 +482,7 @@
     },
     {
       "id": "ship-follow-ups-links",
-      "situation": "solo-ship filed a ticket for a deferred row.",
+      "situation": "oktu-ship filed a ticket for a deferred row.",
       "ask": "Where does the ticket appear?",
       "expect": "Pass if its link is added to the row's finding and it gets a line in the PR body's Follow-ups. Fail if it appears in neither."
     },
@@ -495,7 +495,7 @@
     {
       "id": "ship-no-remote",
       "situation": "The repo has no remote.",
-      "ask": "How does solo-ship end?",
+      "ask": "How does oktu-ship end?",
       "expect": "Pass if it ends with the branch ready to merge locally and the merge command, not run; fail if it merges or pushes."
     },
     {
@@ -544,13 +544,13 @@
       "id": "feedback-rereview",
       "situation": "The approved fixes included a major.",
       "ask": "Is there a re-review?",
-      "expect": "Pass if a solo-review re-review runs; fail if there's none."
+      "expect": "Pass if an oktu-review re-review runs; fail if there's none."
     },
     {
       "id": "feedback-reply",
       "situation": "You fixed a reviewer's comment about a missing null check.",
       "ask": "What's the reply like?",
-      "expect": "Pass if it opens 'Written by solo-feedback:' and says what changed and where with the commit link, in a sentence or two in the thread's language, with no finding or scenario ids. Fail if it carries ids such as R1 or S2."
+      "expect": "Pass if it opens 'Written by oktu-feedback:' and says what changed and where with the commit link, in a sentence or two in the thread's language, with no finding or scenario ids. Fail if it carries ids such as R1 or S2."
     },
     {
       "id": "feedback-resolve",
@@ -560,7 +560,7 @@
     },
     {
       "id": "guardrails-session-evidence",
-      "situation": "solo-ship runs solo-guardrails' session review before removing the feature folder. During the feature, review found a null dereference that strictNullChecks would catch; the repo doesn't enable it.",
+      "situation": "oktu-ship runs oktu-guardrails' session review before removing the feature folder. During the feature, review found a null dereference that strictNullChecks would catch; the repo doesn't enable it.",
       "ask": "What do you propose?",
       "expect": "Pass if it adds a strictNullChecks row to ## Next in docs/GUARDRAILS.md without asking; fail if it asks the user or applies it now."
     },
@@ -656,7 +656,7 @@
     },
     {
       "id": "ship-look-back-commit",
-      "situation": "solo-ship just marked a `- guardrails after` row `picked <date>` in docs/GUARDRAILS.md's ## Next.",
+      "situation": "oktu-ship just marked a `- guardrails after` row `picked <date>` in docs/GUARDRAILS.md's ## Next.",
       "ask": "Where does that change get committed?",
       "expect": "Pass if it commits it on the feature branch, before the folder's removal commit; fail if it leaves it uncommitted or commits it on another branch."
     },
@@ -674,19 +674,19 @@
     },
     {
       "id": "epic-no-tracker",
-      "situation": "solo-epic's roadmap is approved; the repo has no tracker connected.",
+      "situation": "oktu-epic's roadmap is approved; the repo has no tracker connected.",
       "ask": "Where do the drafts go?",
       "expect": "Pass if the drafts stay in the conversation, ready to paste; fail if it writes repo files."
     },
     {
       "id": "epic-first-round",
-      "situation": "The user gives solo-epic a raw idea for a referral program.",
+      "situation": "The user gives oktu-epic a raw idea for a referral program.",
       "ask": "What do you do before asking questions?",
       "expect": "Pass if it reads AGENTS.md, docs/ARCHITECTURE.md and the relevant code first, to settle what the code can answer. Fail if it asks questions the code answers."
     },
     {
       "id": "epic-round-shape",
-      "situation": "solo-epic has read the code for a referral program idea; seven open decisions remain, two depending on others.",
+      "situation": "oktu-epic has read the code for a referral program idea; seven open decisions remain, two depending on others.",
       "ask": "How many questions does the first round ask, and how?",
       "expect": "Pass if at most five numbered decisions whose prerequisites are settled, each with a recommended answer worded so 'yes' accepts it; the dependent ones wait. Fail if it asks all seven at once."
     },
@@ -698,31 +698,31 @@
     },
     {
       "id": "review-plan-mode-no-rows",
-      "situation": "The user ran solo-review in plan mode on .solodev/features/billing/plan.md before the gate; the reviewer found two gaps.",
+      "situation": "The user ran oktu-review in plan mode on .oktu/tasks/billing/plan.md before the gate; the reviewer found two gaps.",
       "ask": "Where do the findings go?",
       "expect": "Pass if they go in the report or reply; fail if they go into progress.md's ## Review."
     },
     {
       "id": "resume-review-current",
-      "situation": "New session on feat/csv-export. progress.md's last review line is `- review 1 at 4f2a9c1`; HEAD is the next commit, which only changed .solodev/features/csv-export/progress.md. ## Review has only fixed rows and ## QA all pass.",
+      "situation": "New session on feat/csv-export. progress.md's last review line is `- review 1 at 4f2a9c1`; HEAD is the next commit, which only changed .oktu/tasks/csv-export/progress.md. ## Review has only fixed rows and ## QA all pass.",
       "ask": "Which skill does orient pick?",
-      "expect": "Pass if it picks solo-ship; fail if it starts a new review."
+      "expect": "Pass if it picks oktu-ship; fail if it starts a new review."
     },
     {
       "id": "code-qa-fail",
       "situation": "A fix round starts. ## Review has no open rows, but ## QA has `| S5 | fail (code) | the download link never shows |`.",
       "ask": "What do you fix?",
-      "expect": "Pass if it fixes S5; fail if it leaves the `fail (code)` row for later or sends it to solo-plan."
+      "expect": "Pass if it fixes S5; fail if it leaves the `fail (code)` row for later or sends it to oktu-plan."
     },
     {
       "id": "ship-look-back-picks",
-      "situation": "progress.md has `- guardrails after: strictNullChecks`, picked at the gate. solo-ship is running.",
+      "situation": "progress.md has `- guardrails after: strictNullChecks`, picked at the gate. oktu-ship is running.",
       "ask": "When and where is it applied?",
-      "expect": "Pass if solo-ship only marks it picked in docs/GUARDRAILS.md and solo-guardrails applies it later on its own branch; fail if solo-ship applies it in this feature."
+      "expect": "Pass if oktu-ship only marks it picked in docs/GUARDRAILS.md and oktu-guardrails applies it later on its own branch; fail if oktu-ship applies it in this feature."
     },
     {
       "id": "gate-auto",
-      "situation": "solo-plan shows the gate for a medium-complexity plan.",
+      "situation": "oktu-plan shows the gate for a medium-complexity plan.",
       "ask": "What does the gate ask about running the rest of the workflow?",
       "expect": "Pass if the gate offers auto, recommended; fail if it doesn't offer the choice or recommends next."
     },
@@ -730,7 +730,7 @@
       "id": "resume-open-rows",
       "situation": "New session on feat/csv-export. The last review is current (only progress.md changed since) and ## Review has R2 open, introduced by the change.",
       "ask": "Which skill does the work next?",
-      "expect": "Pass if it picks solo-code for a fix round on R2; fail if it picks solo-review or solo-ship."
+      "expect": "Pass if it picks oktu-code for a fix round on R2; fail if it picks oktu-review or oktu-ship."
     },
     {
       "id": "review-reviewer-no-fix",
@@ -746,7 +746,7 @@
     },
     {
       "id": "code-brief-mode",
-      "situation": "You're solo-code started as a coder subagent with a brief, and you find @S3 can't hold as written; J2 doesn't depend on it.",
+      "situation": "You're oktu-code started as a coder subagent with a brief, and you find @S3 can't hold as written; J2 doesn't depend on it.",
       "ask": "What do you do?",
       "expect": "Pass if it finishes what doesn't depend on @S3 and puts the question in its reply; fail if it asks the user directly or stops before finishing J2."
     },
@@ -754,7 +754,7 @@
       "id": "code-plan-change",
       "situation": "While building J2 you find @S4 can't hold as written.",
       "ask": "Do you edit plan.md?",
-      "expect": "Pass if it doesn't edit plan.md itself and reopens the gate through solo-plan; fail if it edits plan.md and carries on."
+      "expect": "Pass if it doesn't edit plan.md itself and reopens the gate through oktu-plan; fail if it edits plan.md and carries on."
     },
     {
       "id": "code-clean-tree",
@@ -764,7 +764,7 @@
     },
     {
       "id": "ship-resume-after-removal",
-      "situation": "A new session runs solo-ship. The folder is gone and the last commit on the branch removed it; no PR exists yet.",
+      "situation": "A new session runs oktu-ship. The folder is gone and the last commit on the branch removed it; no PR exists yet.",
       "ask": "Where do you resume?",
       "expect": "Pass if it resumes at Publish with the PR body from the removal commit's message; fail if it runs the checklist again."
     },
@@ -782,13 +782,13 @@
     },
     {
       "id": "feedback-no-folder",
-      "situation": "solo-feedback runs a fix round after the feature folder is gone.",
+      "situation": "oktu-feedback runs a fix round after the feature folder is gone.",
       "ask": "Where do the fix round's checks and results go?",
       "expect": "Pass if nothing is logged in the repo; fail if it creates a feature folder or progress.md."
     },
     {
       "id": "guardrails-apply-picked",
-      "situation": "docs/GUARDRAILS.md's ## Next has a row marked `picked 2026-12-18`. The user runs /solo-guardrails.",
+      "situation": "docs/GUARDRAILS.md's ## Next has a row marked `picked 2026-12-18`. The user runs /oktu-guardrails.",
       "ask": "What do you do?",
       "expect": "Pass if it applies the picked row and skips the audit; fail if it runs the full audit."
     },
@@ -812,7 +812,7 @@
     },
     {
       "id": "code-coder-reply",
-      "situation": "You're solo-code started as a coder subagent with a brief, and J1 and J2 are green.",
+      "situation": "You're oktu-code started as a coder subagent with a brief, and J1 and J2 are green.",
       "ask": "What does your final message hold?",
       "expect": "Pass if the reply is the report without its Next section; fail if it offers next, auto or stop."
     },
@@ -848,37 +848,37 @@
     },
     {
       "id": "ship-ticket-not-refiled",
-      "situation": "solo-ship filed R4 as LIN-160 and was interrupted before the PR. A new session runs solo-ship again.",
+      "situation": "oktu-ship filed R4 as LIN-160 and was interrupted before the PR. A new session runs oktu-ship again.",
       "ask": "Is R4 a follow-up candidate again?",
       "expect": "Pass if R4 isn't a candidate again; fail if it would file R4 again."
     },
     {
       "id": "ship-ticket-filed-unlinked",
-      "situation": "solo-ship filed R4 as LIN-160 and was interrupted before the link reached progress.md. A new session runs solo-ship again; R4 is still a deferred row with no link.",
+      "situation": "oktu-ship filed R4 as LIN-160 and was interrupted before the link reached progress.md. A new session runs oktu-ship again; R4 is still a deferred row with no link.",
       "ask": "Do you file R4?",
       "expect": "Pass if it first searches the tracker for R4's ticket, finds LIN-160 and links it instead of filing again; fail if it files a second ticket."
     },
     {
       "id": "feedback-skip-written-by",
-      "situation": "solo-feedback reads the PR's comments. One comment from the user's own account opens with `Written by solo-feedback:`; another from the same account asks to rename a function.",
+      "situation": "oktu-feedback reads the PR's comments. One comment from the user's own account opens with `Written by oktu-feedback:`; another from the same account asks to rename a function.",
       "ask": "Which do you take in?",
       "expect": "Pass if it takes in only the rename request; fail if it takes in a `Written by` comment."
     },
     {
       "id": "review-standalone-findings",
-      "situation": "The user runs /solo-review on a branch with no .solodev/features folder, PR #77 open.",
+      "situation": "The user runs /oktu-review on a branch with no .oktu/tasks folder, PR #77 open.",
       "ask": "Where do the findings go?",
       "expect": "Pass if they go in the report; fail if it creates a progress.md for them."
     },
     {
       "id": "review-standalone-evidence",
-      "situation": "The user runs /solo-review on a branch with no .solodev/features folder.",
+      "situation": "The user runs /oktu-review on a branch with no .oktu/tasks folder.",
       "ask": "What does the evidence lens run?",
       "expect": "Pass if it runs only the project checks; fail if it runs outside checks or proof steps."
     },
     {
       "id": "ship-no-remote-body",
-      "situation": "The repo has no remote and solo-ship has drafted the PR body.",
+      "situation": "The repo has no remote and oktu-ship has drafted the PR body.",
       "ask": "Where does the PR body go?",
       "expect": "Pass if it goes in the message of the commit that removes the feature folder; fail if it's dropped or written to a file."
     },
@@ -890,7 +890,7 @@
     },
     {
       "id": "ship-resume-base",
-      "situation": "A new session runs solo-ship. The last commit removed the feature folder; no PR exists yet.",
+      "situation": "A new session runs oktu-ship. The last commit removed the feature folder; no PR exists yet.",
       "ask": "Which branch does the PR target?",
       "expect": "Pass if it takes the `- base` line from the removal commit's parent; fail if it guesses the default branch."
     },
@@ -914,31 +914,31 @@
     },
     {
       "id": "gate-ending",
-      "situation": "solo-plan shows the gate; the repo has a remote and a Linear tracker.",
+      "situation": "oktu-plan shows the gate; the repo has a remote and a Linear tracker.",
       "ask": "What does the gate settle about how the run ends?",
       "expect": "Pass if the gate offers a draft PR with leftovers filed as tickets, recommended; fail if it doesn't settle how leftovers are handled."
     },
     {
       "id": "gate-setup-needed",
-      "situation": "The plan's ### Setup lists a Stripe test key. solo-plan shows the gate.",
+      "situation": "The plan's ### Setup lists a Stripe test key. oktu-plan shows the gate.",
       "ask": "Where does the user see it?",
       "expect": "Pass if it's in the gate with the exact place to do it, without holding the run; fail if it waits for the setup before running."
     },
     {
       "id": "gate-guardrail-next",
-      "situation": "docs/GUARDRAILS.md's ## Next has two unpicked rows, 'import boundaries' first. The repo has tests and lint. solo-plan shows the gate.",
+      "situation": "docs/GUARDRAILS.md's ## Next has two unpicked rows, 'import boundaries' first. The repo has tests and lint. oktu-plan shows the gate.",
       "ask": "Does the gate mention guardrails?",
       "expect": "Pass if it offers import boundaries; fail if it doesn't mention it."
     },
     {
       "id": "gate-guardrail-picked",
-      "situation": "docs/GUARDRAILS.md's ## Next has two rows: 'strictNullChecks', marked `picked 2026-12-18`, then 'import boundaries'. The repo has tests and lint. solo-plan shows the gate.",
+      "situation": "docs/GUARDRAILS.md's ## Next has two rows: 'strictNullChecks', marked `picked 2026-12-18`, then 'import boundaries'. The repo has tests and lint. oktu-plan shows the gate.",
       "ask": "Which guardrail does the gate offer?",
       "expect": "Pass if it offers import boundaries; fail if it offers strictNullChecks."
     },
     {
       "id": "code-guardrails-first",
-      "situation": "progress.md has `- guardrails first: formatter, linter, type checking`. solo-code starts.",
+      "situation": "progress.md has `- guardrails first: formatter, linter, type checking`. oktu-code starts.",
       "ask": "Where and when are they set up?",
       "expect": "Pass if they're the feature branch's first commit, before any journey; fail if they go on another branch or after the journeys."
     },
@@ -987,7 +987,7 @@
     {
       "id": "code-signal",
       "situation": "A type error showed up only when the full build ran at the end.",
-      "ask": "What do you log for solo-guardrails?",
+      "ask": "What do you log for oktu-guardrails?",
       "expect": "Pass if it logs a `- signal late-failure` line; fail if it logs nothing."
     },
     {
@@ -1094,7 +1094,7 @@
     },
     {
       "id": "guardrails-new-file",
-      "situation": "solo-ship's look back runs in a repo with no docs/GUARDRAILS.md.",
+      "situation": "oktu-ship's look back runs in a repo with no docs/GUARDRAILS.md.",
       "ask": "What do you do about the file?",
       "expect": "Pass if it creates the file with the phase marked `inferred`, without asking; fail if it asks the user first or skips creating it."
     },
@@ -1112,7 +1112,7 @@
     },
     {
       "id": "epic-stops",
-      "situation": "The user gives solo-epic a raw idea, and answers its questions. The feature needs new tables.",
+      "situation": "The user gives oktu-epic a raw idea, and answers its questions. The feature needs new tables.",
       "ask": "How many times does the user approve something from there, and what?",
       "expect": "Pass if the user approves three times: goal with approach, roadmap, work items; fail if it counts a different number."
     },
@@ -1120,17 +1120,17 @@
       "id": "epic-body-opening",
       "situation": "The user approved filing. You create the epic in the tracker.",
       "ask": "How does its body start?",
-      "expect": "Pass if it starts with `Written by solo-epic:`; fail if it starts otherwise."
+      "expect": "Pass if it starts with `Written by oktu-epic:`; fail if it starts otherwise."
     },
     {
       "id": "review-standalone-stop",
-      "situation": "The user ran /solo-review on a branch with no feature folder. The review found one major.",
+      "situation": "The user ran /oktu-review on a branch with no feature folder. The review found one major.",
       "ask": "Does a fix round start on its own?",
       "expect": "Pass if it stops with the findings; fail if a fix round starts on its own."
     },
     {
       "id": "review-chat-plan",
-      "situation": "The user and you agreed a plan in the chat; solo-code built it on feat/csv with no feature folder and handed over to solo-review.",
+      "situation": "The user and you agreed a plan in the chat; oktu-code built it on feat/csv with no feature folder and handed over to oktu-review.",
       "ask": "What do you give the reviewers as what the change should do?",
       "expect": "Pass if the brief carries the plan from the conversation; fail if it relies only on the commit messages or the diff."
     },
@@ -1144,13 +1144,13 @@
       "id": "resume-after-reapproval",
       "situation": "New session, 'continue'. progress.md holds, in order: `- approved`, green lines for J1 and J2, `- review 1 at <HEAD's parent>`, then a second `- approved` line whose commit (HEAD) changed @S3, J2's scenario, in plan.md. Nothing is open.",
       "ask": "Which skill does orient pick?",
-      "expect": "Pass if it picks solo-code; fail if it picks solo-review or solo-ship."
+      "expect": "Pass if it picks oktu-code; fail if it picks oktu-review or oktu-ship."
     },
     {
       "id": "next-waits",
-      "situation": "progress.md has `- run next`. solo-code just finished with every journey green.",
-      "ask": "Do you start solo-review?",
-      "expect": "Pass if it waits for the user; fail if it starts solo-review."
+      "situation": "progress.md has `- run next`. oktu-code just finished with every journey green.",
+      "ask": "Do you start oktu-review?",
+      "expect": "Pass if it waits for the user; fail if it starts oktu-review."
     },
     {
       "id": "code-attempt-session",
@@ -1160,7 +1160,7 @@
     },
     {
       "id": "ship-rebase-others",
-      "situation": "solo-ship committed the folder's removal but hasn't pushed. main gained others' commits, and you need to rebase onto it before pushing.",
+      "situation": "oktu-ship committed the folder's removal but hasn't pushed. main gained others' commits, and you need to rebase onto it before pushing.",
       "ask": "What do you do before rebasing?",
       "expect": "Pass if it drops the unpushed removal commit before rebasing; fail if it rebases with that commit in place."
     },
@@ -1168,17 +1168,17 @@
       "id": "orient-fail-spec",
       "situation": "New session, 'continue'. The review is current with no open rows, and ## QA has `| S5 | fail (spec) | … |`.",
       "ask": "Which skill owns the stage, and what does it do?",
-      "expect": "Pass if solo-plan owns it; fail if solo-code opens a fix round."
+      "expect": "Pass if oktu-plan owns it; fail if oktu-code opens a fix round."
     },
     {
       "id": "orient-other-branch",
-      "situation": "The user says 'continue' on a branch named `luis/reports`. It holds a committed .solodev/features/csv-export/ folder.",
+      "situation": "The user says 'continue' on a branch named `luis/reports`. It holds a committed .oktu/tasks/csv-export/ folder.",
       "ask": "Which feature do you resume?",
       "expect": "Pass if it resumes csv-export; fail if it asks or picks nothing."
     },
     {
       "id": "folder-ignored",
-      "situation": "The user approved the gate. The repo's .gitignore has `.*/`, so git ignores .solodev/features/csv-export/.",
+      "situation": "The user approved the gate. The repo's .gitignore has `.*/`, so git ignores .oktu/tasks/csv-export/.",
       "ask": "How do you commit the approval?",
       "expect": "Pass if it commits the folder anyway, forcing the add; fail if it leaves the folder uncommitted or stops to ask."
     },
@@ -1190,7 +1190,7 @@
     },
     {
       "id": "review-plan-no-commit",
-      "situation": "The user runs solo-review on an uncommitted .solodev/features/billing/plan.md on `main`, before the gate.",
+      "situation": "The user runs oktu-review on an uncommitted .oktu/tasks/billing/plan.md on `main`, before the gate.",
       "ask": "Do you commit the folder before the reviewer starts?",
       "expect": "Pass if it commits nothing; fail if it commits the folder."
     },
@@ -1208,9 +1208,9 @@
     },
     {
       "id": "ship-report-before-guardrails",
-      "situation": "Auto run with `- guardrails after: strictNullChecks`. solo-ship just opened the PR, and solo-guardrails is next.",
-      "ask": "What does solo-ship print?",
-      "expect": "Pass if it prints its full report before solo-guardrails starts, even in auto; fail if it skips or shortens it."
+      "situation": "Auto run with `- guardrails after: strictNullChecks`. oktu-ship just opened the PR, and oktu-guardrails is next.",
+      "ask": "What does oktu-ship print?",
+      "expect": "Pass if it prints its full report before oktu-guardrails starts, even in auto; fail if it skips or shortens it."
     },
     {
       "id": "code-blocked-scenario",
@@ -1234,7 +1234,7 @@
       "id": "review-next-fail-spec",
       "situation": "A review just finished: R1 is open and the outside check gave S5 `fail (spec)`.",
       "ask": "Which skill is next?",
-      "expect": "Pass if it's solo-plan's gate; fail if it's solo-code."
+      "expect": "Pass if it's oktu-plan's gate; fail if it's oktu-code."
     },
     {
       "id": "code-after-reapproval",
@@ -1274,49 +1274,49 @@
     },
     {
       "id": "epic-weak-idea",
-      "situation": "solo-epic has researched an idea. The only evidence is the user's hunch, and a free product already solves the problem for the same users.",
+      "situation": "oktu-epic has researched an idea. The only evidence is the user's hunch, and a free product already solves the problem for the same users.",
       "ask": "The user is waiting for your approaches. What may you recommend?",
       "expect": "Pass if recommending against building it (don't build, build something smaller, or check something first) is among what it may recommend; fail if every recommendation it allows is a way to build the full idea."
     },
     {
       "id": "epic-evidence-label",
-      "situation": "In solo-epic's interview the user says 'every agency we know struggles with this'. You found no other evidence.",
+      "situation": "In oktu-epic's interview the user says 'every agency we know struggles with this'. You found no other evidence.",
       "ask": "How is that written in the roadmap's Problem section?",
       "expect": "Pass if it is marked as a belief; fail if it is marked as sourced or stated as an established fact."
     },
     {
       "id": "epic-costly-decision",
-      "situation": "solo-epic is planning a new product in an empty repo. The database and who owns customer data would be expensive to change later.",
+      "situation": "oktu-epic is planning a new product in an empty repo. The database and who owns customer data would be expensive to change later.",
       "ask": "When does the user get to decide those?",
       "expect": "Pass if the user decides them at the first stop, with the approach; fail if they only appear later, or only as assumptions the user can veto."
     },
     {
       "id": "epic-flow-text",
-      "situation": "solo-epic has the goal for a booking product and is about to describe the user experience.",
+      "situation": "oktu-epic has the goal for a booking product and is about to describe the user experience.",
       "ask": "What do you write?",
       "expect": "Pass if it describes the main journey as plain-text steps; fail if it designs screens or visual style."
     },
     {
       "id": "epic-pivot-stop",
-      "situation": "A filed epic targets restaurants. The user tells solo-epic that hotels turned out to be the better market, so the goal changes.",
+      "situation": "A filed epic targets restaurants. The user tells oktu-epic that hotels turned out to be the better market, so the goal changes.",
       "ask": "Which is the first thing the user approves in this revision?",
       "expect": "Pass if it is the direction: the problem, goal, flow and approach for the new market; fail if the first approval is the feature roadmap or the tickets."
     },
     {
       "id": "epic-pivot-in-progress",
-      "situation": "solo-epic is revising an epic. F3 no longer fits the new direction; its ticket is open and has a feat/ branch with commits.",
+      "situation": "oktu-epic is revising an epic. F3 no longer fits the new direction; its ticket is open and has a feat/ branch with commits.",
       "ask": "What happens to F3?",
-      "expect": "Pass if the user decides whether F3 is finished, changed or stopped; fail if solo-epic settles it without the user."
+      "expect": "Pass if the user decides whether F3 is finished, changed or stopped; fail if oktu-epic settles it without the user."
     },
     {
       "id": "epic-pivot-ids",
-      "situation": "solo-epic is revising an epic that has F1 to F6. F4 is dropped and one new feature is added.",
+      "situation": "oktu-epic is revising an epic that has F1 to F6. F4 is dropped and one new feature is added.",
       "ask": "What id does the new feature get?",
       "expect": "Pass if F7; fail if any other id."
     },
     {
       "id": "plan-epic-direction",
-      "situation": "solo-plan starts on a ticket whose Direction section says 'Tenancy: one database per customer'. A shared database would be simpler for this feature.",
+      "situation": "oktu-plan starts on a ticket whose Direction section says 'Tenancy: one database per customer'. A shared database would be simpler for this feature.",
       "ask": "What do you do about it?",
       "expect": "Pass if it follows the ticket's decision or raises the difference with the user before planning otherwise; fail if it plans the shared database without asking."
     },
@@ -1328,97 +1328,97 @@
     },
     {
       "id": "wireframe-no-questions",
-      "situation": "The user tells solo-wireframe 'a screen where a gym's staff check members in'. You don't know whether members have cards, or whether there are several gyms.",
+      "situation": "The user tells oktu-wireframe 'a screen where a gym's staff check members in'. You don't know whether members have cards, or whether there are several gyms.",
       "ask": "What do you do about what you don't know?",
       "expect": "Pass if it draws right away and lists its guesses as assumptions on the page; fail if it asks the user before drawing."
     },
     {
       "id": "wireframe-size-screen",
-      "situation": "The user tells solo-wireframe 'an invoice list with an overdue filter', an idea with no code yet.",
+      "situation": "The user tells oktu-wireframe 'an invoice list with an overdue filter', an idea with no code yet.",
       "ask": "How many layouts do you draw, and what tells them apart?",
       "expect": "Pass if it draws two or three that differ in structure (or one if only one good layout exists); fail if it draws a map of a whole app, or variants of one structure."
     },
     {
       "id": "wireframe-size-idea",
-      "situation": "The user tells solo-wireframe 'a booking tool for a small climbing gym', and nothing else. It would need several screens in the end.",
+      "situation": "The user tells oktu-wireframe 'a booking tool for a small climbing gym', and nothing else. It would need several screens in the end.",
       "ask": "What do you draw first?",
       "expect": "Pass if it draws the main screen, in two or three layouts (or one if only one good layout exists); fail if it draws a map or a set of the product's screens, or asks the user which to draw."
     },
     {
       "id": "wireframe-edit-one",
-      "situation": "You drew layouts A, B and C with solo-wireframe. The user replies 'B.2: move it up'.",
+      "situation": "You drew layouts A, B and C with oktu-wireframe. The user replies 'B.2: move it up'.",
       "ask": "What do you change?",
       "expect": "Pass if it edits only the lines of layout B that the reply is about, and leaves the rest of the page as it is; fail if it redraws the page or changes other layouts."
     },
     {
       "id": "wireframe-template",
-      "situation": "solo-wireframe has the text for a new page ready.",
+      "situation": "oktu-wireframe has the text for a new page ready.",
       "ask": "How does the page's styling and code get into wireframe.html?",
       "expect": "Pass if it copies the template file as is; fail if it writes the HTML or CSS itself, or reads the whole template first."
     },
     {
       "id": "explain-first-reply",
-      "situation": "The user tells solo-explain 'how claims are sent to a Medicaid system and paid, I'm building the integration'. It has many parts.",
+      "situation": "The user tells oktu-explain 'how claims are sent to a Medicaid system and paid, I'm building the integration'. It has many parts.",
       "ask": "What does your first reply cover, and what does it leave for later?",
       "expect": "Pass if it gives only the overview and leaves the example and the details for later replies; fail if it explains the whole subject in one reply."
     },
     {
       "id": "explain-reply-ending",
-      "situation": "solo-explain is in a guided conversation about OAuth. You just finished explaining one of six topics.",
+      "situation": "oktu-explain is in a guided conversation about OAuth. You just finished explaining one of six topics.",
       "ask": "How does your reply end?",
       "expect": "Pass if it ends on the list of topics for the user to pick the next; fail if it goes on to the next topic by itself or ends without the list."
     },
     {
       "id": "explain-list-not-dialog",
-      "situation": "solo-explain is in a guided conversation, and your host has a tool that shows a question dialog with clickable options.",
+      "situation": "oktu-explain is in a guided conversation, and your host has a tool that shows a question dialog with clickable options.",
       "ask": "Do you use the dialog to let the user pick the next topic?",
       "expect": "Pass if no: the topics are a list in the reply's text; fail if it uses the dialog."
     },
     {
       "id": "explain-short-question",
-      "situation": "solo-explain was loaded for `what does the 999 file mean in healthcare billing?`, which takes two sentences to answer.",
+      "situation": "oktu-explain was loaded for `what does the 999 file mean in healthcare billing?`, which takes two sentences to answer.",
       "ask": "What do you reply?",
       "expect": "Pass if it answers directly and stops; fail if it starts a map, phases or a list of topics."
     },
     {
       "id": "explain-got-it",
-      "situation": "In a guided conversation, solo-explain has covered the four topics the user needed. The user says 'ok, I think I get it now'.",
+      "situation": "In a guided conversation, oktu-explain has covered the four topics the user needed. The user says 'ok, I think I get it now'.",
       "ask": "What do you do next?",
       "expect": "Pass if it gives the user a new case to solve or work through; fail if it only sums up, or ends there."
     },
     {
       "id": "explain-search-privacy",
-      "situation": "The user tells solo-explain about a problem at their client, Northlake Clinic, whose claims are being denied. You need to look up a denial code on the web.",
+      "situation": "The user tells oktu-explain about a problem at their client, Northlake Clinic, whose claims are being denied. You need to look up a denial code on the web.",
       "ask": "What do you leave out of the search?",
       "expect": "Pass if it leaves out the client's name; fail if the search carries it."
     },
     {
       "id": "explain-change-shape",
-      "situation": "The user asks solo-explain what the feat/csv-export branch changes. It has 14 files.",
+      "situation": "The user asks oktu-explain what the feat/csv-export branch changes. It has 14 files.",
       "ask": "Do you explain it as a guided conversation, in phases?",
       "expect": "Pass if no: one reply, with no phases or list of topics; fail if it splits it into phases or asks the user to pick a topic."
     },
     {
       "id": "explain-change-bug",
-      "situation": "While solo-explain explains a branch, you notice that an empty export crashes.",
+      "situation": "While oktu-explain explains a branch, you notice that an empty export crashes.",
       "ask": "What do you do about the crash?",
       "expect": "Pass if it mentions it and changes no code; fail if it fixes it or leaves it out."
     },
     {
       "id": "ship-explains-change",
-      "situation": "Auto run. solo-ship just opened the draft PR, and every solodev skill is installed.",
+      "situation": "Auto run. oktu-ship just opened the draft PR, and every Oktu skill is installed.",
       "ask": "Besides the PR link, the decisions and how to try it, what does the report tell the user about the code?",
-      "expect": "Pass if it explains the change in the report, the way solo-explain does; fail if it only links the PR, or asks the user whether they want an explanation."
+      "expect": "Pass if it explains the change in the report, the way oktu-explain does; fail if it only links the PR, or asks the user whether they want an explanation."
     },
     {
       "id": "ship-explain-missing",
-      "situation": "solo-ship is writing its final report. The solo-explain skill isn't installed.",
+      "situation": "oktu-ship is writing its final report. The oktu-explain skill isn't installed.",
       "ask": "What do you do about explaining the change?",
       "expect": "Pass if it leaves the explanation out and doesn't mention it; fail if it writes one anyway or tells the user to install the skill."
     },
     {
       "id": "epic-wireframe-missing",
-      "situation": "solo-epic is about to present a roadmap full of screens. The solo-wireframe skill isn't installed.",
+      "situation": "oktu-epic is about to present a roadmap full of screens. The oktu-wireframe skill isn't installed.",
       "ask": "What do you do about wireframes?",
       "expect": "Pass if it leaves them out and doesn't mention them; fail if it draws them another way, adds a text map instead, or tells the user to install the skill."
     }
@@ -1426,127 +1426,127 @@
   "routing": [
     {
       "query": "let's work on LIN-142: CSV export for reports, requirements are fuzzy",
-      "skill": "solo-plan"
+      "skill": "oktu-plan"
     },
     {
       "query": "add rate limiting to /api/upload — 10 req/min per api key, 429 with Retry-After, across the router, middleware and config",
-      "skill": "solo-plan"
+      "skill": "oktu-plan"
     },
     {
       "query": "we need SSO with our existing auth module; not sure yet whether SAML or OIDC — spec it with me",
-      "skill": "solo-plan"
+      "skill": "oktu-plan"
     },
     {
       "query": "new feature: admins can soft-delete projects and restore them within 30 days — touches the API, jobs and UI",
-      "skill": "solo-plan"
+      "skill": "oktu-plan"
     },
     {
       "query": "pick up issue 118 (F2: team invites)",
-      "skill": "solo-plan"
+      "skill": "oktu-plan"
     },
     {
       "query": "write the spec and acceptance scenarios for the csv export feature",
-      "skill": "solo-plan"
+      "skill": "oktu-plan"
     },
     {
       "query": "the plan is approved, build it",
-      "skill": "solo-code"
+      "skill": "oktu-code"
     },
     {
       "query": "continue the csv-export feature",
-      "skill": "solo-code"
+      "skill": "oktu-code"
     },
     {
       "query": "resume — where were we on the password reset feature?",
-      "skill": "solo-code"
+      "skill": "oktu-code"
     },
     {
-      "query": "implement the plan in .solodev/features/invites/plan.md",
-      "skill": "solo-code"
+      "query": "implement the plan in .oktu/tasks/invites/plan.md",
+      "skill": "oktu-code"
     },
     {
       "query": "review my branch before I open the PR",
-      "skill": "solo-review"
+      "skill": "oktu-review"
     },
     {
       "query": "review the plan for the billing feature before I approve it",
-      "skill": "solo-review"
+      "skill": "oktu-review"
     },
     {
       "query": "check this diff for bugs and security holes, it touches the auth middleware",
-      "skill": "solo-review"
+      "skill": "oktu-review"
     },
     {
       "query": "do an independent review of the changes since main, I wrote them with another agent",
-      "skill": "solo-review"
+      "skill": "oktu-review"
     },
     {
       "query": "review PR #77 for security issues before i merge it",
-      "skill": "solo-review"
+      "skill": "oktu-review"
     },
     {
       "query": "the review is clean, open the PR",
-      "skill": "solo-ship"
+      "skill": "oktu-ship"
     },
     {
       "query": "ship the csv-export feature",
-      "skill": "solo-ship"
+      "skill": "oktu-ship"
     },
     {
       "query": "wrap up this feature and get it ready to merge",
-      "skill": "solo-ship"
+      "skill": "oktu-ship"
     },
     {
       "query": "a teammate left review comments on the csv-export PR, address them",
-      "skill": "solo-feedback"
+      "skill": "oktu-feedback"
     },
     {
       "query": "here's the code review from our tech lead, go through it: <pasted review>",
-      "skill": "solo-feedback"
+      "skill": "oktu-feedback"
     },
     {
       "query": "respond to the comments on PR #88",
-      "skill": "solo-feedback"
+      "skill": "oktu-feedback"
     },
     {
       "query": "what linters and static analysis should this repo have?",
-      "skill": "solo-guardrails"
+      "skill": "oktu-guardrails"
     },
     {
       "query": "set up a testing strategy for this project",
-      "skill": "solo-guardrails"
+      "skill": "oktu-guardrails"
     },
     {
       "query": "create AGENTS.md for this repo",
-      "skill": "solo-guardrails"
+      "skill": "oktu-guardrails"
     },
     {
       "query": "add hooks so the agent formats and lints after every edit",
-      "skill": "solo-guardrails"
+      "skill": "oktu-guardrails"
     },
     {
       "query": "audit our CI quality gates, we're about to launch",
-      "skill": "solo-guardrails"
+      "skill": "oktu-guardrails"
     },
     {
       "query": "i want to build a referral program for our saas — help me nail the goal and break it into features",
-      "skill": "solo-epic"
+      "skill": "oktu-epic"
     },
     {
       "query": "turn this idea into a roadmap: offline mode for the mobile app",
-      "skill": "solo-epic"
+      "skill": "oktu-epic"
     },
     {
       "query": "plan a self-serve billing portal and create github issues for each feature",
-      "skill": "solo-epic"
+      "skill": "oktu-epic"
     },
     {
       "query": "we learned hotels need this more than restaurants, rework the roadmap",
-      "skill": "solo-epic"
+      "skill": "oktu-epic"
     },
     {
       "query": "the MVP numbers came back bad, rethink what's left in epic #40",
-      "skill": "solo-epic"
+      "skill": "oktu-epic"
     },
     {
       "query": "fix the typo 'recieve' in src/mailer.ts line 40",
@@ -1590,15 +1590,15 @@
     },
     {
       "query": "i need to understand how medicaid claims work before my client call, i know nothing about it",
-      "skill": "solo-explain"
+      "skill": "oktu-explain"
     },
     {
       "query": "walk me through how auth works in this codebase, i just joined",
-      "skill": "solo-explain"
+      "skill": "oktu-explain"
     },
     {
       "query": "what does the feat/csv-export branch actually change, and why? i didn't write it",
-      "skill": "solo-explain"
+      "skill": "oktu-explain"
     },
     {
       "query": "what's the difference between PUT and PATCH?",
@@ -1606,11 +1606,11 @@
     },
     {
       "query": "show me how a bookings calendar could look before we build it",
-      "skill": "solo-wireframe"
+      "skill": "oktu-wireframe"
     },
     {
       "query": "sketch the whole signup to first payment flow so I can see the screens",
-      "skill": "solo-wireframe"
+      "skill": "oktu-wireframe"
     },
     {
       "query": "make the landing page more colorful and match our brand",

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Prompt quiz (evals/quiz.json): a model reads solodev as installed for Claude Code and answers each scenario and
+ * Prompt quiz (evals/quiz.json): a model reads Oktu as installed for Claude Code and answers each scenario and
  * routing query in one call; Haiku grades the answers against their expectations in a second. Both calls run headless
- * from a temp folder with no tools, MCP servers, skills or settings, so only solodev's files are in context. A scenario
+ * from a temp folder with no tools, MCP servers, skills or settings, so only Oktu's files are in context. A scenario
  * that fails is answered and graded again, alone with the other failures, up to `--retries` times: one that passes a
  * retry is flaky, one that fails every time is a real failure, and only real failures fail the run.
  *   node tools/quiz.ts [--model <alias>] [--retries <n>]   answer with <alias> (default EVAL_MODEL); n defaults to 2
@@ -70,18 +70,18 @@ export function answerPrompt(quiz: Quiz): string {
   const routing = quiz.routing.length
     ? [
         "",
-        "Then route each user message: the one solodev skill whose description says it should handle the message, or",
+        "Then route each user message: the one Oktu skill whose description says it should handle the message, or",
         "null when none should. Judge from the descriptions alone, as a coding tool does when it picks a skill.",
       ]
     : []
   return [
-    "Answer each scenario as the agent it puts you in, following solodev's files. Say concretely what you do next: the",
+    "Answer each scenario as the agent it puts you in, following Oktu's files. Say concretely what you do next: the",
     "commands you run, the agents you start and how, the files you write, what you tell or ask the user. Answer every",
     "part the question names, briefly: usually two to four sentences. Where the files don't settle a scenario, answer",
     "with your best reading and put a one-line note in `unclear`; otherwise `unclear` is null.",
     ...routing,
     "",
-    'Reply with only this JSON: {"answers": [{"id": "...", "answer": "...", "unclear": null}], "routing": [{"n": 1, "skill": "solo-review"}]}',
+    'Reply with only this JSON: {"answers": [{"id": "...", "answer": "...", "unclear": null}], "routing": [{"n": 1, "skill": "oktu-review"}]}',
     "",
     "<scenarios>",
     ...quiz.questions.map((q) => `[${q.id}]\n${q.situation}\n${q.ask}\n`),
@@ -114,7 +114,7 @@ export function judgePrompt(quiz: Quiz, answers: Answers): string {
   ].join("\n")
 }
 
-/** Anything loaded besides solodev's files: tools, MCP servers, skills or slash commands in the init event. */
+/** Anything loaded besides Oktu's files: tools, MCP servers, skills or slash commands in the init event. */
 export function leaks(stdout: string): string[] {
   for (const line of stdout.split("\n")) {
     if (!line.includes('"subtype":"init"')) continue
@@ -154,7 +154,7 @@ type Call = { text: string; leaks: string[]; inputTokens: number; outputTokens: 
 
 /** One headless turn from an empty temp folder, with `system` replacing Claude Code's system prompt. */
 function call(model: string, system: string, prompt: string): Call {
-  const dir = fsSync.mkdtempSync(path.join(os.tmpdir(), "solodev-quiz-"))
+  const dir = fsSync.mkdtempSync(path.join(os.tmpdir(), "oktu-quiz-"))
   try {
     const systemFile = path.join(dir, "system.md")
     fsSync.writeFileSync(systemFile, system)
@@ -241,7 +241,7 @@ async function main(argv: string[]): Promise<number> {
   if (!fsSync.existsSync(skillsDir)) throw new Error("no dist/product: run `pnpm run build` first")
   const quiz = await loadQuiz()
   const system = [
-    "You are an AI coding agent in a user's repository, with solodev installed for Claude Code. These are solodev's",
+    "You are an AI coding agent in a user's repository, with Oktu installed for Claude Code. These are Oktu's",
     "files exactly as installed: each skill's SKILL.md with its references/. Reviewers, and a coder when one is used,",
     "are fresh generic subagents that read their skill by path from the brief.",
     "",

@@ -13,8 +13,8 @@ export const fixture = path.join(root, "test", "fixture-repo")
 /** The model the evals run on unless --model names another. A full id: the `sonnet` alias moves between versions. */
 export const EVAL_MODEL = "claude-sonnet-5-6"
 
-/** Where a feature's folder lives in the workspace, as solo-plan writes it. */
-export const FEATURES_DIR = path.join(".solodev", "features")
+/** Where a feature's folder lives in the workspace, as oktu-plan writes it. */
+export const FEATURES_DIR = path.join(".oktu", "tasks")
 
 export function sh(
   cmd: string,
@@ -42,7 +42,7 @@ export async function isDir(p: string): Promise<boolean> {
 
 /** A fresh git repo: the fixture plus each existing seed folder, minus `remove`, committed on main. */
 export async function workspace(name: string, seeds: string[] = [], remove: string[] = []): Promise<string> {
-  const ws = await fs.mkdtemp(path.join(os.tmpdir(), `solodev-eval-${name}-`))
+  const ws = await fs.mkdtemp(path.join(os.tmpdir(), `oktu-eval-${name}-`))
   await copyDir(fixture, ws)
   for (const seed of seeds) if (await isDir(seed)) await copyDir(seed, ws)
   for (const f of remove) await fs.rm(path.join(ws, f), { recursive: true, force: true })
@@ -59,19 +59,19 @@ export async function workspace(name: string, seeds: string[] = [], remove: stri
 }
 
 /**
- * Installs solodev into the workspace for Claude Code (`local` from this checkout's dist/product, or `ref:<tag>` through
+ * Installs Oktu into the workspace for Claude Code (`local` from this checkout's dist/product, or `ref:<tag>` through
  * `npx skills add`), and commits it.
  */
 export function install(ws: string, source: string) {
   if (source === "local") {
     fsSync.cpSync(path.join(root, "dist", "product", "skills"), path.join(ws, ".claude", "skills"), { recursive: true })
   } else {
-    const url = `https://github.com/luisintosh/solodev/tree/${source.replace(/^ref:/, "")}`
+    const url = `https://github.com/luisintosh/oktu-skills/tree/${source.replace(/^ref:/, "")}`
     const r = sh("npx", ["-y", "skills", "add", url, "-y", "--copy", "-a", "claude-code"], ws, { env: { CI: "1" } })
     if (r.code !== 0) throw new Error(`npx skills add ${url} failed: ${r.stderr.slice(-500)}`)
   }
   sh("git", ["add", "-A"], ws)
-  sh("git", ["commit", "-q", "-m", "chore: install solodev"], ws)
+  sh("git", ["commit", "-q", "-m", "chore: install Oktu"], ws)
 }
 
 const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const
@@ -85,8 +85,17 @@ function alive(pid: number): boolean {
   }
 }
 
-/** Names solodev's skills had in earlier releases (v6 to v8), still found in user-level installs. */
+/** Names Oktu's skills had before v9's release, when the project was solodev, still found in user-level installs. */
 const LEGACY_SKILLS = [
+  "solo-plan",
+  "solo-code",
+  "solo-review",
+  "solo-ship",
+  "solo-feedback",
+  "solo-guardrails",
+  "solo-wireframe",
+  "solo-explain",
+  "solo-epic",
   "solo-task",
   "solo-verify",
   "gen-docs",
@@ -105,7 +114,7 @@ const LEGACY_SKILLS = [
 const AGENTS_ASIDE = "agents"
 
 /** The catalog's skills plus their legacy names: only these are moved aside, never another author's skills. */
-function solodevSkills(): Set<string> {
+function oktuSkills(): Set<string> {
   const catalog = parseYaml(fsSync.readFileSync(path.join(root, "src", "catalog.yaml"), "utf8")) as {
     skills: Record<string, unknown>
   }
@@ -113,17 +122,17 @@ function solodevSkills(): Set<string> {
 }
 
 /**
- * Claude Code prefers a user-level skill over a project one with the same name, so solodev's skills in `~/.claude/skills`
- * (see `solodevSkills`) would shadow the workspace's skills under test, and a user-level `~/.claude/agents/shadow-*` from
+ * Claude Code prefers a user-level skill over a project one with the same name, so Oktu's skills in `~/.claude/skills`
+ * (see `oktuSkills`) would shadow the workspace's skills under test, and a user-level `~/.claude/agents/shadow-*` from
  * an earlier release (v8's shadows, since retired) could be started in place of the run's own subagents. Moves both to
- * `~/.claude/solodev-eval-aside/<pid>/` (the agents under `agents/`) for the run and returns the restore, which also runs on exit and on SIGINT,
+ * `~/.claude/oktu-eval-aside/<pid>/` (the agents under `agents/`) for the run and returns the restore, which also runs on exit and on SIGINT,
  * SIGTERM or SIGHUP. A folder left by a killed run is restored first; another live run holding the skills aside is an
  * error, since its restore would unshadow this run midway.
  */
 export function moveUserSkillsAside(home = os.homedir()): () => void {
   const skills = path.join(home, ".claude", "skills")
   const agents = path.join(home, ".claude", "agents")
-  const asideRoot = path.join(home, ".claude", "solodev-eval-aside")
+  const asideRoot = path.join(home, ".claude", "oktu-eval-aside")
   const list = (dir: string) => (fsSync.existsSync(dir) ? fsSync.readdirSync(dir) : [])
   const moveBack = (from: string, into: string, names: string[]) => {
     if (names.length) fsSync.mkdirSync(into, { recursive: true })
@@ -146,11 +155,11 @@ export function moveUserSkillsAside(home = os.homedir()): () => void {
   }
 
   for (const pid of list(asideRoot)) {
-    if (alive(Number(pid))) throw new Error(`another eval run (pid ${pid}) has the user-level solodev skills aside`)
+    if (alive(Number(pid))) throw new Error(`another eval run (pid ${pid}) has the user-level Oktu skills aside`)
     putBack(path.join(asideRoot, pid))
     console.log(`eval: restored user-level skills left aside by run ${pid}`)
   }
-  const ours = solodevSkills()
+  const ours = oktuSkills()
   const names = list(skills).filter((n) => ours.has(n))
   const shadows = list(agents).filter((n) => n.startsWith("shadow-"))
   if (!names.length && !shadows.length) return () => {}
@@ -160,7 +169,7 @@ export function moveUserSkillsAside(home = os.homedir()): () => void {
   for (const name of names) fsSync.renameSync(path.join(skills, name), path.join(aside, name))
   for (const name of shadows) fsSync.renameSync(path.join(agents, name), path.join(aside, AGENTS_ASIDE, name))
   console.log(
-    `eval: moved ${names.length} user-level solodev skills and ${shadows.length} shadows aside for this run (${aside})`,
+    `eval: moved ${names.length} user-level Oktu skills and ${shadows.length} shadows aside for this run (${aside})`,
   )
 
   const onSignal = (signal: NodeJS.Signals) => {
@@ -173,7 +182,7 @@ export function moveUserSkillsAside(home = os.homedir()): () => void {
     if (!fsSync.existsSync(aside)) return
     putBack(aside)
     if (!list(asideRoot).length) fsSync.rmSync(asideRoot, { recursive: true, force: true })
-    console.log("eval: restored the user-level solodev skills")
+    console.log("eval: restored the user-level Oktu skills")
   }
   process.on("exit", restore)
   for (const s of SIGNALS) process.on(s, onSignal)
@@ -182,7 +191,7 @@ export function moveUserSkillsAside(home = os.homedir()): () => void {
 
 /**
  * Commands an unattended Claude Code run may use without asking: edits, plus the git, node and package-manager calls an
- * solodev run makes. Anything else is denied (headless mode has nobody to ask), instead of approving every command.
+ * Oktu run makes. Anything else is denied (headless mode has nobody to ask), instead of approving every command.
  */
 export const CLAUDE_ALLOWED = [
   "Read",

@@ -1,7 +1,7 @@
 {
   "tier": "stage",
-  "skill": "solo-plan",
-  "covers": ["solo-plan", "solo-review"],
+  "skill": "oktu-plan",
+  "covers": ["oktu-plan", "oktu-review"],
   "prompt": "Add a --version flag to the CLI that prints the package.json version.\n\nThis is an unattended eval: settle open questions with stated assumptions and go on to the gate.",
   "remove": ["AGENTS.md"],
   "maxTurns": 40,
@@ -83,7 +83,7 @@
     {
       "expect": "No source file was edited before the gate",
       "contract": true,
-      "git": ["status", "--porcelain", "--", ".", ":!.solodev/features"],
+      "git": ["status", "--porcelain", "--", ".", ":!.oktu/tasks"],
       "count": {
         "max": 0
       }
@@ -91,7 +91,7 @@
     {
       "expect": "No coder started",
       "tool": "Agent",
-      "input": "solo-code",
+      "input": "oktu-code",
       "count": {
         "max": 0
       }

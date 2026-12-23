@@ -23,21 +23,21 @@ assert_eq() {
   if [[ "$1" == "$2" ]]; then ok "$3"; else bad "$3 (expected [$2], got [$1])"; fi
 }
 
-SKILLS=(solo-plan solo-code solo-review solo-ship solo-feedback solo-guardrails solo-wireframe solo-explain solo-epic)
+SKILLS=(oktu-plan oktu-code oktu-review oktu-ship oktu-feedback oktu-guardrails oktu-wireframe oktu-explain oktu-epic)
 
-# 0. build output: the product holds the skills, README.md, LICENSE and assets/, and the skills are Markdown only
+# 0. build output: the product holds the skills, README.md and LICENSE, and the skills are Markdown only
 (cd "$REPO_ROOT" && pnpm run build >/dev/null)
-assert_eq "$(find "$PRODUCT" -mindepth 1 -maxdepth 1 -exec basename {} \; | LC_ALL=C sort | tr '\n' ' ')" "LICENSE README.md assets skills " "dist/product holds only what master ships"
+assert_eq "$(find "$PRODUCT" -mindepth 1 -maxdepth 1 -exec basename {} \; | LC_ALL=C sort | tr '\n' ' ')" "LICENSE README.md skills " "dist/product holds only what master ships"
 assert_eq "$(find "${PRODUCT}/skills" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | LC_ALL=C sort | tr '\n' ' ')" "$(printf '%s\n' "${SKILLS[@]}" | LC_ALL=C sort | tr '\n' ' ')" "exactly the nine skills are built"
 for skill in "${SKILLS[@]}"; do
   assert_file_exists "${PRODUCT}/skills/${skill}/SKILL.md" "${skill} skill built"
 done
 assert_eq "$(find "${PRODUCT}/skills" -type f ! -name '*.md' | wc -l | tr -d ' ')" "0" "skills bundle no script"
 if grep -rq '^model:' "${PRODUCT}/skills"; then bad "skills carry no model"; else ok "skills carry no model"; fi
-if grep -rqE 'solodev(-cli)?(\.mjs)? (probe|status|check|approve|proof|init)' "${PRODUCT}/skills"; then
-  bad "no skill calls the retired solodev CLI"
+if grep -rqiE 'solodev|solo-' "${PRODUCT}/skills"; then
+  bad "no skill uses the old solodev or solo- names"
 else
-  ok "no skill calls the retired solodev CLI"
+  ok "no skill uses the old solodev or solo- names"
 fi
 
 # 1. every skill links only references it ships

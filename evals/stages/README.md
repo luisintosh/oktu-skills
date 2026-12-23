@@ -4,22 +4,22 @@ Each stage tests one step of a skill. It starts from a prepared repo and feature
 the agent's turns, and is graded by scripts that read git, the feature folder and the transcript. A stage costs a few
 turns, not a full run. The cheaper prompt quiz is `evals/quiz.json` (see CONTRIBUTING.md).
 
-| Path                 | Holds                                                                                       |
-| -------------------- | ------------------------------------------------------------------------------------------- |
-| `<id>/stage.json`    | the prompt, the skill, its tier, the turn cap, the setup and the checks                     |
-| `<id>/seed/`         | files laid over the fixture before its first commit (optional)                              |
-| `<id>/feature/`      | the feature folder the stage starts with: plan.md, progress.md (optional)                   |
-| `<id>/code/`         | files committed on the branch after the approval (optional)                                 |
-| `<id>/fix/`          | files committed on top of `code/` as a fix round, for a re-review (optional)                |
-| `<id>/bin/`          | stubs put first on the agent's PATH, such as a fake `gh` (optional)                         |
-| `<id>/wireframe.txt` | the text of a solo-wireframe page, written as `wireframe.html` with its template (optional) |
-| `results/<id>.jsonl` | one line per run: model, checks passed, turns, wall time, tokens, failed expectations       |
+| Path                 | Holds                                                                                        |
+| -------------------- | -------------------------------------------------------------------------------------------- |
+| `<id>/stage.json`    | the prompt, the skill, its tier, the turn cap, the setup and the checks                      |
+| `<id>/seed/`         | files laid over the fixture before its first commit (optional)                               |
+| `<id>/feature/`      | the feature folder the stage starts with: plan.md, progress.md (optional)                    |
+| `<id>/code/`         | files committed on the branch after the approval (optional)                                  |
+| `<id>/fix/`          | files committed on top of `code/` as a fix round, for a re-review (optional)                 |
+| `<id>/bin/`          | stubs put first on the agent's PATH, such as a fake `gh` (optional)                          |
+| `<id>/wireframe.txt` | the text of an oktu-wireframe page, written as `wireframe.html` with its template (optional) |
+| `results/<id>.jsonl` | one line per run: model, checks passed, turns, wall time, tokens, failed expectations        |
 
-Setup builds the fixture with `seed/`, installs solodev's skills from `dist/`, runs `npm ci` when `npm` is set, cuts
-`branch`, copies `feature/` to `.solodev/features/<slug>/`, and when `approve` is set appends an `- approved` line and
-commits the folder (the gate). It then commits `code/`, logging a red and a green `- proof` line per journey and a
-`- try` line the way solo-code does, and then `fix/`. When `start` is set, the feature folder has to show that stage
-(plan, code, review, ship), read the way the skills' orient step reads it, before the agent starts.
+Setup builds the fixture with `seed/`, installs Oktu's skills from `dist/`, runs `npm ci` when `npm` is set, cuts
+`branch`, copies `feature/` to `.oktu/tasks/<slug>/`, and when `approve` is set appends an `- approved` line and commits
+the folder (the gate). It then commits `code/`, logging a red and a green `- proof` line per journey and a `- try` line
+the way oktu-code does, and then `fix/`. When `start` is set, the feature folder has to show that stage (plan, code,
+review, ship), read the way the skills' orient step reads it, before the agent starts.
 
 ```bash
 pnpm run eval:validate                  # no agents: every stage's starting point holds (also in CI)

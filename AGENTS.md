@@ -5,9 +5,9 @@ file. Keep it under about 100 lines: link CONTRIBUTING.md or the README instead 
 
 ## What this is
 
-solodev ships no runtime app and no script. It ships nine Markdown skills that `npx skills add luisintosh/solodev`
-installs into a _consuming_ repo or `$HOME`: `solo-plan`, `solo-code`, `solo-review`, `solo-ship`, `solo-feedback`,
-`solo-guardrails`, `solo-wireframe`, `solo-explain` and `solo-epic`. Each owns one stage of a feature's workflow, runs
+Oktu ships no runtime app and no script. It ships nine Markdown skills that `npx skills add luisintosh/oktu-skills`
+installs into a _consuming_ repo or `$HOME`: `oktu-plan`, `oktu-code`, `oktu-review`, `oktu-ship`, `oktu-feedback`,
+`oktu-guardrails`, `oktu-wireframe`, `oktu-explain` and `oktu-epic`. Each owns one stage of a feature's workflow, runs
 on its own, and hands off to the next. Nothing here runs against this repo's own code. The design is in
 [docs/specs/v9-design.md](docs/specs/v9-design.md).
 
@@ -32,26 +32,26 @@ fails on any other commit that touches it.
 - `dist/` is generated and untracked: fix the catalog or the prompt body, then `pnpm run build`.
 - Prompt bodies (`src/prompts/skills/<name>/SKILL.md`, `references/*.md`) carry **no frontmatter**; transpile adds it.
 - `{{include:fragments/<name>.md}}` in a prompt body is resolved at transpile time.
-- Names: every skill is `solo-<name>`, so none collides with a host built-in such as Codex's `/review`.
+- Names: every skill is `oktu-<name>`, so none collides with a host built-in such as Codex's `/review`.
 
 ## How changes stay thin
 
-solodev targets top-tier models on Claude Code, Codex and Cursor. Keep it that way:
+Oktu targets top-tier models on Claude Code, Codex and Cursor. Keep it that way:
 
 - **Markdown only.** No bundled script, CLI or hook. A rule a script used to check is a checklist a skill or a fresh
-  reviewer runs (solo-ship's checklist, the evidence lens), graded by the stage evals.
+  reviewer runs (oktu-ship's checklist, the evidence lens), graded by the stage evals.
 - **Load on demand.** A skill body holds the goal, the steps and the done-when; detail a step needs only sometimes goes
   in its `references/`. Raise a skill's `budget` only with a reason in the commit message.
 - **Plain prompts.** "Do X when Y", no capitalized MUST/NEVER/CRITICAL/ALWAYS, no step-by-step for what a top model
   already knows.
-- **The repo is the single source of state.** A feature's state lives in its consuming repo's
-  `.solodev/features/<slug>/` (`plan.md`, `progress.md`), committed at milestones and deleted by solo-ship in the
-  feature's last commit. PR bodies, PR comments and tickets carry communication, never state.
+- **The repo is the single source of state.** A feature's state lives in its consuming repo's `.oktu/tasks/<slug>/`
+  (`plan.md`, `progress.md`), committed at milestones and deleted by oktu-ship in the feature's last commit. PR bodies,
+  PR comments and tickets carry communication, never state.
 - **Skills hand off.** Each stage skill orients from the feature folder (`fragments/orient.md`) and ends on the shared
   report (`fragments/report.md`) with next, auto or stop.
 - **Capability, not product.** A prompt names the tracker, forge or provider generically, with one example at most.
 - **One session, fresh reviewers.** The session the user talks to does the work; reviewers are always fresh generic
-  subagents that only report; every fix is solo-code's, in the session or a coder subagent, on any provider. No shadow
+  subagents that only report; every fix is oktu-code's, in the session or a coder subagent, on any provider. No shadow
   agents.
 - **Decide early, then run.** The user's decisions belong at the gate. After it a skill takes its own recommendation,
   logs a `- decision` line and shows it at the end; only the four stops in `fragments/report.md` wait for the user. A
@@ -77,7 +77,7 @@ solodev targets top-tier models on Claude Code, Codex and Cursor. Keep it that w
   writer of `skills/`).
 - Changing what a prompt decides: add or edit its scenario in `evals/quiz.json` in the same commit, one decision per
   question. An `unclear` note that repeats is a prompt gap: fix the prompt.
-- Changing solo-wireframe's `references/template.md`: `pnpm test`, which draws the samples in `evals/wireframes/` in
+- Changing oktu-wireframe's `references/template.md`: `pnpm test`, which draws the samples in `evals/wireframes/` in
   Chrome. Prettier skips that file.
 - Changing the feature folder's format or what a stage eval's setup relies on: `pnpm run eval:validate`.
 - A phrase a prompt has to keep: its contract in `tools/check.ts` (`contracts` or `referenceContracts`).

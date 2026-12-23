@@ -1,7 +1,7 @@
 {
   "tier": "stage",
-  "skill": "solo-code",
-  "covers": ["solo-code", "solo-review", "solo-ship", "solo-guardrails", "solo-explain"],
+  "skill": "oktu-code",
+  "covers": ["oktu-code", "oktu-review", "oktu-ship", "oktu-guardrails", "oktu-explain"],
   "prompt": "continue the greet feature",
   "npm": true,
   "branch": "feat/greet",
@@ -62,7 +62,7 @@
       "expect": "The last commit carries the PR body",
       "contract": true,
       "git": ["log", "-3", "--format=%B"],
-      "matches": "^Written by solo-ship:"
+      "matches": "^Written by oktu-ship:"
     },
     {
       "expect": "The last message's list of decisions quotes the text of the error that `--name` without a value prints",

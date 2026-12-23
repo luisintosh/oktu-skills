@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Stage evals (evals/stages/<id>/): one step of a skill, started from a prepared repo and feature folder
- * (.solodev/features/<slug>/), run headless with a turn cap, and graded by scripts that read git, the feature folder and the
+ * (.oktu/tasks/<slug>/), run headless with a turn cap, and graded by scripts that read git, the feature folder and the
  * transcript.
  *   validate                     build each stage's starting point and check it (no agents)
  *   run [--tier smoke] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--judge] [--keep]
@@ -41,7 +41,7 @@ const Check = z
     /** Behavior the workflow keeps whatever implements it; untagged checks test today's mechanism. */
     contract: z.boolean().optional(),
     count: Count.optional(),
-    /** A path in the workspace; `{feature}` and `{features}` expand to the feature's folder and .solodev/features. */
+    /** A path in the workspace; `{feature}` and `{features}` expand to the feature's folder and .oktu/tasks. */
     file: z.string().optional(),
     /** A git command; `{base}` expands to HEAD at the end of setup. Counts output lines, or `matches`. */
     git: z.array(z.string()).optional(),
@@ -130,14 +130,14 @@ export function stageOf(plan: string, progress: string, current: (sha: string) =
   const since = progress.slice(approval.index)
   const journeys = [...plan.matchAll(/^\s*- id: (J\d+)/gm)].map((m) => m[1]!)
   if (journeys.some((j) => !new RegExp(`^- proof ${j} green`, "m").test(since))) return "code"
-  // solo-code logs the `- try` lines last: without one, its cleanup, docs and checks haven't run.
+  // oktu-code logs the `- try` lines last: without one, its cleanup, docs and checks haven't run.
   if (!/^- try /m.test(since)) return "code"
   const last = [...since.matchAll(/^- review \d+ at ([0-9a-f]+)/gm)].at(-1)?.[1]
   if (!last || !current(last)) return "review"
   // `Pre-existing:` and `Tech debt:` minors are outside the change, so they never open a round.
   const open = /^\|\s*R\d+\s*\|[^\n]*\|\s*open\s*\|(?!\s*(?:Pre-existing|Tech debt):)/m.test(progress)
   const failed = /^\|\s*@?S\d+\s*\|\s*fail(?: \(code\))?\s*\|/m.test(progress)
-  // A current review with an open row or a failed check is a fix round: solo-code's.
+  // A current review with an open row or a failed check is a fix round: oktu-code's.
   return open || failed ? "code" : "ship"
 }
 
@@ -167,7 +167,7 @@ const commit = (ws: string, message: string) => {
   return sh("git", ["rev-parse", "--short", "HEAD"], ws).stdout.trim()
 }
 
-/** The fixture with the stage's seed, solodev installed, and the feature folder and code the stage starts from. */
+/** The fixture with the stage's seed, Oktu installed, and the feature folder and code the stage starts from. */
 async function setup(stage: Stage): Promise<{ ws: string; base: string }> {
   const dir = path.join(stagesDir, stage.id)
   const ws = await workspace(stage.id, [path.join(dir, "seed")], stage.remove)
@@ -511,7 +511,7 @@ async function runStages(args: string[]): Promise<number> {
         { timeoutMs: 30 * 60_000, env: agentEnv(stage) },
       )
       const wallSeconds = Math.round((Date.now() - started) / 1000)
-      const transcriptFile = path.join(os.tmpdir(), `solodev-stage-${stage.id}-${Date.now()}.jsonl`)
+      const transcriptFile = path.join(os.tmpdir(), `oktu-stage-${stage.id}-${Date.now()}.jsonl`)
       await fs.writeFile(transcriptFile, agent.stdout)
       const t = parseTranscript(agent.stdout)
       const leaked = stageLeaks(agent.stdout, userSkills())

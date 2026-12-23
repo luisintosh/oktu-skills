@@ -7,43 +7,43 @@ import { moveUserSkillsAside, usage } from "./eval-lib.ts"
 describe("moveUserSkillsAside", () => {
   let home: string
   const skills = () => path.join(home, ".claude", "skills")
-  const asideRoot = () => path.join(home, ".claude", "solodev-eval-aside")
+  const asideRoot = () => path.join(home, ".claude", "oktu-eval-aside")
   const ls = (dir: string) => fs.readdir(dir).catch(() => [] as string[])
   const skill = (dir: string, name: string) =>
     fs.mkdir(path.join(dir, name), { recursive: true }).then(() => fs.writeFile(path.join(dir, name, "SKILL.md"), name))
 
   beforeEach(async () => {
-    home = await fs.mkdtemp(path.join(os.tmpdir(), "solodev-aside-"))
+    home = await fs.mkdtemp(path.join(os.tmpdir(), "oktu-aside-"))
   })
   afterEach(async () => {
     await fs.rm(home, { recursive: true, force: true })
   })
 
-  it("moves only solodev's skills aside and puts them back", async () => {
-    await skill(skills(), "solo-plan")
+  it("moves only Oktu's skills aside and puts them back", async () => {
+    await skill(skills(), "oktu-plan")
     await skill(skills(), "solo-task")
-    await skill(skills(), "solo-epic")
+    await skill(skills(), "oktu-epic")
     await skill(skills(), "solodev-mission")
-    await skill(skills(), "solo-leveling")
+    await skill(skills(), "oktu-notes")
     await skill(skills(), "other")
     const restore = moveUserSkillsAside(home)
-    expect((await ls(skills())).sort()).toEqual(["other", "solo-leveling"])
+    expect((await ls(skills())).sort()).toEqual(["oktu-notes", "other"])
     expect((await ls(path.join(asideRoot(), String(process.pid)))).sort()).toEqual([
-      "solo-epic",
-      "solo-plan",
+      "oktu-epic",
+      "oktu-plan",
       "solo-task",
       "solodev-mission",
     ])
     restore()
     expect((await ls(skills())).sort()).toEqual([
+      "oktu-epic",
+      "oktu-notes",
+      "oktu-plan",
       "other",
-      "solo-epic",
-      "solo-leveling",
-      "solo-plan",
       "solo-task",
       "solodev-mission",
     ])
-    expect(await fs.readFile(path.join(skills(), "solo-plan", "SKILL.md"), "utf8")).toBe("solo-plan")
+    expect(await fs.readFile(path.join(skills(), "oktu-plan", "SKILL.md"), "utf8")).toBe("oktu-plan")
     expect(await ls(asideRoot())).toEqual([])
     restore()
     expect((await ls(skills())).length).toBe(6)
@@ -63,7 +63,7 @@ describe("moveUserSkillsAside", () => {
     expect(await ls(asideRoot())).toEqual([])
   })
 
-  it("does nothing without user-level solodev skills", async () => {
+  it("does nothing without user-level Oktu skills", async () => {
     await skill(skills(), "other")
     moveUserSkillsAside(home)()
     expect(await ls(skills())).toEqual(["other"])
@@ -71,22 +71,22 @@ describe("moveUserSkillsAside", () => {
   })
 
   it("restores skills a killed run left aside before moving them again", async () => {
-    await skill(path.join(asideRoot(), "999999"), "solo-plan")
+    await skill(path.join(asideRoot(), "999999"), "oktu-plan")
     const restore = moveUserSkillsAside(home)
-    expect(await ls(path.join(asideRoot(), String(process.pid)))).toEqual(["solo-plan"])
+    expect(await ls(path.join(asideRoot(), String(process.pid)))).toEqual(["oktu-plan"])
     restore()
-    expect(await ls(skills())).toEqual(["solo-plan"])
+    expect(await ls(skills())).toEqual(["oktu-plan"])
     expect(await ls(asideRoot())).toEqual([])
   })
 
   it("refuses when a skill left aside would overwrite an installed one", async () => {
-    await skill(path.join(asideRoot(), "999999"), "solo-plan")
-    await skill(skills(), "solo-plan")
+    await skill(path.join(asideRoot(), "999999"), "oktu-plan")
+    await skill(skills(), "oktu-plan")
     expect(() => moveUserSkillsAside(home)).toThrow(/merge them by hand/)
   })
 
   it("refuses while another live run holds the skills aside", async () => {
-    await skill(path.join(asideRoot(), String(process.ppid)), "solo-plan")
+    await skill(path.join(asideRoot(), String(process.ppid)), "oktu-plan")
     expect(() => moveUserSkillsAside(home)).toThrow(/another eval run/)
   })
 })

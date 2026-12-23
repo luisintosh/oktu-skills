@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /**
- * Emit the product (dist/product: the skills every host installs with `npx skills add`, plus README.md, LICENSE and
- * assets/).
+ * Emit the product (dist/product: the skills every host installs with `npx skills add`, plus README.md and LICENSE).
  */
 import * as fs from "node:fs/promises"
 import * as path from "node:path"
@@ -14,7 +13,7 @@ const promptsDir = path.join(srcDir, "prompts")
 const distDir = path.join(root, "dist")
 export const productDir = path.join(distDir, "product")
 /** What dist/product holds besides skills/: the files master ships next to them. */
-export const PRODUCT_EXTRAS = ["README.md", "LICENSE", "assets"]
+export const PRODUCT_EXTRAS = ["README.md", "LICENSE"]
 
 export type Skill = {
   budget: number
@@ -94,7 +93,7 @@ async function main() {
   const catalog = await loadCatalog()
   await rmrf(distDir)
   await emitSkills(catalog)
-  console.log("transpile: wrote dist/product (skills, README.md, LICENSE, assets)")
+  console.log("transpile: wrote dist/product (skills, README.md, LICENSE)")
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) await main()

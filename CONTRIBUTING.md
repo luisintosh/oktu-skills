@@ -2,10 +2,10 @@
 
 One branch, `master`: branch `feat/<slug>` from it and open pull requests against it.
 
-**`skills/` is written only by a release.** It's what `npx skills add luisintosh/solodev` installs, so it changes only
-when `pnpm run release` cuts a version. Don't edit, rebuild or copy into `skills/` by hand or in a feature PR; a feature
-PR changes `src/` and the release ships it. `pnpm run check` (and CI) fails on any commit other than a `release vX.Y.Z`
-commit that touches `skills/`, and on a release commit that touches anything else.
+**`skills/` is written only by a release.** It's what `npx skills add luisintosh/oktu-skills` installs, so it changes
+only when `pnpm run release` cuts a version. Don't edit, rebuild or copy into `skills/` by hand or in a feature PR; a
+feature PR changes `src/` and the release ships it. `pnpm run check` (and CI) fails on any commit other than a
+`release vX.Y.Z` commit that touches `skills/`, and on a release commit that touches anything else.
 
 Requires Node ≥22.18 (runs `tools/*.ts` directly via type stripping) and pnpm (`corepack enable`). Run `pnpm install`
 once; tests use Vitest.
@@ -18,10 +18,10 @@ once; tests use Vitest.
 | `tools/**`                           | `pnpm test`      |
 
 `dist/` is generated and untracked. `dist/product/` is what a release ships: the skills, Markdown only, next to the
-`README.md`, `LICENSE` and `assets/` at the root. A release copies `dist/product/skills` to `skills/`; try a build
-locally with `npx skills add ./dist/product` in a scratch repo.
+`README.md` and `LICENSE` at the root. A release copies `dist/product/skills` to `skills/`; try a build locally with
+`npx skills add ./dist/product` in a scratch repo.
 
-`README.md` ships to users, so it describes using solodev; the layout of this repository is below.
+`README.md` ships to users, so it describes using Oktu; the layout of this repository is below.
 
 ```text
 src/
@@ -31,12 +31,12 @@ src/
 tools/                  transpile, hygiene check, release, evals
 evals/                  prompt quiz, stage evals, sample wireframes for the template tests
 test/                   e2e-install.sh, fixture repo
-docs/specs/             design specs for solodev itself
+docs/specs/             design specs for Oktu itself
 skills/                 the installed skills, written only by pnpm run release
 dist/                   generated (untracked); dist/product/skills is what a release copies to skills/
 ```
 
-Skills are named `solo-<name>`, so none collides with host built-ins such as Codex's `/review` or Cursor's
+Skills are named `oktu-<name>`, so none collides with host built-ins such as Codex's `/review` or Cursor's
 `code-reviewer`. Each runs on its own or as a stage of the workflow, handing off with next, auto or stop.
 
 ## Hygiene (`pnpm run check`)
@@ -49,7 +49,7 @@ Requires a prior `pnpm run build`. Validates:
   linked
 - Emitted skill frontmatter matches the catalog; skills carry no model id and bundle nothing but Markdown
 - README names every skill
-- `dist/product` holds only `skills/`, `README.md`, `LICENSE` and `assets/`
+- `dist/product` holds only `skills/`, `README.md` and `LICENSE`
 - Only `release vX.Y.Z` commits touch `skills/`, and they touch nothing else; `skills/` has no uncommitted changes; at a
   release commit, `skills/` equals `dist/product/skills`
 
@@ -96,14 +96,14 @@ Two tiers, cheapest first:
 
 ## Tooling (TypeScript on Node)
 
-| Script                     | Purpose                                                              |
-| -------------------------- | -------------------------------------------------------------------- |
-| `node tools/transpile.ts`  | `src/` → `dist/product` (skills, README, LICENSE, assets)            |
-| `node tools/check.ts`      | hygiene                                                              |
-| `node tools/quiz.ts`       | prompt quiz: `[--model <alias>]`                                     |
-| `node tools/eval-stage.ts` | stage evals: `validate`, `run [--stage <id>] [--changed] [--judge]`  |
-| `node tools/wireframe.ts`  | checks on a `solo-wireframe` page, used by its tests and stage evals |
-| `pnpm run release`         | copy `dist/product/skills` to `skills/` in a release commit, tag it  |
+| Script                     | Purpose                                                               |
+| -------------------------- | --------------------------------------------------------------------- |
+| `node tools/transpile.ts`  | `src/` → `dist/product` (skills, README, LICENSE)                     |
+| `node tools/check.ts`      | hygiene                                                               |
+| `node tools/quiz.ts`       | prompt quiz: `[--model <alias>]`                                      |
+| `node tools/eval-stage.ts` | stage evals: `validate`, `run [--stage <id>] [--changed] [--judge]`   |
+| `node tools/wireframe.ts`  | checks on an `oktu-wireframe` page, used by its tests and stage evals |
+| `pnpm run release`         | copy `dist/product/skills` to `skills/` in a release commit, tag it   |
 
 `pnpm run build` runs transpile.
 
@@ -121,6 +121,6 @@ pnpm run release --major
 pnpm run release v1.3.0  # explicit version
 ```
 
-`npx skills add luisintosh/solodev` installs `skills/` from `master`, so users get a change only at the next release; a
-pinned install uses `npx skills add luisintosh/solodev@vX.Y.Z`. Annotated tags; don't move published tags, cut a new
-patch instead. Tags before v8.1.0 predate the committed `skills/`, so they can't be installed by pin.
+`npx skills add luisintosh/oktu-skills` installs `skills/` from `master`, so users get a change only at the next
+release; a pinned install uses `npx skills add luisintosh/oktu-skills@vX.Y.Z`. Annotated tags; don't move published
+tags, cut a new patch instead. Tags before v8.1.0 predate the committed `skills/`, so they can't be installed by pin.

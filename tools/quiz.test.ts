@@ -12,7 +12,7 @@ const quiz: Quiz = {
     { id: "b", situation: "S", ask: "B?", expect: "E" },
   ],
   routing: [
-    { query: "review my branch", skill: "solo-review" },
+    { query: "review my branch", skill: "oktu-review" },
     { query: "fix a typo", skill: null },
   ],
 }
@@ -71,8 +71,8 @@ describe("grade", () => {
       {
         answers: [],
         routing: [
-          { n: 1, skill: "solo-review" },
-          { n: 2, skill: "solo-task" },
+          { n: 1, skill: "oktu-review" },
+          { n: 2, skill: "oktu-code" },
         ],
       },
       [{ id: "a", pass: true, why: "ok" }],
@@ -85,7 +85,7 @@ describe("grade", () => {
 
 describe("leaks", () => {
   const init = (o: object) => JSON.stringify({ type: "system", subtype: "init", ...o })
-  it("names what the call loaded besides solodev", () => {
+  it("names what the call loaded besides Oktu", () => {
     expect(leaks(init({ tools: [], mcp_servers: [], skills: [], slash_commands: [] }))).toEqual([])
     expect(leaks(init({ tools: ["Bash"], mcp_servers: [{ name: "x" }], skills: [] }))).toEqual(["tools", "mcp_servers"])
     expect(leaks("")).toEqual(["no init event"])

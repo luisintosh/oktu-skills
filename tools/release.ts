@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Cut a release on master. `npx skills add luisintosh/solodev` installs the committed skills/ at the repo root, and only
+ * Cut a release on master. `npx skills add luisintosh/oktu-skills` installs the committed skills/ at the repo root, and only
  * a release writes it: this builds, checks and tests, replaces skills/ with dist/product/skills in one commit,
  * `release vX.Y.Z`, that touches nothing else, tags it and pushes both. Run on master with a clean tree that is up to
  * date with origin.
@@ -107,7 +107,7 @@ async function main() {
   await run("git", ["push", "origin", BRANCH])
   await run("git", ["push", "origin", tag])
   console.error(
-    `release: pushed ${tag} — npx skills add luisintosh/solodev, or pin npx skills add luisintosh/solodev@${tag}`,
+    `release: pushed ${tag} — npx skills add luisintosh/oktu-skills, or pin npx skills add luisintosh/oktu-skills@${tag}`,
   )
 }
 

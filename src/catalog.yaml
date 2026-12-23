@@ -1,4 +1,4 @@
-# The skills solodev ships, each a stage of one workflow that also runs on its own. A skill ends on a report whose Next
+# The skills Oktu ships, each a stage of one workflow that also runs on its own. A skill ends on a report whose Next
 # line hands over to the next one (next, auto or stop). No model ids live here: a skill that starts a subagent picks a
 # tier (fast, standard, deep) from the plan's complexity and the session maps it to its provider's models.
 #
@@ -6,51 +6,51 @@
 # tool reads to decide when to load the skill, so it says "use when".
 
 skills:
-  solo-plan:
+  oktu-plan:
     budget: 920
     argument_hint: "<request, or ticket URL or id>"
     description: >-
       Use when the user wants to work on a ticket or a change that touches several files, needs design decisions or has
       unclear requirements. Interviews the user and writes the spec and plan for a gate they approve. Not for small,
       well-defined changes or roadmaps.
-  solo-code:
+  oktu-code:
     budget: 1460
     argument_hint: "[<slug>] | continue"
     description: >-
       Use when a plan is approved and it's time to build it, to fix a review's findings, or to continue a feature in
-      .solodev/features/. Writes each test with its code, each seen failing first.
-  solo-review:
+      .oktu/tasks/. Writes each test with its code, each seen failing first.
+  oktu-review:
     budget: 600
     argument_hint: "[<slug> | plan | <branch>]"
     description: >-
       Use when the user wants a plan, a branch or a diff reviewed, or once a feature's code is written. Fresh-context
       reviewers find what to fix.
-  solo-ship:
+  oktu-ship:
     budget: 1440
     argument_hint: "[<slug>]"
     description: >-
       Use when a reviewed feature is ready for its pull request, or the user asks to open one for a branch. Checks it,
       settles what's left as the plan approved, and opens a draft PR the user merges.
-  solo-feedback:
+  oktu-feedback:
     budget: 1300
     argument_hint: '[<PR url> | <file> | "<review>"]'
     description: >-
       Use when the user wants the comments on an open pull request, or a written code review of it, addressed. Fixes
       what they approve and replies to each reviewer.
-  solo-guardrails:
+  oktu-guardrails:
     budget: 1260
     argument_hint: "[audit]"
     description: >-
       Use when the user asks about linters, static analysis, test setup or coverage, CI, code quality, AGENTS.md or
       AI-tool rules. Proposes the guardrails the project's phase needs and applies the ones they pick.
-  solo-wireframe:
+  oktu-wireframe:
     budget: 500
     argument_hint: "<idea, screen or flow> | <page> <what to change>"
     description: >-
       Use when the user wants to see, sketch or rethink an interface before it's built: a new screen, an existing one,
       or a whole flow as a map of screens. Draws gray wireframes on one browser page, with layouts to compare. Not for
       colors, branding or building the UI.
-  solo-explain:
+  oktu-explain:
     budget: 600
     argument_hint: "<anything> | <branch, PR or diff>"
     description: >-
@@ -58,7 +58,7 @@ skills:
       client's request, a concept, how a codebase works, or what a code change does. Explains a subject step by step in
       the chat, the user picking where to go next, and a code change in one reply. Not for a quick question with a short
       answer.
-  solo-epic:
+  oktu-epic:
     budget: 1400
     argument_hint: "<idea> | <epic ticket or URL> [<what changed>]"
     description: >-
