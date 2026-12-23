@@ -20,13 +20,16 @@ const sample = async (name: string) => page(await fs.readFile(path.join(samples,
 
 describe("the page's text", () => {
   it("goes after the template's last line", () => {
-    expect(template().trimEnd().split("\n").at(-1)).toBe('<script type="text/plain" id="src">')
+    const lines = template().trimEnd().split("\n")
+    expect(lines.at(-1)).toBe('<script type="text/plain" id="src">')
+    // SKILL.md names this line, so the agent needn't search for its text.
+    expect(lines).toHaveLength(162)
   })
 
   it("splits into screens, and tells which ones changed", () => {
     const before = `${template()}title: T\n## A* One | x\nhead: A\n## B Two | y\nhead: B\n`
     expect([...screens(before).keys()]).toEqual(["", "A", "B"])
-    expect(changedScreens(before, before.replace("title: T", "title: T\nround: 2"))).toEqual([])
+    expect(changedScreens(before, before.replace("title: T", "title: T\nlater: Color"))).toEqual([])
     expect(changedScreens(before, before.replace("head: B", "head: B2"))).toEqual(["B"])
     expect(changedScreens(before, before.replace("## B Two | y\nhead: B\n", ""))).toEqual(["B"])
   })
@@ -55,6 +58,29 @@ describe.skipIf(!chrome() && !process.env.CI)("the page in Chrome", { timeout: 6
     const dom = await render(await page("title: T\n## A* One | x\nhead: a & b\ntext: 1 < 2\n"))
     expect(dom).toContain("a &amp; b</h3>")
     expect(dom).toContain("1 &lt; 2")
+  })
+
+  it.concurrent("keeps a table's middle cells on the phone, buttons included", async () => {
+    const dom = await render(
+      await page("title: T\n## A* One | x\ncols: Who | Due | >Owed | Do\n- Acme | Late | $10 | [Remind]\n"),
+    )
+    expect(dom).toContain(
+      '<small class="narrow">Late</small><span class="narrow acts"><span class="btn">Remind</span></span>',
+    )
+  })
+
+  it.concurrent("takes a button on its own line, and a key screen that is also a side path", async () => {
+    const dom = await render(await page("title: T\n# A Go | x\n## A1*~ One | x\nhead: A\n[[Save]]\n"))
+    expect(verdict(dom)).toBe("ok")
+    expect(dom).toContain('<div class="bar"><span class="btn go">Save</span></div>')
+    expect(dom).toContain('<a class="step key off"')
+  })
+
+  it.concurrent("draws the example the skill teaches", async () => {
+    const guide = await fs.readFile(path.join(root, "src/prompts/skills/solo-wireframe/references/screens.md"), "utf8")
+    const example = guide.match(/```text\n(title: [\s\S]*?)\n…\n```/)?.[1]
+    expect(example).toBeTruthy()
+    expect(verdict(await render(await page(`${example}\n`)))).toBe("ok")
   })
 
   const long = "x".repeat(200)

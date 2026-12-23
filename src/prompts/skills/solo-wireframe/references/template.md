@@ -51,7 +51,7 @@ section+section{border-top:1px solid #cdcdcd}h2{font-size:30px;line-height:1.1;l
 .tabs{display:flex;flex-wrap:wrap;gap:0 18px;border-bottom:1px solid var(--line);color:var(--mid)}.tabs span:not(.pin){padding:8px 0;white-space:nowrap}.tabs .on{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px var(--ink)}.tabs .pin{align-self:center;margin-left:4px}
 .tbl{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--c),minmax(0,auto));column-gap:20px}.row{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:center;padding:11px 6px;border-bottom:1px solid #e8e8e8}.row.head{color:var(--mid);font-size:13px;padding-block:8px}.row.y{background:#f2f2f2}
 .first{display:flex;gap:10px;align-items:center}.r{text-align:right}.pill{border:1px solid var(--edge);border-radius:99px;padding:2px 9px;font-size:13px;white-space:nowrap;display:inline-block}.pill.k{border-color:var(--ink);font-weight:600}
-.btn{border:1px solid #9a9a9a;border-radius:8px;padding:9px 14px;font-weight:600;font-size:14px;text-align:center;white-space:nowrap;background:#fff;display:inline-block}.btn.go{background:var(--ink);border-color:var(--ink);color:#fff}.row .btn{padding:6px 11px}
+.btn{border:1px solid #9a9a9a;border-radius:8px;padding:9px 14px;font-weight:600;font-size:14px;text-align:center;white-space:nowrap;background:#fff;display:inline-block}.btn.go{background:var(--ink);border-color:var(--ink);color:#fff}.row .btn{padding:6px 11px}.acts{margin-top:7px}
 .ck{width:18px;height:18px;border:1.5px solid #8a8a8a;border-radius:5px;display:grid;place-items:center;flex:none}.ck.y{background:#5c5c5c;border-color:#5c5c5c}.ck.y::after{content:"";width:9px;height:5px;border:solid #fff;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
 .fields,.opts{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;align-items:end}.lb{font-weight:600;font-size:13px;display:grid;gap:5px}.in{border:1px solid var(--edge);border-radius:8px;padding:10px 12px;font-weight:400;font-size:14px;background:#fff}.in.ph{color:var(--mid)}.in.tall{min-height:84px}
 .opt{border:1px solid var(--edge);border-radius:8px;padding:11px 12px;background:#fff}.opt.on{outline:2px solid var(--ink);outline-offset:-1px;font-weight:600}
@@ -77,15 +77,15 @@ addEventListener("DOMContentLoaded",async()=>{
 const $=i=>document.getElementById(i), bad=[], P={assume:[],ask:[]}, G=[], S={}, ids=[];
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"), cut=s=>s.split("|").map(x=>x.trim());
 /* reading the text */
-const PAGE=["title","about","round","date","later","assume","ask","nav","topnav","device"], INFO=["lead","note","empty","error","on","bare","nav","topnav"],
+const PAGE=["title","about","date","later","assume","ask","nav","topnav","device"], INFO=["lead","note","empty","error","on","bare","nav","topnav"],
  DRAW=["head","title","text","small","label","bar","foot","field","area","choose","tabs","cols","row","total","image","chart","grid","split","then","box","dialog","end","html"];
 let cur=null, grp=null;
 $("src").textContent.replace(/^\n/,"").split("\n").forEach((raw,i)=>{
  const l=raw.trim(), n=i+1; if(!l)return; let m;
- if(m=l.match(/^##\s+(\w+)([*~]?)\s+(.*)$/)){const [t,via=""]=cut(m[3]);if(S[m[1]])bad.push(`line ${n}: screen ${m[1]} is there twice`);
-  cur=S[m[1]]={id:m[1],key:m[2]==="*",off:m[2]==="~",t,via,L:[],note:[],n};ids.push(m[1]);if(grp)grp.a.push(m[1]);cur.g=grp;return}
+ if(m=l.match(/^##\s+(\w+)([*~]*)\s+(.*)$/)){const [t,via=""]=cut(m[3]);if(S[m[1]])bad.push(`line ${n}: screen ${m[1]} is there twice`);
+  cur=S[m[1]]={id:m[1],key:m[2].includes("*"),off:m[2].includes("~"),t,via,L:[],note:[],n};ids.push(m[1]);if(grp)grp.a.push(m[1]);cur.g=grp;return}
  if(m=l.match(/^#\s+(\w+)\s+(.*)$/)){const [t,p=""]=cut(m[2]);G.push(grp={l:m[1],t,p,a:[]});cur=null;return}
- let k,v; if(/^-\s/.test(l)){k="row";v=l.slice(2)}else{m=l.match(/^([a-z]+)(?::\s*(.*))?$/);k=m?.[1];v=m?.[2]??""}
+ let k,v; if(/^-\s/.test(l)){k="row";v=l.slice(2)}else if(l[0]==="["){k="bar";v=l}else{m=l.match(/^([a-z]+)(?::\s*(.*))?$/);k=m?.[1];v=m?.[2]??""}
  if(!cur){if(!PAGE.includes(k))return bad.push(`line ${n}: "${l.slice(0,30)}" is not a page line`);Array.isArray(P[k])?P[k].push(v):P[k]=v;return}
  if(INFO.includes(k))k==="note"?cur.note.push(cut(v)):cur[k]=v||true;else if(DRAW.includes(k))cur.L.push({k,v,n});else bad.push(`line ${n}: "${l.slice(0,30)}" is not a part`)});
 /* drawing */
@@ -100,8 +100,8 @@ function draw(s){
  const table=()=>{let H=null;if(L[i].k==="cols")H=cut(L[i++].v);const R=[];while(L[i]?.k==="row")R.push(cut(L[i++].v));
   const w=Math.max(H?.length||0,...R.map(r=>r.length)), right=j=>H?H[j]?.startsWith(">"):j>0&&j===w-1, k0=H?H.findIndex((_,j)=>right(j)):-1, keep=k0>0?k0:w-1;
   const cells=(r,h)=>Array.from({length:w},(_,j)=>{let c=r[j]||"";if(h)c=c.replace(/^>/,"");
-   if(!j){const m=c.match(/^\[([ x])\]\s*(.*)$/), rest=h?[]:r.filter((x,q)=>q&&q!==keep&&x&&!/^\[/.test(x)).map(plain);
-    return`<span class="first">${m?`<span class="ck${m[1]==="x"?" y":""}"></span>`:""}<span>${two(m?m[2]:c,id)}${rest.length?`<small class="narrow">${rest.join(" · ")}</small>`:""}</span></span>`}
+   if(!j){const m=c.match(/^\[([ x])\]\s*(.*)$/), out=h?[]:r.filter((x,q)=>q&&q!==keep&&x), acts=out.filter(x=>/^\[/.test(x)), rest=out.filter(x=>!/^\[/.test(x)).map(plain);
+    return`<span class="first">${m?`<span class="ck${m[1]==="x"?" y":""}"></span>`:""}<span>${two(m?m[2]:c,id)}${rest.length?`<small class="narrow">${rest.join(" · ")}</small>`:""}${acts.length?`<span class="narrow acts">${acts.map(x=>inl(x,id)).join(" ")}</span>`:""}</span></span>`}
    return`<span class="${right(j)?"r":""}${j===keep?"":" wide"}">${two(c,id)}</span>`}).join("");
   return`<div class="tbl" style="--c:${Math.max(w-1,0)}">${H?`<div class="row head">${cells(H,1)}</div>`:""}${R.map(r=>`<div class="row${/^\[x\]/.test(r[0])?" y":""}">${cells(r)}</div>`).join("")}</div>`};
  const go=(stop,open)=>{let h="";
@@ -136,7 +136,7 @@ const board=s=>`<div class="board"><div class="win">${s.h}</div><div class="phon
 const step=(s,i,tag)=>`<a class="step${s.key?" key":""}${s.off?" off":""}${i&&!s.off?" next":""}" href="#${s.id}"><span class="thumb" aria-hidden="true"><span class="sc">${s.h}</span></span><span class="cap"><b>${s.id}</b><span>${esc(s.t)}</span>${s.key?`<i>${tag}</i>`:""}</span><small>${esc(s.via)}</small></a>`;
 const Q=P.ask.map((v,i)=>{const [q,a="",w="",x="",to]=cut(v);if(to&&!S[to])bad.push(`Q${i+1} points at ${to}, which doesn't exist`);return`<li><h3>Q${i+1}. ${esc(q)}</h3><p><b>Recommended: ${esc(a)}</b> ${esc(w)}</p>${x?`<p>Instead: ${esc(x)}</p>`:""}${S[to]?`<a href="#${to}">See ${to} ${esc(S[to].t)}</a>`:""}</li>`}).join("");
 const eg=A.find(s=>s.note.length)?.id||"A", drawn=A.filter(s=>s.empty||s.error).map(s=>s.id), keys=A.filter(s=>s.key).length;
-$("map").innerHTML=`<header><div class="wrap"><p class="meta"><b>${flow?"Wireflow":"Wireframe"} for review</b><span>Round ${esc(P.round||"1")}</span>${P.date?`<span>${esc(P.date)}</span>`:""}<span>Sample data</span></p><div><h1>${esc(P.title||"")}</h1><p class="intro">${esc(P.about||"")}</p></div>
+$("map").innerHTML=`<header><div class="wrap"><p class="meta"><b>${flow?"Wireflow":"Wireframe"} for review</b>${P.date?`<span>${esc(P.date)}</span>`:""}<span>Sample data</span></p><div><h1>${esc(P.title||"")}</h1><p class="intro">${esc(P.about||"")}</p></div>
 <div class="how">${P.assume.length?`<div><b>Assumed, correct me</b><ul>${P.assume.map(a=>`<li>${esc(a)}</li>`).join("")}</ul></div>`:""}<p><b>How to reply</b>${flow?`${Q?"“Q1 yes” or ":""}“${eg}.1: move it up”.`:`“Go with ${(A.find(s=>s.key)||A[0]||{id:"A"}).id}” or “${eg}.1: move it up”.`}</p>${P.later?`<p><b>Not in this round</b>${esc(P.later)}</p>`:""}</div></div></header>
 <section><div class="wrap">${flow?`<h2>The map</h2><p class="legend"><span>${A.length} screens, ${keys} key. Select one to open it.</span><span><b>Thick frame:</b> key screen, with notes</span>${A.some(s=>s.off)?"<span><b>Dashed frame:</b> side path, or seen by someone else</span>":""}</p>${G.map(g=>`<div class="goal"><div><h3>${g.l}. ${esc(g.t)}</h3><p>${esc(g.p)}</p></div><div class="path">${g.a.map((id,i)=>step(S[id],i,"Key")).join("")}</div></div>`).join("")}<p class="legend">${drawn.length?`Empty and error states are drawn for ${drawn.join(", ")}. The rest come next round.`:""}</p>`
  :`<h2>${A.length>1?"Side by side":"The screen"}</h2><div class="path few" style="--n:${A.length}">${A.map((s,i)=>step(s,i,"Recommended")).join("")}</div>`}</div></section>${Q?`<div class="ask"><div class="wrap"><h2>Decisions needed</h2><ol>${Q}</ol></div></div>`:""}${flow?"":A.map(s=>`<section id="${s.id}"><div class="wrap"><h2>${s.id}. ${esc(s.t)}</h2><p class="lead">${esc(s.lead||s.via)}</p>${board(s)}</div></section>`).join("")}`;

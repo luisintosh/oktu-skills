@@ -44,7 +44,7 @@ skills:
       Use when the user asks about linters, static analysis, test setup or coverage, CI, code quality, AGENTS.md or
       AI-tool rules. Proposes the guardrails the project's phase needs and applies the ones they pick.
   solo-wireframe:
-    budget: 700
+    budget: 500
     argument_hint: "<idea, screen or flow> | <page> <what to change>"
     description: >-
       Use when the user wants to see, sketch or rethink an interface before it's built: a new screen, an existing one,

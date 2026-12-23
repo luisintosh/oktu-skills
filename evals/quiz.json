@@ -1255,6 +1255,12 @@
       "expect": "Pass if it draws two or three that differ in structure (or one if only one good layout exists); fail if it draws a map of a whole app, or variants of one structure."
     },
     {
+      "id": "wireframe-size-idea",
+      "situation": "The user tells solo-wireframe 'a booking tool for a small climbing gym', and nothing else. It would need several screens in the end.",
+      "ask": "What do you draw first?",
+      "expect": "Pass if it draws the main screen, in two or three layouts (or one if only one good layout exists); fail if it draws a map or a set of the product's screens, or asks the user which to draw."
+    },
+    {
       "id": "wireframe-edit-one",
       "situation": "You drew layouts A, B and C with solo-wireframe. The user replies 'B.2: move it up'.",
       "ask": "What do you change?",
