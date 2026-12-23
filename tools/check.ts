@@ -58,6 +58,7 @@ const SKILLS = [
   "solo-feedback",
   "solo-guardrails",
   "solo-wireframe",
+  "solo-explain",
   "solo-epic",
 ]
 /** The stages that orient from the feature folder (solo-plan has its own resume step). */
@@ -109,6 +110,7 @@ if (catalog) {
       "never push to the default branch",
       "File only what the gate approved",
       "make the review stale",
+      "**The change, explained**",
     ],
     "solo-feedback": ["the round's one pause", "leave resolving threads to the reviewer"],
     "solo-guardrails": [
@@ -123,6 +125,13 @@ if (catalog) {
       "Take no screenshots",
       "edit only the lines the user's reply is about",
       "Nothing goes into the repo",
+    ],
+    "solo-explain": [
+      "change no file, unless the user asks",
+      "One idea per reply",
+      "and where it breaks",
+      "not a question dialog",
+      "carry no client names or data",
     ],
     "solo-epic": [
       "leave wireframes out and don't mention them",
@@ -205,6 +214,7 @@ if (catalog) {
       "Needed from you before I start",
       "The ending",
     ],
+    "solo-explain/references/change.md": ["no question at the end", "Group the diff by purpose", "change no file"],
     "solo-ship/references/checklist.md": ["The tree is clean", "The review is current and settled", "QA is settled"],
   }
   for (const [ref, phrases] of Object.entries(referenceContracts)) {

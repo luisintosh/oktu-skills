@@ -43,7 +43,7 @@ Skills are named `solo-<name>`, so none collides with host built-ins such as Cod
 
 Requires a prior `pnpm run build`. Validates:
 
-- `src/catalog.yaml` shape: the eight skills and nothing else, a prompt folder for each, no `src/prompts/agents/`
+- `src/catalog.yaml` shape: the nine skills and nothing else, a prompt folder for each, no `src/prompts/agents/`
 - Prompt rules: each skill within its word budget, no capitalized MUST/NEVER/CRITICAL/ALWAYS, required phrases (every
   stage orients and every handoff skill ends on the report), every `references/` link resolves and every reference is
   linked
@@ -70,10 +70,10 @@ bash test/e2e-install.sh           # E2E_NPX_SKILLS=1 also runs the real `npx sk
 
 Two tiers, cheapest first:
 
-| Tier  | Command               | When                                              | Usage                                                                      |
-| ----- | --------------------- | ------------------------------------------------- | -------------------------------------------------------------------------- |
-| quiz  | `pnpm run eval:quiz`  | after changing a prompt or a description          | one Sonnet and one Haiku call, plus one pair per retry round with failures |
-| stage | `pnpm run eval:stage` | after changing the workflow, and before a release | three headless runs with real subagents; `auto-run` is a whole workflow    |
+| Tier  | Command               | When                                              | Usage                                                                           |
+| ----- | --------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------- |
+| quiz  | `pnpm run eval:quiz`  | after changing a prompt or a description          | one Sonnet and one Haiku call, plus one pair per retry round with failures      |
+| stage | `pnpm run eval:stage` | after changing the workflow, and before a release | one headless run per stage, some with subagents; `auto-run` is a whole workflow |
 
 - `evals/quiz.json` holds the quiz: scenarios (`situation`, `ask`, `expect`) and routing queries (`query`, the `skill`
   that should handle it or `null`). `tools/quiz.ts` gives a model everything a Claude Code install holds

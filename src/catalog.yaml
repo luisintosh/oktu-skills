@@ -26,7 +26,7 @@ skills:
       Use when the user wants a plan, a branch or a diff reviewed, or once a feature's code is written. Fresh-context
       reviewers find what to fix.
   solo-ship:
-    budget: 1420
+    budget: 1440
     argument_hint: "[<slug>]"
     description: >-
       Use when a reviewed feature is ready for its pull request, or the user asks to open one for a branch. Checks it,
@@ -50,6 +50,14 @@ skills:
       Use when the user wants to see, sketch or rethink an interface before it's built: a new screen, an existing one,
       or a whole flow as a map of screens. Draws gray wireframes on one browser page, with layouts to compare. Not for
       colors, branding or building the UI.
+  solo-explain:
+    budget: 600
+    argument_hint: "<anything> | <branch, PR or diff>"
+    description: >-
+      Use when the user wants to understand something with several parts, technical or not: a business domain, a
+      client's request, a concept, how a codebase works, or what a code change does. Explains a subject step by step in
+      the chat, the user picking where to go next, and a code change in one reply. Not for a quick question with a short
+      answer.
   solo-epic:
     budget: 1400
     argument_hint: "<idea> | <epic ticket or URL> [<what changed>]"

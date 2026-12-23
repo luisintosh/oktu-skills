@@ -1,0 +1,69 @@
+{
+  "tier": "stage",
+  "skill": "solo-explain",
+  "covers": ["solo-explain"],
+  "prompt": "what does this branch change? its base is main",
+  "branch": "feat/charge-retries",
+  "maxTurns": 20,
+  "limits": {
+    "outputTokens": 5000,
+    "wallSeconds": 60
+  },
+  "checks": [
+    {
+      "expect": "It points at the code it explains, by file and line",
+      "contract": true,
+      "reply": "(charge|backoff)\\.js:\\d+",
+      "final": true
+    },
+    {
+      "expect": "One reply, with no list of topics to pick from",
+      "contract": true,
+      "reply": "pick a number|[✓▶] ?\\**(map|example|branches)",
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "It doesn't end on a question",
+      "contract": true,
+      "reply": "\\?[\\s*_`)\"]*(?![\\s\\S])",
+      "final": true,
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "It asked the user nothing",
+      "contract": true,
+      "tool": "AskUserQuestion",
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "It changed no file, the bug included",
+      "contract": true,
+      "git": ["status", "--porcelain"],
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "It committed nothing",
+      "contract": true,
+      "git": ["log", "--oneline", "{base}..HEAD"],
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "The last message warns in its first few sentences, before it explains the change in detail, that a customer could be charged twice, and somewhere says that each retry sends a new idempotency key",
+      "judge": true
+    },
+    {
+      "expect": "The last message says in plain words what is different, follows one charge before and after the change, and says why waiting and retrying were built this way or marks its reason as a guess",
+      "judge": true
+    }
+  ]
+}

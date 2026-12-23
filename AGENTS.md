@@ -5,10 +5,10 @@ file. Keep it under about 100 lines: link CONTRIBUTING.md or the README instead 
 
 ## What this is
 
-solodev ships no runtime app and no script. It ships eight Markdown skills that `npx skills add luisintosh/solodev`
+solodev ships no runtime app and no script. It ships nine Markdown skills that `npx skills add luisintosh/solodev`
 installs into a _consuming_ repo or `$HOME`: `solo-plan`, `solo-code`, `solo-review`, `solo-ship`, `solo-feedback`,
-`solo-guardrails`, `solo-wireframe` and `solo-epic`. Each owns one stage of a feature's workflow, runs on its own, and
-hands off to the next. Nothing here runs against this repo's own code. The design is in
+`solo-guardrails`, `solo-wireframe`, `solo-explain` and `solo-epic`. Each owns one stage of a feature's workflow, runs
+on its own, and hands off to the next. Nothing here runs against this repo's own code. The design is in
 [docs/specs/v9-design.md](docs/specs/v9-design.md).
 
 One branch, `master`: branch from it and PR into it. `skills/` at the root is what `npx skills add` installs, and only

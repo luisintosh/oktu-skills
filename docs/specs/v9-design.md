@@ -158,6 +158,29 @@ An eighth skill, outside the feature workflow: it draws gray wireframes to settl
 - **Evals.** Template tests in Chrome, two short stage evals with token and time limits (`wireframe-new`,
   `wireframe-edit`), and a few quiz scenarios.
 
+## solo-explain
+
+A ninth skill, outside the feature workflow: it gets the user to understand something hard, technical or not, in the
+chat. The user works across many clients' domains and kept having the same long conversations to understand each one.
+
+- **Two shapes.** A subject with several parts is a guided conversation: map, one example, branches the user picks from
+  simple to technical, and a check with a new case. Every reply ends on the list of topics. A code change is one reply
+  with no phases and no question. A question with a short answer gets one, and doesn't load the skill.
+- **In the chat, no page.** Visuals use what the host has for showing them in the chat, or plain text. The topic list is
+  text, since a question dialog covers the explanation and holds too few options.
+- **solo-ship explains the change** in its report, after publishing and before the user merges, by reading
+  solo-explain's `references/change.md`. It replaces How it works and the Review guide there; the PR body keeps both. It
+  adds no stage, question or stop, in auto too, and is left out when the skill isn't installed. This changes "no
+  walkthrough" above only for the chat: nothing new is posted to the PR.
+- **What it rests on.** The big parts before the details, concrete before abstract, one example throughout, guessing
+  before the answer, comparing similar cases, and explaining it back. Left out: learner profiles, scores and spaced
+  review, which serve long study rather than today's work.
+- **Why it earned a place.** Not for better facts: on Sonnet, a plain "explain it simply, with analogies and diagrams"
+  matched its content on Medicaid claims, and found the double charge planted in `explain-change` both times. The skill
+  added what the user asked for: steps they steer, sources and questions for the client, a check that caught a wrong
+  conclusion, `file:line`, and reasons marked as guesses. One small, unblinded comparison, so judge it again in use.
+- **Evals.** Two stage evals (`explain-topic`, `explain-change`), a check in `auto-run`, and quiz scenarios.
+
 ## Why
 
 v8 runs a feature through one commander skill (`solo-task`) that briefs a separate coder shadow on its own model, keeps

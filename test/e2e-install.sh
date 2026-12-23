@@ -23,12 +23,12 @@ assert_eq() {
   if [[ "$1" == "$2" ]]; then ok "$3"; else bad "$3 (expected [$2], got [$1])"; fi
 }
 
-SKILLS=(solo-plan solo-code solo-review solo-ship solo-feedback solo-guardrails solo-wireframe solo-epic)
+SKILLS=(solo-plan solo-code solo-review solo-ship solo-feedback solo-guardrails solo-wireframe solo-explain solo-epic)
 
 # 0. build output: the product holds the skills, README.md, LICENSE and assets/, and the skills are Markdown only
 (cd "$REPO_ROOT" && pnpm run build >/dev/null)
 assert_eq "$(find "$PRODUCT" -mindepth 1 -maxdepth 1 -exec basename {} \; | LC_ALL=C sort | tr '\n' ' ')" "LICENSE README.md assets skills " "dist/product holds only what master ships"
-assert_eq "$(find "${PRODUCT}/skills" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | LC_ALL=C sort | tr '\n' ' ')" "$(printf '%s\n' "${SKILLS[@]}" | LC_ALL=C sort | tr '\n' ' ')" "exactly the eight skills are built"
+assert_eq "$(find "${PRODUCT}/skills" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | LC_ALL=C sort | tr '\n' ' ')" "$(printf '%s\n' "${SKILLS[@]}" | LC_ALL=C sort | tr '\n' ' ')" "exactly the nine skills are built"
 for skill in "${SKILLS[@]}"; do
   assert_file_exists "${PRODUCT}/skills/${skill}/SKILL.md" "${skill} skill built"
 done

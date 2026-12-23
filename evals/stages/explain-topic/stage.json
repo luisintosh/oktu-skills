@@ -1,0 +1,61 @@
+{
+  "tier": "stage",
+  "skill": "solo-explain",
+  "covers": ["solo-explain"],
+  "prompt": "how claims are sent to a US Medicaid system and paid: what a claim is, 837I and 837P, the statuses, and the 835 with a full or partial payment. I'm building the integration for a client. It's unrelated to the code in this folder.",
+  "maxTurns": 25,
+  "allow": ["WebSearch", "WebFetch"],
+  "limits": {
+    "outputTokens": 6000,
+    "wallSeconds": 120
+  },
+  "checks": [
+    {
+      "expect": "The reply lists at least four numbered topics",
+      "contract": true,
+      "reply": "^\\s*[✓▶·]?\\s*\\d{1,2}[.)]? {1,2}\\S",
+      "final": true,
+      "count": {
+        "min": 4
+      }
+    },
+    {
+      "expect": "The list shows the phases, and only the map is done",
+      "contract": true,
+      "reply": "[✓▶] ?\\**Map\\b[^✓\\n]*Example[^✓\\n]*Branches[^✓\\n]*Check",
+      "final": true
+    },
+    {
+      "expect": "The topics are in the reply, not in a question dialog",
+      "contract": true,
+      "tool": "AskUserQuestion",
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "It made no file",
+      "contract": true,
+      "git": ["status", "--porcelain"],
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "It wrote no page anywhere else either",
+      "contract": true,
+      "tool": "Write|Edit|Artifact",
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "The last message gives an overview with an analogy and says where the analogy breaks",
+      "judge": true
+    },
+    {
+      "expect": "The last message is only the overview: it doesn't yet walk through a full example claim or explain the payment codes in detail",
+      "judge": true
+    }
+  ]
+}

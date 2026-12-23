@@ -45,10 +45,11 @@ folder and isn't pushed, drop it first (`git reset --keep HEAD~1`), so the folde
 
 {{include:fragments/report.md}}
 
-Show the full report in auto too. Your own sections: **Decisions taken** since the gate, each with what to say to change
-it; the PR body's How it works, Review guide and How to try it; the PR link (or the local branch), the tickets filed and
-any draft left to paste; and the guardrails proposed, which a "yes" applies. Next is **solo-guardrails** when a row is
-marked `picked`, else **stop**. After it, answer the user's questions about the feature yourself, from the diff,
-read-only.
+Show the full report in auto too. Your own sections: **The change, explained**, as solo-explain's `references/change.md`
+says (its folder sits next to this skill's; not installed → leave the section out and don't mention it); **Decisions
+taken** since the gate, each with what to say to change it; the PR body's How to try it; the PR link (or the local
+branch), the tickets filed and any draft left to paste; and the guardrails proposed, which a "yes" applies. Next is
+**solo-guardrails** when a row is marked `picked`, else **stop**. After it, answer the user's questions about the
+feature yourself, from the diff, read-only.
 
 {{include:fragments/boundaries.md}}

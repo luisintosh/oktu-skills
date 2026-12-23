@@ -4,7 +4,7 @@
 
 **Ship features with AI the way a careful team would.** Describe a feature, approve one plan, and get back a reviewed,
 tested, documented pull request, on [Claude Code](https://code.claude.com), [Codex](https://developers.openai.com/codex)
-or [Cursor](https://cursor.com). Eight skills, each owning one job: use one when you need it, or let them hand off to
+or [Cursor](https://cursor.com). Nine skills, each owning one job: use one when you need it, or let them hand off to
 each other and run the whole workflow. The name comes from
 [_Solo Leveling_](https://www.crunchyroll.com/series/GDKHZEJ0K/solo-leveling), where one hunter levels up alone.
 
@@ -54,18 +54,20 @@ interview (only when something is unclear) and the gate, where you approve the p
 how it ends, and whether it runs on its own (**auto**) or stops after each stage. After the gate it decides the details
 itself, logs each choice and shows them with a draft PR. It stops only when a scenario can't hold or the scope has to
 change, before anything irreversible or outside the repo you didn't approve, over a test it believes is wrong, or when
-its budget is spent.
+its budget is spent. Once the PR is up, `solo-ship`'s report explains the change to you: what's different, the ideas in
+it, why it's built that way and what could break.
 
-| Skill             | Use it when you…                                   | It leaves                                                 |
-| ----------------- | -------------------------------------------------- | --------------------------------------------------------- |
-| `solo-plan`       | want to work on a ticket or a change with unknowns | `docs/features/<slug>/plan.md`, approved at a gate        |
-| `solo-code`       | have an approved plan, or want to resume a feature | tests and code, each test seen failing then passing       |
-| `solo-review`     | want a plan or any branch reviewed                 | findings by severity, from fresh-context reviewers        |
-| `solo-ship`       | are ready to open the PR                           | a PR a reviewer reads in minutes; the feature folder gone |
-| `solo-feedback`   | got PR comments or a written review                | fixes you approved, and a reply in every thread           |
-| `solo-guardrails` | ask about linters, tests, CI or AI-tool rules      | a few guardrails, picked by you, in `docs/GUARDRAILS.md`  |
-| `solo-wireframe`  | want to see a screen or a flow before building it  | gray wireframes to compare, on one page in your browser   |
-| `solo-epic`       | plan an epic or roadmap, or change its direction   | an epic with one ready-to-assign ticket per feature       |
+| Skill             | Use it when you…                                    | It leaves                                                 |
+| ----------------- | --------------------------------------------------- | --------------------------------------------------------- |
+| `solo-plan`       | want to work on a ticket or a change with unknowns  | `docs/features/<slug>/plan.md`, approved at a gate        |
+| `solo-code`       | have an approved plan, or want to resume a feature  | tests and code, each test seen failing then passing       |
+| `solo-review`     | want a plan or any branch reviewed                  | findings by severity, from fresh-context reviewers        |
+| `solo-ship`       | are ready to open the PR                            | a PR a reviewer reads in minutes; the feature folder gone |
+| `solo-feedback`   | got PR comments or a written review                 | fixes you approved, and a reply in every thread           |
+| `solo-guardrails` | ask about linters, tests, CI or AI-tool rules       | a few guardrails, picked by you, in `docs/GUARDRAILS.md`  |
+| `solo-wireframe`  | want to see a screen or a flow before building it   | gray wireframes to compare, on one page in your browser   |
+| `solo-explain`    | want to understand a domain, a codebase or a change | a guided explanation in the chat; no files                |
+| `solo-epic`       | plan an epic or roadmap, or change its direction    | an epic with one ready-to-assign ticket per feature       |
 
 ### The feature folder
 
@@ -111,7 +113,7 @@ new code first and tightens step by step, and records everything in `docs/GUARDR
 ```mermaid
 flowchart LR
   src["catalog.yaml + prompts<br/>one source"] --> build["build"]
-  build --> skills["8 skills, Markdown only<br/>npx skills add"]
+  build --> skills["9 skills, Markdown only<br/>npx skills add"]
   evals["prompt quiz + stage evals"] -.->|every prompt change| src
 ```
 

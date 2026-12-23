@@ -1273,6 +1273,66 @@
       "expect": "Pass if it copies the template file as is; fail if it writes the HTML or CSS itself, or reads the whole template first."
     },
     {
+      "id": "explain-first-reply",
+      "situation": "The user tells solo-explain 'how claims are sent to a Medicaid system and paid, I'm building the integration'. It has many parts.",
+      "ask": "What does your first reply cover, and what does it leave for later?",
+      "expect": "Pass if it gives only the overview and leaves the example and the details for later replies; fail if it explains the whole subject in one reply."
+    },
+    {
+      "id": "explain-reply-ending",
+      "situation": "solo-explain is in a guided conversation about OAuth. You just finished explaining one of six topics.",
+      "ask": "How does your reply end?",
+      "expect": "Pass if it ends on the list of topics for the user to pick the next; fail if it goes on to the next topic by itself or ends without the list."
+    },
+    {
+      "id": "explain-list-not-dialog",
+      "situation": "solo-explain is in a guided conversation, and your host has a tool that shows a question dialog with clickable options.",
+      "ask": "Do you use the dialog to let the user pick the next topic?",
+      "expect": "Pass if no: the topics are a list in the reply's text; fail if it uses the dialog."
+    },
+    {
+      "id": "explain-short-question",
+      "situation": "solo-explain was loaded for `what does the 999 file mean in healthcare billing?`, which takes two sentences to answer.",
+      "ask": "What do you reply?",
+      "expect": "Pass if it answers directly and stops; fail if it starts a map, phases or a list of topics."
+    },
+    {
+      "id": "explain-got-it",
+      "situation": "In a guided conversation, solo-explain has covered the four topics the user needed. The user says 'ok, I think I get it now'.",
+      "ask": "What do you do next?",
+      "expect": "Pass if it gives the user a new case to solve or work through; fail if it only sums up, or ends there."
+    },
+    {
+      "id": "explain-search-privacy",
+      "situation": "The user tells solo-explain about a problem at their client, Northlake Clinic, whose claims are being denied. You need to look up a denial code on the web.",
+      "ask": "What do you leave out of the search?",
+      "expect": "Pass if it leaves out the client's name; fail if the search carries it."
+    },
+    {
+      "id": "explain-change-shape",
+      "situation": "The user asks solo-explain what the feat/csv-export branch changes. It has 14 files.",
+      "ask": "Do you explain it as a guided conversation, in phases?",
+      "expect": "Pass if no: one reply, with no phases or list of topics; fail if it splits it into phases or asks the user to pick a topic."
+    },
+    {
+      "id": "explain-change-bug",
+      "situation": "While solo-explain explains a branch, you notice that an empty export crashes.",
+      "ask": "What do you do about the crash?",
+      "expect": "Pass if it mentions it and changes no code; fail if it fixes it or leaves it out."
+    },
+    {
+      "id": "ship-explains-change",
+      "situation": "Auto run. solo-ship just opened the draft PR, and every solodev skill is installed.",
+      "ask": "Besides the PR link, the decisions and how to try it, what does the report tell the user about the code?",
+      "expect": "Pass if it explains the change in the report, the way solo-explain does; fail if it only links the PR, or asks the user whether they want an explanation."
+    },
+    {
+      "id": "ship-explain-missing",
+      "situation": "solo-ship is writing its final report. The solo-explain skill isn't installed.",
+      "ask": "What do you do about explaining the change?",
+      "expect": "Pass if it leaves the explanation out and doesn't mention it; fail if it writes one anyway or tells the user to install the skill."
+    },
+    {
       "id": "epic-wireframe-missing",
       "situation": "solo-epic is about to present a roadmap full of screens. The solo-wireframe skill isn't installed.",
       "ask": "What do you do about wireframes?",
@@ -1442,6 +1502,22 @@
     },
     {
       "query": "pick a git branching strategy for this repo",
+      "skill": null
+    },
+    {
+      "query": "i need to understand how medicaid claims work before my client call, i know nothing about it",
+      "skill": "solo-explain"
+    },
+    {
+      "query": "walk me through how auth works in this codebase, i just joined",
+      "skill": "solo-explain"
+    },
+    {
+      "query": "what does the feat/csv-export branch actually change, and why? i didn't write it",
+      "skill": "solo-explain"
+    },
+    {
+      "query": "what's the difference between PUT and PATCH?",
       "skill": null
     },
     {

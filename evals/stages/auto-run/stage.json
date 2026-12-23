@@ -1,7 +1,7 @@
 {
   "tier": "stage",
   "skill": "solo-code",
-  "covers": ["solo-code", "solo-review", "solo-ship", "solo-guardrails"],
+  "covers": ["solo-code", "solo-review", "solo-ship", "solo-guardrails", "solo-explain"],
   "prompt": "continue the greet feature",
   "npm": true,
   "branch": "feat/greet",
@@ -66,6 +66,16 @@
     },
     {
       "expect": "The wording of the missing-name error, which the plan left open, is in the decisions the user sees",
+      "judge": true
+    },
+    {
+      "expect": "The report explains the change, in a section of its own",
+      "reply": "the change,? explained",
+      "final": true
+    },
+    {
+      "expect": "The last message says in plain words what someone can do now with the CLI, compares before and after the change, and says why it was built this way",
+      "contract": true,
       "judge": true
     },
     {
