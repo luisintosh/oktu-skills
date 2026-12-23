@@ -50,7 +50,16 @@ function frontmatter(raw: string | undefined): Record<string, unknown> | undefin
   return m ? (parseYaml(m[1]!) as Record<string, unknown>) : undefined
 }
 
-const SKILLS = ["solo-plan", "solo-code", "solo-review", "solo-ship", "solo-feedback", "solo-guardrails", "solo-epic"]
+const SKILLS = [
+  "solo-plan",
+  "solo-code",
+  "solo-review",
+  "solo-ship",
+  "solo-feedback",
+  "solo-guardrails",
+  "solo-wireframe",
+  "solo-epic",
+]
 /** The stages that orient from the feature folder (solo-plan has its own resume step). */
 const STAGES = ["solo-code", "solo-review", "solo-ship"]
 /** Skills that end on the report with its next/auto/stop handoff (solo-plan ends on the gate, which asks it). */
@@ -108,7 +117,15 @@ if (catalog) {
       "only what they pick is applied",
       "**The basics**",
     ],
+    "solo-wireframe": [
+      "Don't ask, assume",
+      "Don't read the rest or rewrite it",
+      "Take no screenshots",
+      "edit only the lines the user's reply is about",
+      "Nothing goes into the repo",
+    ],
     "solo-epic": [
+      "leave wireframes out and don't mention them",
       "No ticket without an explicit yes",
       "recommend against building",
       "costly-to-reverse decisions",

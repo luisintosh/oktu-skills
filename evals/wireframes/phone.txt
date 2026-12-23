@@ -1,0 +1,18 @@
+title: Order coffee on the way in
+about: Regulars reorder in seconds.
+nav: Menu | Orders | Account
+device: phone
+## A* Reorder first | One tap for regulars
+head: Good morning
+box: Your usual
+text: Flat white, oat // Ready in 6 minutes
+bar: [[Order for $4.50]]
+end
+- Espresso | $3.00
+- Latte // Oat or soy | $4.80
+## B Menu first | Better for new people
+head: Menu | [?Search]
+tabs: *Coffee | Tea | Food
+- Espresso | $3.00
+- Latte | $4.80
+foot: 1 item, $4.80 | [[Review order]]

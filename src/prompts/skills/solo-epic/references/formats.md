@@ -131,6 +131,15 @@ Defined in the roadmap's Data model (the epic's, once filed). This feature:
 
 A different shape from the roadmap's is a design decision to raise at the spec gate.
 
+## Screens
+
+<Only when the epic has a wireframe: the screens this feature builds or changes.> A gray sketch of what each holds and
+in which order; `[[ ]]` is the main action. Colors, type and final copy are open.
+
+```text
+<the text of each of its screens from the wireframe, without the notes>
+```
+
 ## Proposed solution
 
 <Optional. High-level expected behavior; a suggestion unless the design is already decided.>

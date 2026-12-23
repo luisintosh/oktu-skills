@@ -1,0 +1,113 @@
+title: From sign in to paid, the whole invoicing app
+about: Small studios write invoices in one place, chase payments in another and retype it all for the accountant. This app does it in one flow.
+later: Color, type and final copy.
+assume: One person per company, no roles
+assume: Clients never need an account
+ask: Can we drop passwords? | Yes. | A2 already emails a code, so people could sign in with that alone. | keep passwords. Faster on a shared computer, one more screen to support. | A1
+ask: Do reminders go out on their own? | Not in the first version. | Owners want to see the message first. | send them from day one. Less work, but it may chase someone who already paid. | C1
+nav: Invoices | Clients | Reminders | Exports | Settings
+
+# A Get in | New users go through all three and land in B2. Returning users go from A1 to B1.
+## A1 Sign in | Opens the app
+lead: A familiar form with two ways out: reset the password, or create an account.
+bare
+title: Sign in
+field: Email = maya@northline.co
+field: Password = ••••••••••
+bar: [[Sign in]]
+bar: _Forgot password?_ | _Create account_
+## A2 Check your email | Via Create account
+bare
+title: Enter the code we sent
+small: Sent to maya@northline.co
+field: Code = 4172
+bar: [[Continue]]
+bar: _Send a new code_ | _Change email_
+## A3 Set up your company | Via Continue
+bare
+title: What goes on your invoices?
+field: Company name = Northline Studio
+field: Currency = US dollar | Tax rate = 10%
+bar: [[Create first invoice]]
+bar: _Do this later_
+## A4~ Reset password | Side path from A1
+bare
+title: Reset your password
+field: Email = maya@northline.co
+bar: [[Send link]]
+
+# B Send an invoice | The daily task. It has to be fast and hard to get wrong.
+## B1* Invoice list | Home after sign in
+lead: The owner checks who has paid and starts a new invoice.
+head: Invoices | [?Search clients] | [[New invoice]] | {1}
+tabs: *All 48 | Overdue 6 | Sent 14 | Paid 28 | {2}
+cols: Client | Due | >Amount | Status
+- Acme Ltd // INV-1048 | 19 days late {3} | $1,200.00 | <Overdue!>
+- Birch & Co // INV-1047 | 17 days late | $340.00 | <Overdue!>
+- Calder Studio // INV-1046 | Due 28 Dec | $2,150.00 | <Sent>
+- Dune Supplies // INV-1045 | Due 30 Dec | $615.00 | <Sent>
+- Eastgate Foods // INV-1044 | Paid 1 Dec | $980.00 | <Paid>
+note: New invoice is always in reach | It is the most frequent task, so it stays at the top on every tab and on a phone.
+note: Tabs answer “who owes me?” | The counts give the answer before anyone taps.
+note: Late in days, not dates | “19 days late” needs no mental arithmetic.
+empty: No invoices yet | Your first one takes about two minutes. | New invoice
+error: Invoices didn’t load | Your data is safe. Check your connection. | Try again
+## B2* New invoice | Via New invoice
+lead: The owner fills in the invoice and sees the total as they type.
+head: New invoice | Draft saved {1}
+field: Client = Acme Ltd | Due = 21 January
+label: Items {2}
+- Website update // 12 h × $85.00 | $1,020.00
+- Hosting, January // 1 × $45.00 | $45.00
+text: _Add item_
+total: Subtotal = $1,065.00 | Tax 10% = $106.50 | Total = $1,171.50
+foot: {3} | [[Preview]]
+note: The draft saves by itself | A phone call in the middle doesn’t lose the work.
+note: Items remember past work | Typing “Host” offers last month’s line with its price.
+note: Preview, not Send | The owner sees what the client will see before anything leaves.
+empty: No clients yet | Add who this invoice is for. | Add client
+error: Draft not saved | You’re offline. We’ll keep it on this device. | Try again
+## B3 Preview | Via Preview
+head: Preview | [Edit] | [[Send to Acme Ltd]]
+box: Northline Studio
+text: To Acme Ltd // Due 21 January 2027
+- Website update | $1,020.00
+- Hosting, January | $45.00
+total: Total = $1,171.50
+end
+
+# C Get paid | Chase what is late and record what arrives.
+## C1* Reminders | From Reminders or the Overdue tab
+lead: The owner chases late payments in one go, without writing each email.
+on: Reminders
+head: Reminders
+split: 1 1
+label: 6 late invoices {1}
+- [x] Acme Ltd // 19 days late | $1,200.00
+- [x] Birch & Co // 17 days late | $340.00
+- [ ] Hale Print // 9 days late | $275.00
+- [ ] Juno Events // 2 days late | $1,860.00
+text: _Show 2 more_
+then
+box: Message to Acme Ltd {2}
+text: Hi Sam,
+text: Invoice INV-1048 for $1,200.00 was due on 3 December. Could you let me know when to expect it?
+text: _Edit message_
+end
+end
+foot: **2 selected** · $1,540.00 | {3} | [[Send 2 reminders]]
+note: Longest wait comes first | The oldest debts are the hardest to collect.
+note: The message is visible before it goes | Reading a polite text first makes chasing easier.
+note: The button says how many | Nobody sends six emails when they meant two.
+empty: Nobody is late | We’ll list an invoice here the day after it’s due. | Go to invoices
+error: 1 reminder wasn’t sent | Birch & Co has no email address. | Add email
+## C2 Record payment | Via a late invoice
+head: INV-1048 | [Record payment]
+- Design work, October // 15 h × $80.00 | $1,200.00
+total: Total = $1,200.00
+dialog: Record payment
+field: Amount = $1,200.00 | Received = 22 December
+label: Paid by
+choose: *Transfer | Card | Cash
+bar: [Cancel] | [[Record $1,200.00]]
+end

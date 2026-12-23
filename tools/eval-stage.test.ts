@@ -3,7 +3,7 @@ import * as os from "node:os"
 import * as path from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { sh } from "./eval-lib.ts"
-import { changedPrompts, grade, parseTranscript, stageLeaks, stageOf } from "./eval-stage.ts"
+import { changedPrompts, grade, overLimits, parseTranscript, stageLeaks, stageOf } from "./eval-stage.ts"
 
 const line = (o: unknown) => JSON.stringify(o)
 const assistant = (content: unknown[], parent: string | null = null) =>
@@ -32,6 +32,18 @@ describe("parseTranscript", () => {
     expect(t.turns).toBe(7)
     expect(t.subtype).toBe("success")
     expect(t.events.map((e) => ("tool" in e ? e.tool : "text"))).toEqual(["Bash", "Read", "text", "Agent", "text"])
+  })
+})
+
+describe("overLimits", () => {
+  it("fails a run that spent more than a limit, or whose spending is unknown", () => {
+    const limits = { outputTokens: 100, wallSeconds: 60 }
+    expect(overLimits(limits, { outputTokens: 100, wallSeconds: 60 })).toEqual([])
+    expect(overLimits(limits, { outputTokens: 101, wallSeconds: 60 }).map((g) => g.expect)).toEqual([
+      "At most 100 outputTokens",
+    ])
+    expect(overLimits(limits, { outputTokens: null, wallSeconds: 1 })).toHaveLength(1)
+    expect(overLimits(undefined, { outputTokens: null, wallSeconds: 1 })).toEqual([])
   })
 })
 

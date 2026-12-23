@@ -28,6 +28,7 @@ import {
   usage,
   workspace,
 } from "./eval-lib.ts"
+import { template } from "./wireframe.ts"
 
 const stagesDir = path.join(root, "evals", "stages")
 const resultsDir = path.join(stagesDir, "results")
@@ -86,6 +87,8 @@ const Stage = z
     allow: z.array(z.string()).optional(),
     /** The stage the feature folder has to show once setup is done. */
     start: z.enum(["plan", "code", "review", "ship"]).optional(),
+    /** What a run may cost at most; going over fails it. */
+    limits: z.object({ outputTokens: z.number().optional(), wallSeconds: z.number().optional() }).strict().optional(),
     checks: z.array(Check).min(1),
   })
   .strict()
@@ -170,6 +173,12 @@ async function setup(stage: Stage): Promise<{ ws: string; base: string }> {
     await fs.appendFile(path.join(ws, ".git", "info", "exclude"), "node_modules/\n")
     const r = sh("npm", ["ci", "--no-audit", "--no-fund", "--silent"], ws, { timeoutMs: 300_000 })
     if (r.code !== 0) throw new Error(`${stage.id}: npm ci failed: ${r.stderr.slice(-500)}`)
+  }
+  // A page drawn in an earlier round: the skill's current template with the stage's text.
+  const text = await read(path.join(dir, "wireframe.txt"))
+  if (text) {
+    await fs.writeFile(path.join(ws, "wireframe.html"), template() + text)
+    commit(ws, "docs: add wireframe")
   }
   if (stage.branch) sh("git", ["checkout", "-q", "-b", stage.branch], ws)
   const feature = stage.slug ? featureDir(ws, stage.slug) : undefined
@@ -258,6 +267,18 @@ export function parseTranscript(stdout: string): Transcript {
     }
   }
   return { events, turns, subtype }
+}
+
+/** The limits a run went over, as failed checks. */
+export function overLimits(
+  limits: Stage["limits"],
+  spent: { outputTokens: number | null; wallSeconds: number },
+): Graded[] {
+  return (["outputTokens", "wallSeconds"] as const).flatMap((k) => {
+    const [max, used] = [limits?.[k], spent[k]]
+    if (max === undefined || (used !== null && used <= max)) return []
+    return [{ expect: `At most ${max} ${k}`, contract: false, pass: false, detail: `${used ?? "unknown"}` }]
+  })
 }
 
 function inRange(n: number, count: Check["count"]): boolean {
@@ -492,8 +513,10 @@ async function runStages(args: string[]): Promise<number> {
       let graded = await grade(stage.checks, t, { ws, base, slug: stage.slug, stageDir })
       if (args.includes("--judge")) graded = gradeJudged(graded, t)
       const passed = graded.filter((g) => g.pass === true).length
+      const used = usage(agent.stdout)
       const failures = [
         ...graded.filter((g) => g.pass === false),
+        ...overLimits(stage.limits, { outputTokens: used.outputTokens, wallSeconds }),
         ...(leaked.length
           ? [
               {
@@ -509,7 +532,6 @@ async function runStages(args: string[]): Promise<number> {
       const contract = graded.filter((g) => g.contract)
       const contractFailed = contract.filter((g) => g.pass === false).length
       if (failures.length) failed++
-      const used = usage(agent.stdout)
       const cost = used.costUsd
       await fs.appendFile(
         path.join(resultsDir, `${stage.id}.jsonl`),

@@ -138,6 +138,26 @@ These win over the sections above and below where they differ.
   solo-plan treats them as binding. The first feature that relies on a decision records it in `docs/ARCHITECTURE.md`,
   which solo-code may create for that and nothing else.
 
+## solo-wireframe
+
+An eighth skill, outside the feature workflow: it draws gray wireframes to settle structure before anything is built.
+
+- **On its own or inside an epic.** The user calls it for one screen, an existing screen or a flow. solo-epic draws the
+  board of its core flow before presenting the roadmap, so it adds no stop, and leaves wireframes out when the skill
+  isn't installed. The core flow is still written as text first.
+- **Cheap by construction.** The page is a fixed template the agent copies without reading; the agent writes only a few
+  lines of text per screen, and a change edits only those lines. It asks nothing first: guesses are listed on the page.
+- **The page checks itself** (text that doesn't fit, dead links, unreadable lines). No screenshot pass and no design
+  judge: the user is looking at the page.
+- **The text is what lasts.** Tickets and plans carry the screens' text, from which any session can redraw the page. The
+  page lives outside the repo and is disposable.
+- **The template is HTML in a Markdown file.** It runs in the user's browser and never in the agent's shell, so the
+  Markdown-only rule holds in what it protects: nothing to execute on install or during a run.
+- **Why it earned a place.** On one brief, one run each on Sonnet: 76 s, 11k output tokens and $0.24 with the skill; 200
+  s, 37k and $0.62 without it.
+- **Evals.** Template tests in Chrome, two short stage evals with token and time limits (`wireframe-new`,
+  `wireframe-edit`), and a few quiz scenarios.
+
 ## Why
 
 v8 runs a feature through one commander skill (`solo-task`) that briefs a separate coder shadow on its own model, keeps

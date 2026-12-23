@@ -49,10 +49,13 @@ export async function loadQuiz(file = quizFile): Promise<Quiz> {
   return quiz
 }
 
-/** Every Markdown file under `dir`, each under its path (`prefix` + its path in `dir`). */
+/**
+ * Every Markdown file under `dir`, each under its path (`prefix` + its path in `dir`), except a `template.md`: it is a
+ * page an agent copies without reading, so here it would only cost tokens.
+ */
 export async function corpus(dir: string, prefix = ""): Promise<string> {
   const files = (await fs.readdir(dir, { recursive: true, withFileTypes: true }))
-    .filter((e) => e.isFile() && e.name.endsWith(".md"))
+    .filter((e) => e.isFile() && e.name.endsWith(".md") && e.name !== "template.md")
     .map((e) => path.relative(dir, path.join(e.parentPath, e.name)))
     .sort()
   const parts = await Promise.all(

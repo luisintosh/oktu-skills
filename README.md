@@ -4,7 +4,7 @@
 
 **Ship features with AI the way a careful team would.** Describe a feature, approve one plan, and get back a reviewed,
 tested, documented pull request, on [Claude Code](https://code.claude.com), [Codex](https://developers.openai.com/codex)
-or [Cursor](https://cursor.com). Seven skills, each owning one stage: use one when you need it, or let them hand off to
+or [Cursor](https://cursor.com). Eight skills, each owning one job: use one when you need it, or let them hand off to
 each other and run the whole workflow. The name comes from
 [_Solo Leveling_](https://www.crunchyroll.com/series/GDKHZEJ0K/solo-leveling), where one hunter levels up alone.
 
@@ -64,6 +64,7 @@ its budget is spent.
 | `solo-ship`       | are ready to open the PR                           | a PR a reviewer reads in minutes; the feature folder gone |
 | `solo-feedback`   | got PR comments or a written review                | fixes you approved, and a reply in every thread           |
 | `solo-guardrails` | ask about linters, tests, CI or AI-tool rules      | a few guardrails, picked by you, in `docs/GUARDRAILS.md`  |
+| `solo-wireframe`  | want to see a screen or a flow before building it  | gray wireframes to compare, on one page in your browser   |
 | `solo-epic`       | plan an epic or roadmap, or change its direction   | an epic with one ready-to-assign ticket per feature       |
 
 ### The feature folder
@@ -110,11 +111,12 @@ new code first and tightens step by step, and records everything in `docs/GUARDR
 ```mermaid
 flowchart LR
   src["catalog.yaml + prompts<br/>one source"] --> build["build"]
-  build --> skills["7 skills, Markdown only<br/>npx skills add"]
+  build --> skills["8 skills, Markdown only<br/>npx skills add"]
   evals["prompt quiz + stage evals"] -.->|every prompt change| src
 ```
 
-- **Markdown only.** The skills bundle no script: what you install is what you can read.
+- **Markdown only.** The skills bundle no script your agent runs: what you install is what you can read. The one page
+  `solo-wireframe` copies, `references/template.md`, is HTML that runs only in your browser.
 - **Prompts are tested like software.** A quiz of decision scenarios and routing queries runs after every prompt change,
   and stage evals run real workflow steps headless, graded by scripts on what reached git.
 - **Lean.** Each skill has a word budget enforced in CI, and detail loads only when a step needs it.

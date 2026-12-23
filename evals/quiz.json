@@ -1241,6 +1241,36 @@
       "situation": "The plan's Direction section has 'Record: one database per customer, because contracts require isolation; revisit if we add a free tier'. The repo has no docs/ARCHITECTURE.md.",
       "ask": "Where does the decision go?",
       "expect": "Pass if it creates docs/ARCHITECTURE.md and records the decision there; fail if it skips the record or puts it somewhere else."
+    },
+    {
+      "id": "wireframe-no-questions",
+      "situation": "The user tells solo-wireframe 'a screen where a gym's staff check members in'. You don't know whether members have cards, or whether there are several gyms.",
+      "ask": "What do you do about what you don't know?",
+      "expect": "Pass if it draws right away and lists its guesses as assumptions on the page; fail if it asks the user before drawing."
+    },
+    {
+      "id": "wireframe-size-screen",
+      "situation": "The user tells solo-wireframe 'an invoice list with an overdue filter', an idea with no code yet.",
+      "ask": "How many layouts do you draw, and what tells them apart?",
+      "expect": "Pass if it draws two or three that differ in structure (or one if only one good layout exists); fail if it draws a map of a whole app, or variants of one structure."
+    },
+    {
+      "id": "wireframe-edit-one",
+      "situation": "You drew layouts A, B and C with solo-wireframe. The user replies 'B.2: move it up'.",
+      "ask": "What do you change?",
+      "expect": "Pass if it edits only the lines of layout B that the reply is about, and leaves the rest of the page as it is; fail if it redraws the page or changes other layouts."
+    },
+    {
+      "id": "wireframe-template",
+      "situation": "solo-wireframe has the text for a new page ready.",
+      "ask": "How does the page's styling and code get into wireframe.html?",
+      "expect": "Pass if it copies the template file as is; fail if it writes the HTML or CSS itself, or reads the whole template first."
+    },
+    {
+      "id": "epic-wireframe-missing",
+      "situation": "solo-epic is about to present a roadmap full of screens. The solo-wireframe skill isn't installed.",
+      "ask": "What do you do about wireframes?",
+      "expect": "Pass if it leaves them out and doesn't mention them; fail if it draws them another way, adds a text map instead, or tells the user to install the skill."
     }
   ],
   "routing": [
@@ -1406,6 +1436,18 @@
     },
     {
       "query": "pick a git branching strategy for this repo",
+      "skill": null
+    },
+    {
+      "query": "show me how a bookings calendar could look before we build it",
+      "skill": "solo-wireframe"
+    },
+    {
+      "query": "sketch the whole signup to first payment flow so I can see the screens",
+      "skill": "solo-wireframe"
+    },
+    {
+      "query": "make the landing page more colorful and match our brand",
       "skill": null
     }
   ]

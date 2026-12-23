@@ -19,7 +19,8 @@ other evidence (`sourced`, `belief` or `unknown`). Staying the course is a valid
    - the features, their order or the data model → step 6, and the last two stops;
    - only a work item's detail → step 10, and the last stop.
 
-   From there run the steps as written, with what's shipped as existing code, and ask only about what changed.
+   From there run the steps as written, with what's shipped as existing code, and ask only about what changed. An epic
+   with wireframes gets only the screens the change touches redrawn, from the text in its tickets.
 
 3. **Show the change, not the whole document again:** before and after for each part that moves, what the switch costs
    (shipped work it strands, decisions it reverses), and one row per affected feature:

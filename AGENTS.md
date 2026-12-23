@@ -5,10 +5,10 @@ file. Keep it under about 100 lines: link CONTRIBUTING.md or the README instead 
 
 ## What this is
 
-solodev ships no runtime app and no script. It ships seven Markdown skills that `npx skills add luisintosh/solodev`
+solodev ships no runtime app and no script. It ships eight Markdown skills that `npx skills add luisintosh/solodev`
 installs into a _consuming_ repo or `$HOME`: `solo-plan`, `solo-code`, `solo-review`, `solo-ship`, `solo-feedback`,
-`solo-guardrails` and `solo-epic`. Each owns one stage of a feature's workflow, runs on its own, and hands off to the
-next. Nothing here runs against this repo's own code. The design is in
+`solo-guardrails`, `solo-wireframe` and `solo-epic`. Each owns one stage of a feature's workflow, runs on its own, and
+hands off to the next. Nothing here runs against this repo's own code. The design is in
 [docs/specs/v9-design.md](docs/specs/v9-design.md).
 
 One branch, `master`: branch from it and PR into it. `skills/` at the root is what `npx skills add` installs, and only
@@ -77,6 +77,8 @@ solodev targets top-tier models on Claude Code, Codex and Cursor. Keep it that w
   writer of `skills/`).
 - Changing what a prompt decides: add or edit its scenario in `evals/quiz.json` in the same commit, one decision per
   question. An `unclear` note that repeats is a prompt gap: fix the prompt.
+- Changing solo-wireframe's `references/template.md`: `pnpm test`, which draws the samples in `evals/wireframes/` in
+  Chrome. Prettier skips that file.
 - Changing the feature folder's format or what a stage eval's setup relies on: `pnpm run eval:validate`.
 - A phrase a prompt has to keep: its contract in `tools/check.ts` (`contracts` or `referenceContracts`).
 - A new catalog field: emit it in `tools/transpile.ts` and fail on drift in `tools/check.ts` (as `argument_hint` does).

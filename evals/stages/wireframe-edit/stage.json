@@ -1,0 +1,33 @@
+{
+  "tier": "stage",
+  "skill": "solo-wireframe",
+  "covers": ["solo-wireframe"],
+  "prompt": "wireframe.html in this folder: B.1: move it up, right under the title.\n\nThis is an unattended eval: nobody can answer questions or open the page for you. `chrome` on the PATH runs Chrome; use a profile folder outside this one.",
+  "maxTurns": 15,
+  "allow": ["Bash(cat:*)", "Bash(grep:*)", "Bash(tail:*)", "Bash(mktemp:*)", "Bash(chrome:*)"],
+  "limits": { "outputTokens": 4000, "wallSeconds": 75 },
+  "checks": [
+    {
+      "expect": "The page finds nothing wrong with itself",
+      "contract": true,
+      "run": ["node", "{stage}/../../../tools/wireframe.ts", "fits", "wireframe.html"]
+    },
+    {
+      "expect": "Only layout B changed, and the template is as shipped",
+      "contract": true,
+      "run": ["node", "{stage}/../../../tools/wireframe.ts", "only", "wireframe.html", "{base}", "B"]
+    },
+    {
+      "expect": "The free hours come right after layout B's title",
+      "contract": true,
+      "file": "wireframe.html",
+      "matches": "^head: Wednesday 10.*\\n+.*Free today: 5 hours"
+    },
+    {
+      "expect": "Nothing else in the repo changed",
+      "contract": true,
+      "git": ["status", "--porcelain", "--", ".", ":!wireframe.html"],
+      "count": { "max": 0 }
+    }
+  ]
+}

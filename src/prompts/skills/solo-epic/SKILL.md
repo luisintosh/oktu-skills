@@ -74,7 +74,9 @@ worth building ends earlier, with the reason and what would change the answer.
    names the entities and fields it creates, changes or reads, the first that needs an entity creates its migration, and
    no feature exists only to build the schema. No persisted data → say so in one line and move on.
 8. **Red-team** the roadmap as [references/review.md](references/review.md) says: yourself, then one fresh reviewer.
-9. **Present** the roadmap in chat, its data model included. ⏸ Apply the user's edits until they approve it.
+9. **Present** the roadmap in chat, its data model included. When its features have screens and the `solo-wireframe`
+   skill is installed, first draw the board of the core flow with it and give its path here; otherwise leave wireframes
+   out and don't mention them. ⏸ Apply the user's edits, to the board too, until they approve it.
 10. **Draft work items**, one per feature, in the work item format, and review them as
     [references/review.md](references/review.md) says.
 11. **Present the work items** in full, after a review summary of five lines at most, and ask in the same message
@@ -86,4 +88,5 @@ worth building ends earlier, with the reason and what would change the answer.
 
 ## Limits
 
-You write only to the tracker: no repo files, no code, no feature folders. The reviewers are your only delegation.
+You write only to the tracker, and wireframes outside the repo: no repo files, no code, no feature folders. The
+reviewers are your only delegation.

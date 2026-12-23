@@ -1,0 +1,27 @@
+title: Studio bookings at a glance
+about: The owner needs to see which rooms are free and book one while on the phone.
+assume: Two rooms, booked by the hour
+nav: Calendar | Rooms | Clients
+
+## A* Month first | See the whole month; details take one more tap
+head: December | [Today] | [[Book a room]] | {1}
+grid: 7
+- Mon | Tue | Wed | Thu | Fri | Sat | Sun
+- 1 | 2 // Rehearsal | 3 | 4 | 5 // Shoot | 6 | 7
+- 8 | 9 | *10 // Podcast | 11 | 12 | 13 | 14
+note: One main button | It opens the form with the selected day filled in.
+empty: Nothing booked | December is all yours. | Book a room
+
+## B Day first | Fast on the phone; the month is hidden
+head: Wednesday 10
+- 09:00 // Room 1 | _Free_
+- 11:00 // Room 1, podcast with Lena | 2 h
+- 14:00 // Room 2 | _Free_
+small: Free today: 5 hours {1}
+foot: [[Book a room]]
+note: Free hours are counted | The owner can answer a caller before looking for a slot.
+
+## C Rooms as cards | Best when rooms differ; weak for planning ahead
+head: Free now | [[Book a room]]
+grid: 2
+- **Room 1** // Free until 11:00 | **Room 2** // Busy until 13:00

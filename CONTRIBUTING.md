@@ -29,7 +29,7 @@ src/
   prompts/skills/       the skills and their references                ← source of truth
   prompts/fragments/    shared includes (orient, report, feature folder, subagents…)
 tools/                  transpile, hygiene check, release, evals
-evals/                  prompt quiz, stage evals
+evals/                  prompt quiz, stage evals, sample wireframes for the template tests
 test/                   e2e-install.sh, fixture repo
 docs/specs/             design specs for solodev itself
 skills/                 the installed skills, written only by pnpm run release
@@ -43,7 +43,7 @@ Skills are named `solo-<name>`, so none collides with host built-ins such as Cod
 
 Requires a prior `pnpm run build`. Validates:
 
-- `src/catalog.yaml` shape: the seven skills and nothing else, a prompt folder for each, no `src/prompts/agents/`
+- `src/catalog.yaml` shape: the eight skills and nothing else, a prompt folder for each, no `src/prompts/agents/`
 - Prompt rules: each skill within its word budget, no capitalized MUST/NEVER/CRITICAL/ALWAYS, required phrases (every
   stage orients and every handoff skill ends on the report), every `references/` link resolves and every reference is
   linked
@@ -95,13 +95,14 @@ Two tiers, cheapest first:
 
 ## Tooling (TypeScript on Node)
 
-| Script                     | Purpose                                                             |
-| -------------------------- | ------------------------------------------------------------------- |
-| `node tools/transpile.ts`  | `src/` → `dist/product` (skills, README, LICENSE, assets)           |
-| `node tools/check.ts`      | hygiene                                                             |
-| `node tools/quiz.ts`       | prompt quiz: `[--model <alias>]`                                    |
-| `node tools/eval-stage.ts` | stage evals: `validate`, `run [--stage <id>] [--changed] [--judge]` |
-| `pnpm run release`         | copy `dist/product/skills` to `skills/` in a release commit, tag it |
+| Script                     | Purpose                                                              |
+| -------------------------- | -------------------------------------------------------------------- |
+| `node tools/transpile.ts`  | `src/` → `dist/product` (skills, README, LICENSE, assets)            |
+| `node tools/check.ts`      | hygiene                                                              |
+| `node tools/quiz.ts`       | prompt quiz: `[--model <alias>]`                                     |
+| `node tools/eval-stage.ts` | stage evals: `validate`, `run [--stage <id>] [--changed] [--judge]`  |
+| `node tools/wireframe.ts`  | checks on a `solo-wireframe` page, used by its tests and stage evals |
+| `pnpm run release`         | copy `dist/product/skills` to `skills/` in a release commit, tag it  |
 
 `pnpm run build` runs transpile.
 
