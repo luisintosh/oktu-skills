@@ -4,7 +4,7 @@
 
 ## `## Spec`: what and why, with no implementation choices
 
-- The problem and who has it, in a few lines.
+- The problem and who has it, in a few lines. In a public repo, nothing private from the ticket goes in this file.
 - Requirements, each testable as written. A number, a threshold or a named behavior instead of "fast" or "robust".
 - Out of scope, stated.
 - `### Assumptions`: numbered. Each states the default you picked and what breaks if it's wrong. One that would change

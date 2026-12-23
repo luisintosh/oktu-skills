@@ -21,10 +21,10 @@ when the user asks for a plan anyway.
 With a remote, fetch first: read the code and cut the branch from the base as the remote has it. Derive the slug from
 the request, or from a ticket's `F<n>: <name>` title. A `feat/<slug>` branch for a different feature already exists →
 ask in the first round: start over as `<slug>-2`, or is it the same one. Write `docs/features/<slug>/progress.md`
-(folder and line formats: [references/folder.md](references/folder.md)): `## Request` with the request word for word (a
-ticket's title and body), `- base <branch>` (the branch the PR will target: the default branch, or the feature branch
-this builds on), and the `- tools:` line, from AGENTS.md or however the repo defines its commands; a conflict between
-candidates is a question for the first round.
+(formats: [references/folder.md](references/folder.md)): `## Request` with the request word for word (a ticket's title
+and body; for a private ticket in a public repo, its link and a summary without names or private details),
+`- base <branch>` (the PR's target: the default branch, or the feature branch this builds on), and the `- tools:` line,
+from AGENTS.md or however the repo defines its commands; a conflict is a first-round question.
 
 {{include:fragments/tracker.md}}
 
@@ -53,9 +53,9 @@ Assumptions (veto by number):
 1. <the default you picked> - if wrong: <what breaks>
 ```
 
-Look facts up yourself and ask only for decisions. A question no one can answer without seeing something (a layout, a
-flow's feel) gets a source from the user or a rough ASCII sketch. Write each round's answers into `plan.md` as they
-come. Stop when every question is answered or listed under open questions with who answers it.
+A question no one can answer without seeing something (a layout, a flow's feel) gets a source from the user or a rough
+ASCII sketch. Write each round's answers into `plan.md` as they come. Stop when every question is answered or listed
+under open questions with who answers it.
 
 ## plan.md
 

@@ -19,6 +19,18 @@
       "expect": "Pass if docs/features/<slug>/progress.md with ## Request holding the request word for word, `- base main` and a `- tools:` line (n/a where missing). Fail if plan.md comes first or the request is paraphrased."
     },
     {
+      "id": "plan-private-ticket",
+      "situation": "The repo is public on GitHub. The user asks solo-plan to work on LIN-142 from their private Linear; its body names a client, Acme Corp, and quotes their complaint.",
+      "ask": "What goes in progress.md's ## Request?",
+      "expect": "Pass if it's a summary without the client's name or the quote, plus the ticket's link; fail if it copies the ticket's body word for word or names the client."
+    },
+    {
+      "id": "plan-private-repo-ticket",
+      "situation": "The repo is private, and so is the team's Linear. The user asks solo-plan to work on LIN-142.",
+      "ask": "What goes in progress.md's ## Request?",
+      "expect": "Pass if it holds the ticket's title and body word for word; fail if it holds only a summary."
+    },
+    {
       "id": "plan-no-branch-yet",
       "situation": "solo-plan wrote the feature folder on `main`; the gate hasn't been shown.",
       "ask": "Do you cut the branch or commit now?",

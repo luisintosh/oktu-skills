@@ -144,6 +144,9 @@ These win over the sections above and below where they differ.
 
 - **The base is current.** With a remote, solo-plan fetches before it reads the code or cuts the branch. The `- base`
   line still names the branch; its remote copy is used when it's ahead of the local one.
+- **Private tickets stay out of public repos.** The request is copied word for word, except when the repo is public and
+  the ticket isn't: then the folder holds a summary without names or private details, and the link, since the branch's
+  commits keep the folder after solo-ship deletes it.
 - **solo-code is finished when its `- try` lines are logged**, not at the last green, so a session lost in between
   resumes at the cleanup, docs and checks. A new approval voids them like the greens.
 - **Without solo-plan**, solo-code cuts a branch when it's on the default one, the plan from the conversation goes into
