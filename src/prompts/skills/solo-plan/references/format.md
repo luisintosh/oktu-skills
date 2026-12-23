@@ -1,6 +1,6 @@
 # plan.md
 
-`docs/features/<slug>/plan.md` holds two sections, in this order.
+`.solodev/features/<slug>/plan.md` holds two sections, in this order.
 
 ## `## Spec`: what and why, with no implementation choices
 

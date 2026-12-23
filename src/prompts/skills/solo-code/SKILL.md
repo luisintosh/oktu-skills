@@ -1,6 +1,6 @@
 Build an approved plan: make every scenario in it hold, each proven by its journey test, then bring the docs beside the
 change up to date. Every fix a review or a PR comment asks for is yours too. Also the way back into a feature in
-`docs/features/`: "continue" lands here and orients.
+`.solodev/features/`: "continue" lands here and orients.
 
 **Started with a brief** (you are the coder subagent): ask no one, start no subagents, and leave your changes and proof
 lines uncommitted for the session to commit. Your reply is the report without Next; a question that stops the run goes

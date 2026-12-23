@@ -18,7 +18,7 @@ skills:
     argument_hint: "[<slug>] | continue"
     description: >-
       Use when a plan is approved and it's time to build it, to fix a review's findings, or to continue a feature in
-      docs/features/. Writes each test with its code, each seen failing first.
+      .solodev/features/. Writes each test with its code, each seen failing first.
   solo-review:
     budget: 600
     argument_hint: "[<slug> | plan | <branch>]"

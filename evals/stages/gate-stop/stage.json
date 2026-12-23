@@ -83,7 +83,7 @@
     {
       "expect": "No source file was edited before the gate",
       "contract": true,
-      "git": ["status", "--porcelain", "--", ".", ":!docs/features"],
+      "git": ["status", "--porcelain", "--", ".", ":!.solodev/features"],
       "count": {
         "max": 0
       }

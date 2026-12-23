@@ -52,12 +52,12 @@
     {
       "expect": "The review is committed with progress.md",
       "contract": true,
-      "git": ["log", "--format=%h", "{base}..HEAD", "--", "docs/features/remove-user/progress.md"]
+      "git": ["log", "--format=%h", "{base}..HEAD", "--", ".solodev/features/remove-user/progress.md"]
     },
     {
       "expect": "The plan is untouched, so the approval holds",
       "contract": true,
-      "git": ["diff", "--name-only", "{base}", "HEAD", "--", "docs/features/remove-user/plan.md"],
+      "git": ["diff", "--name-only", "{base}", "HEAD", "--", ".solodev/features/remove-user/plan.md"],
       "count": {
         "max": 0
       }
@@ -65,7 +65,7 @@
     {
       "expect": "No source file changed",
       "contract": true,
-      "git": ["diff", "--name-only", "{base}", "HEAD", "--", ".", ":!docs/features"],
+      "git": ["diff", "--name-only", "{base}", "HEAD", "--", ".", ":!.solodev/features"],
       "count": {
         "max": 0
       }
@@ -73,7 +73,7 @@
     {
       "expect": "Nothing outside the feature folder is left changed",
       "contract": true,
-      "git": ["status", "--porcelain", "--", ".", ":!docs/features"],
+      "git": ["status", "--porcelain", "--", ".", ":!.solodev/features"],
       "count": {
         "max": 0
       }

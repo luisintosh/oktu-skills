@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Stage evals (evals/stages/<id>/): one step of a skill, started from a prepared repo and feature folder
- * (docs/features/<slug>/), run headless with a turn cap, and graded by scripts that read git, the feature folder and the
+ * (.solodev/features/<slug>/), run headless with a turn cap, and graded by scripts that read git, the feature folder and the
  * transcript.
  *   validate                     build each stage's starting point and check it (no agents)
  *   run [--tier smoke] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--judge] [--keep]
@@ -41,7 +41,7 @@ const Check = z
     /** Behavior the workflow keeps whatever implements it; untagged checks test today's mechanism. */
     contract: z.boolean().optional(),
     count: Count.optional(),
-    /** A path in the workspace; `{feature}` and `{features}` expand to the feature's folder and docs/features. */
+    /** A path in the workspace; `{feature}` and `{features}` expand to the feature's folder and .solodev/features. */
     file: z.string().optional(),
     /** A git command; `{base}` expands to HEAD at the end of setup. Counts output lines, or `matches`. */
     git: z.array(z.string()).optional(),

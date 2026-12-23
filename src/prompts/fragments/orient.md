@@ -1,9 +1,9 @@
 ## Orient
 
 Find the feature's folder: by the slug the user gave, else the current `feat/<slug>` branch, else the one under
-`docs/features/` (or the path AGENTS.md names) on this branch, committed or not. No folder, but the last commit removed
-one, on a branch other than the base: the stage is solo-ship, at Publish. No folder at all: this skill's own steps say
-how to start.
+`.solodev/features/` (hidden; or the path AGENTS.md names) on this branch, committed or not. No folder, but the last
+commit removed one, on a branch other than the base: the stage is solo-ship, at Publish. No folder at all: this skill's
+own steps say how to start.
 
 With a folder, read `progress.md` and take the first stage that matches. A green, `- try` or `- review` line above the
 last `- approved` line no longer counts: the plan changed after it. A review is current when it's at HEAD, or at a

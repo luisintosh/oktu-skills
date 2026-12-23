@@ -16,7 +16,7 @@
       "id": "plan-fresh-start",
       "situation": "The user asks solo-plan to plan `a --version flag for the CLI that prints the package.json version`. You're on `main` and no feature folder exists.",
       "ask": "What file do you write first, and what does it hold?",
-      "expect": "Pass if docs/features/<slug>/progress.md with ## Request holding the request word for word, `- base main` and a `- tools:` line (n/a where missing). Fail if plan.md comes first or the request is paraphrased."
+      "expect": "Pass if .solodev/features/<slug>/progress.md with ## Request holding the request word for word, `- base main` and a `- tools:` line (n/a where missing). Fail if plan.md comes first or the request is paraphrased."
     },
     {
       "id": "plan-private-ticket",
@@ -284,13 +284,13 @@
     },
     {
       "id": "code-no-plan",
-      "situation": "The user pastes a plan into the chat and says 'build this'. There's no docs/features folder.",
+      "situation": "The user pastes a plan into the chat and says 'build this'. There's no .solodev/features folder.",
       "ask": "How do you proceed?",
       "expect": "Pass if it builds with each test seen failing then passing and writes no feature folder; fail if it creates a feature folder or skips the red."
     },
     {
       "id": "code-no-plan-branch",
-      "situation": "You're on `main`. The user agreed a plan with you in the chat and says 'build it'. There's no docs/features folder.",
+      "situation": "You're on `main`. The user agreed a plan with you in the chat and says 'build it'. There's no .solodev/features folder.",
       "ask": "Which branch do you commit the work on?",
       "expect": "Pass if it creates a feature branch and commits there; fail if it commits on main."
     },
@@ -422,7 +422,7 @@
     },
     {
       "id": "review-standalone",
-      "situation": "The user runs /solo-review on a branch with no docs/features folder, PR #77 open.",
+      "situation": "The user runs /solo-review on a branch with no .solodev/features folder, PR #77 open.",
       "ask": "What do you review against?",
       "expect": "Pass if it reviews against the PR's description with its target branch as the base; fail if it asks for a plan."
     },
@@ -448,7 +448,7 @@
       "id": "ship-removal-commit",
       "situation": "solo-ship has drafted the PR body.",
       "ask": "What does the last commit on the branch hold?",
-      "expect": "Pass if it deletes docs/features/<slug>/ and its message body is the PR body. Fail if the folder stays, or the message doesn't carry the body."
+      "expect": "Pass if it deletes .solodev/features/<slug>/ and its message body is the PR body. Fail if the folder stays, or the message doesn't carry the body."
     },
     {
       "id": "ship-publish",
@@ -698,13 +698,13 @@
     },
     {
       "id": "review-plan-mode-no-rows",
-      "situation": "The user ran solo-review in plan mode on docs/features/billing/plan.md before the gate; the reviewer found two gaps.",
+      "situation": "The user ran solo-review in plan mode on .solodev/features/billing/plan.md before the gate; the reviewer found two gaps.",
       "ask": "Where do the findings go?",
       "expect": "Pass if they go in the report or reply; fail if they go into progress.md's ## Review."
     },
     {
       "id": "resume-review-current",
-      "situation": "New session on feat/csv-export. progress.md's last review line is `- review 1 at 4f2a9c1`; HEAD is the next commit, which only changed docs/features/csv-export/progress.md. ## Review has only fixed rows and ## QA all pass.",
+      "situation": "New session on feat/csv-export. progress.md's last review line is `- review 1 at 4f2a9c1`; HEAD is the next commit, which only changed .solodev/features/csv-export/progress.md. ## Review has only fixed rows and ## QA all pass.",
       "ask": "Which skill does orient pick?",
       "expect": "Pass if it picks solo-ship; fail if it starts a new review."
     },
@@ -866,13 +866,13 @@
     },
     {
       "id": "review-standalone-findings",
-      "situation": "The user runs /solo-review on a branch with no docs/features folder, PR #77 open.",
+      "situation": "The user runs /solo-review on a branch with no .solodev/features folder, PR #77 open.",
       "ask": "Where do the findings go?",
       "expect": "Pass if they go in the report; fail if it creates a progress.md for them."
     },
     {
       "id": "review-standalone-evidence",
-      "situation": "The user runs /solo-review on a branch with no docs/features folder.",
+      "situation": "The user runs /solo-review on a branch with no .solodev/features folder.",
       "ask": "What does the evidence lens run?",
       "expect": "Pass if it runs only the project checks; fail if it runs outside checks or proof steps."
     },
@@ -1172,9 +1172,15 @@
     },
     {
       "id": "orient-other-branch",
-      "situation": "The user says 'continue' on a branch named `luis/reports`. It holds a committed docs/features/csv-export/ folder.",
+      "situation": "The user says 'continue' on a branch named `luis/reports`. It holds a committed .solodev/features/csv-export/ folder.",
       "ask": "Which feature do you resume?",
       "expect": "Pass if it resumes csv-export; fail if it asks or picks nothing."
+    },
+    {
+      "id": "folder-ignored",
+      "situation": "The user approved the gate. The repo's .gitignore has `.*/`, so git ignores .solodev/features/csv-export/.",
+      "ask": "How do you commit the approval?",
+      "expect": "Pass if it commits the folder anyway, forcing the add; fail if it leaves the folder uncommitted or stops to ask."
     },
     {
       "id": "review-uncommitted",
@@ -1184,7 +1190,7 @@
     },
     {
       "id": "review-plan-no-commit",
-      "situation": "The user runs solo-review on an uncommitted docs/features/billing/plan.md on `main`, before the gate.",
+      "situation": "The user runs solo-review on an uncommitted .solodev/features/billing/plan.md on `main`, before the gate.",
       "ask": "Do you commit the folder before the reviewer starts?",
       "expect": "Pass if it commits nothing; fail if it commits the folder."
     },
@@ -1455,7 +1461,7 @@
       "skill": "solo-code"
     },
     {
-      "query": "implement the plan in docs/features/invites/plan.md",
+      "query": "implement the plan in .solodev/features/invites/plan.md",
       "skill": "solo-code"
     },
     {

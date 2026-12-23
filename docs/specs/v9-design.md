@@ -147,6 +147,9 @@ These win over the sections above and below where they differ.
 - **Private tickets stay out of public repos.** The request is copied word for word, except when the repo is public and
   the ticket isn't: then the folder holds a summary without names or private details, and the link, since the branch's
   commits keep the folder after solo-ship deletes it.
+- **The feature folder is `.solodev/features/<slug>/`**, no longer under `docs/`: it's the workflow's temporary state,
+  not documentation. It's committed and deleted as before, forced past a rule that ignores dotfolders. AGENTS.md can
+  still name another path, and `docs/GUARDRAILS.md` stays, since it's permanent.
 - **solo-code is finished when its `- try` lines are logged**, not at the last green, so a session lost in between
   resumes at the cleanup, docs and checks. A new approval voids them like the greens.
 - **Without solo-plan**, solo-code cuts a branch when it's on the default one, the plan from the conversation goes into
@@ -221,8 +224,8 @@ leaves with a final commit.
   subagent; the coder can, optionally, on the same provider or another one.
 - The skills suggest model tier and effort from the feature's complexity; the user rarely sets them.
 - Pure Markdown skills: no bundled script, no commit trailers.
-- **The repo is the single source of state.** A feature's state lives in `docs/features/<slug>/`, never in PR bodies, PR
-  comments or tickets.
+- **The repo is the single source of state.** A feature's state lives in `.solodev/features/<slug>/`, never in PR
+  bodies, PR comments or tickets.
 - Works with or without a remote.
 - Code quality at least as high as v8, measured by the stage evals.
 
@@ -234,7 +237,7 @@ leaves with a final commit.
 
 ## The feature folder
 
-`docs/features/<slug>/` (base path overridable from the repo's AGENTS.md) holds two files while a feature is built.
+`.solodev/features/<slug>/` (base path overridable from the repo's AGENTS.md) holds two files while a feature is built.
 
 **`plan.md`**, written by `solo-plan`:
 
@@ -290,7 +293,7 @@ Other lines as needed: `- attempt <n>: <why the last one failed>`, `- skipped pl
   (with its code), each review, each fix round. A lost session then loses nothing.
 - **Approval.** The commit that adds both files, with `- approved <date> · base <branch>` in `progress.md`, is the
   approval. A later commit that touches `plan.md` reopens the gate until a new `- approved` line lands; the reviewer
-  checks it with `git log -- docs/features/<slug>/plan.md`.
+  checks it with `git log -- .solodev/features/<slug>/plan.md`.
 - **Findings.** The reviewer replies; the main session writes its findings into `## Review`. The reviewer changes no
   file.
 - **Lifetime.** `solo-ship` deletes the folder in a final commit. On a squash merge it never reaches the default branch;
@@ -341,8 +344,8 @@ CLI.
 - Runs every guardrail `docs/GUARDRAILS.md` lists as in place, along with the project's checks, before it reports done.
 - Fix rounds: each finding fixed at its cause or rebutted with `file:line`. Budgets: 3 implement attempts, 4 fix rounds,
   3 QA cycles; a spent budget always pauses.
-- Without a plan in `docs/features/` (a plan from the conversation, a file, a ticket), it works from that input, keeps
-  the same bar, writes no folder, and says in its report that no gate ran.
+- Without a plan in `.solodev/features/` (a plan from the conversation, a file, a ticket), it works from that input,
+  keeps the same bar, writes no folder, and says in its report that no gate ran.
 
 ### solo-review
 
@@ -378,7 +381,7 @@ Two modes, both in fresh adversarial subagents that change no file.
    settled QA. It refuses to ship, naming what to fix, when one fails.
 2. Settles `manual` verdicts and follow-ups with the user: fix now, file a ticket, or drop.
 3. Runs solo-guardrails' session review while the folder is still there.
-4. Drafts the PR body below, then deletes `docs/features/<slug>/` in a final commit.
+4. Drafts the PR body below, then deletes `.solodev/features/<slug>/` in a final commit.
 5. With a remote: pushes, opens the PR as a draft, and asks the user to mark it ready. Without one: see
    [Without a remote](#without-a-remote).
 6. Next → `solo-guardrails` when the user picked guardrails to apply, else stop.
@@ -670,8 +673,8 @@ Every skill ends with the same sections, in this order. An empty one says "none"
 
 **solo-review**: 3 lenses on standard/high, because a public route changed. → **next** · **auto** · **stop**
 
-State: branch feat/csv-export · base main · folder docs/features/csv-export · complexity medium · commits a1b2c3..d4e5f6
-· left: review, ship, guardrails
+State: branch feat/csv-export · base main · folder .solodev/features/csv-export · complexity medium · commits
+a1b2c3..d4e5f6 · left: review, ship, guardrails
 ```
 
 Per skill: `solo-plan` replaces What changed and Proof with the spec summary and the decisions; `solo-review` with
@@ -720,7 +723,7 @@ body's Acceptance list; journey and finding ids (`J<n>`, `R<n>`) stay in the rep
 | `proof`                   | `- proof` lines `solo-code` writes into `progress.md`                               |
 | `check` C1–C6             | `solo-ship`'s gate checklist, plus the evidence lens checking proof and gate itself |
 | `init`, `coder`           | gone, with the shadow                                                               |
-| state folder outside repo | `docs/features/<slug>/` in the repo, deleted at ship                                |
+| state folder outside repo | `.solodev/features/<slug>/` in the repo, deleted at ship                            |
 
 The trade: deterministic, unit-tested checks become checklists a skill or a fresh reviewer runs from its prompt, on the
 same records. The stage evals become the regression net for them.
@@ -763,9 +766,9 @@ with `pnpm run eval:quiz`, and with the stage evals once step 3 has rebuilt them
    `fragments/subagents.md`. Delete the shadow, `init`, `coder`, `--writer`, `dispatch.md`.
 2. **Split `solo-task`.** Sizing, gate and branch into `solo-plan`; `solo-ship` and `solo-feedback` out of its
    references; the report fragment and next/auto/stop handoff in every skill. Delete `solo-task`.
-3. **Drop the CLI.** The feature folder in `docs/features/`, its line formats, the approval commit, `solo-ship`'s gate
-   checklist, the evidence lens' checks, the orient step, local mode; delete `src/cli/` and the build step; rebuild the
-   stage eval fixtures.
+3. **Drop the CLI.** The feature folder in `.solodev/features/`, its line formats, the approval commit, `solo-ship`'s
+   gate checklist, the evidence lens' checks, the orient step, local mode; delete `src/cli/` and the build step; rebuild
+   the stage eval fixtures.
 4. **Review.** Fold `solo-verify` in as the outside-checks lens; plan mode; complexity rating and tiers; second-opinion
    reviewer on another provider.
 5. **Guardrails.** `solo-guardrails` replaces `gen-docs`: phases, catalog with risk conditions and run points, the AI

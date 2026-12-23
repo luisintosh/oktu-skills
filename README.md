@@ -59,7 +59,7 @@ it, why it's built that way and what could break.
 
 | Skill             | Use it when you…                                    | It leaves                                                 |
 | ----------------- | --------------------------------------------------- | --------------------------------------------------------- |
-| `solo-plan`       | want to work on a ticket or a change with unknowns  | `docs/features/<slug>/plan.md`, approved at a gate        |
+| `solo-plan`       | want to work on a ticket or a change with unknowns  | `.solodev/features/<slug>/plan.md`, approved at a gate    |
 | `solo-code`       | have an approved plan, or want to resume a feature  | tests and code, each test seen failing then passing       |
 | `solo-review`     | want a plan or any branch reviewed                  | findings by severity, from fresh-context reviewers        |
 | `solo-ship`       | are ready to open the PR                            | a PR a reviewer reads in minutes; the feature folder gone |
@@ -71,7 +71,7 @@ it, why it's built that way and what could break.
 
 ### The feature folder
 
-While a feature is built, its state lives in your repo, in `docs/features/<slug>/`: `plan.md` (the spec, its `@S1`,
+While a feature is built, its state lives in your repo, in `.solodev/features/<slug>/`: `plan.md` (the spec, its `@S1`,
 `@S2`… scenarios, the complexity, and the plan's **journeys**, each one test file proving a group of scenarios) and
 `progress.md` (the request, a log of approvals, test runs, reviews and fix rounds, and the findings). It's committed at
 each milestone, so any session can pick the feature up again, and `solo-ship` deletes it in the feature's last commit.
@@ -153,7 +153,7 @@ rm -rf ~/.agents/solodev     # v8's feature folders, outside your repos
 ```
 
 Add `-g` to the `npx` commands, and use `~/.claude/agents` and friends, if you installed globally. Finish a v8 feature
-before upgrading, or copy its `spec.md` into `docs/features/<slug>/plan.md` and start again at `/solo-plan`.
+before upgrading, or copy its `spec.md` into `.solodev/features/<slug>/plan.md` and start again at `/solo-plan`.
 
 **Requirements:** Git and one coding tool you're logged in to. Optional: a browser tool for UI checks, such as your
 coding tool's built-in browser, Chrome DevTools MCP or [agent-browser](https://github.com/vercel-labs/agent-browser);

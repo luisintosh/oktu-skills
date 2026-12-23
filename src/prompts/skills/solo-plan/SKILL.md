@@ -4,10 +4,10 @@ autonomous, so every decision that's the user's has to surface here.
 
 ## Resume first
 
-A folder for this feature already exists (committed on its `feat/<slug>` branch, or uncommitted under `docs/features/`):
-read its `progress.md`. A change to the plan, or a `fail (spec)` in `## QA` → revise it and reopen the gate. Approved
-and unchanged since → the plan is done; hand over to solo-code, whose `SKILL.md` sits next to this skill's. Otherwise
-pick up where it stopped.
+A folder for this feature already exists (committed on its `feat/<slug>` branch, or uncommitted under
+`.solodev/features/`): read its `progress.md`. A change to the plan, or a `fail (spec)` in `## QA` → revise it and
+reopen the gate. Approved and unchanged since → the plan is done; hand over to solo-code, whose `SKILL.md` sits next to
+this skill's. Otherwise pick up where it stopped.
 
 ## Size it first
 
@@ -20,7 +20,7 @@ when the user asks for a plan anyway.
 
 With a remote, fetch first: read the code and cut the branch from the base as the remote has it. Derive the slug from
 the request, or from a ticket's `F<n>: <name>` title. A `feat/<slug>` branch for a different feature already exists →
-ask in the first round: start over as `<slug>-2`, or is it the same one. Write `docs/features/<slug>/progress.md`
+ask in the first round: start over as `<slug>-2`, or is it the same one. Write `.solodev/features/<slug>/progress.md`
 (formats: [references/folder.md](references/folder.md)): `## Request` with the request word for word (a ticket's title
 and body; for a private ticket in a public repo, its link and a summary without names or private details),
 `- base <branch>` (the PR's target: the default branch, or the feature branch this builds on), and the `- tools:` line,

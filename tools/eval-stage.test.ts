@@ -18,7 +18,7 @@ const stream = [
       input: { command: "git log --oneline main..HEAD" },
     },
   ]),
-  assistant([{ type: "tool_use", name: "Read", input: { file_path: "/x/docs/features/greet/progress.md" } }]),
+  assistant([{ type: "tool_use", name: "Read", input: { file_path: "/x/.solodev/features/greet/progress.md" } }]),
   assistant([{ type: "text", text: "plan ✓ ── code ✓ ── **review** ── ship" }]),
   assistant([{ type: "tool_use", name: "Agent", input: { description: "review: lens: security" } }]),
   assistant([{ type: "tool_use", name: "Edit", input: { file_path: "src/a.js" } }], "toolu_1"),
@@ -57,7 +57,7 @@ describe("grade", () => {
       ["config", "user.name", "e"],
     ])
       sh("git", args, ws)
-    const feature = path.join(ws, "docs", "features", "greet")
+    const feature = path.join(ws, ".solodev", "features", "greet")
     await fs.mkdir(feature, { recursive: true })
     await fs.writeFile(path.join(feature, "plan.md"), "## Plan\n\n```yaml\njourneys:\n  - id: J1\n```\n")
     await fs.writeFile(

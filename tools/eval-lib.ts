@@ -14,7 +14,7 @@ export const fixture = path.join(root, "test", "fixture-repo")
 export const EVAL_MODEL = "claude-sonnet-5-6"
 
 /** Where a feature's folder lives in the workspace, as solo-plan writes it. */
-export const FEATURES_DIR = path.join("docs", "features")
+export const FEATURES_DIR = path.join(".solodev", "features")
 
 export function sh(
   cmd: string,

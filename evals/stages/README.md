@@ -16,7 +16,7 @@ turns, not a full run. The cheaper prompt quiz is `evals/quiz.json` (see CONTRIB
 | `results/<id>.jsonl` | one line per run: model, checks passed, turns, wall time, tokens, failed expectations       |
 
 Setup builds the fixture with `seed/`, installs solodev's skills from `dist/`, runs `npm ci` when `npm` is set, cuts
-`branch`, copies `feature/` to `docs/features/<slug>/`, and when `approve` is set appends an `- approved` line and
+`branch`, copies `feature/` to `.solodev/features/<slug>/`, and when `approve` is set appends an `- approved` line and
 commits the folder (the gate). It then commits `code/`, logging a red and a green `- proof` line per journey and a
 `- try` line the way solo-code does, and then `fix/`. When `start` is set, the feature folder has to show that stage
 (plan, code, review, ship), read the way the skills' orient step reads it, before the agent starts.

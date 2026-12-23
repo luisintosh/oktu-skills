@@ -1,6 +1,6 @@
 # Reviewing a branch with no feature folder
 
-The user started you on a branch that has no `docs/features/<slug>/`, so you find what a folder would hold:
+The user started you on a branch that has no `.solodev/features/<slug>/`, so you find what a folder would hold:
 
 - **What it should do:** the plan or request in this conversation, copied into each brief, else the PR's description,
   else the commit messages. Neither says enough → work it out from the code and say so in the report.

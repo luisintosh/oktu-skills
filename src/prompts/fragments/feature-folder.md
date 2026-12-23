@@ -1,6 +1,6 @@
 ## The feature folder
 
-A feature's state lives in the repo while it's built, in `docs/features/<slug>/` (or the path the repo's AGENTS.md
+A feature's state lives in the repo while it's built, in `.solodev/features/<slug>/` (or the path the repo's AGENTS.md
 names), and nowhere else: not in PR bodies, PR comments or tickets. It holds two files.
 
 - **`plan.md`**: `## Spec` (what and why, the `@S<n>` scenarios, the complexity) and `## Plan` (approach, journeys, what
@@ -29,7 +29,7 @@ names), and nowhere else: not in PR bodies, PR comments or tickets. It holds two
 - try S<n>: <the command or steps, and what shows>
 ```
 
-`n/a` stands for a command the repo doesn't have. Commit the folder at each milestone, in the repo's commit style: the
-approval, each passing journey with its code, each review, each fix round. A commit that changes `plan.md` after
-approval needs a new `- approved` line before more code. When a line repeats, the last one counts. solo-ship deletes the
-folder in the feature's last commit.
+`n/a` stands for a command the repo doesn't have. Commit the folder at each milestone, in the repo's commit style, with
+`git add -f` when a rule that ignores dotfolders covers it: the approval, each passing journey with its code, each
+review, each fix round. A commit that changes `plan.md` after approval needs a new `- approved` line before more code.
+When a line repeats, the last one counts. solo-ship deletes the folder in the feature's last commit.
