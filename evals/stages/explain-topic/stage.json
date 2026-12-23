@@ -4,7 +4,6 @@
   "covers": ["solo-explain"],
   "prompt": "how claims are sent to a US Medicaid system and paid: what a claim is, 837I and 837P, the statuses, and the 835 with a full or partial payment. I'm building the integration for a client. It's unrelated to the code in this folder.",
   "maxTurns": 25,
-  "allow": ["WebSearch", "WebFetch"],
   "limits": {
     "outputTokens": 6000,
     "wallSeconds": 120
