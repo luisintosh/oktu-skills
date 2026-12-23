@@ -28,10 +28,10 @@ node tools/eval-stage.ts run --changed  # only the stages whose prompts changed 
 node tools/eval-stage.ts run --stage gate-stop --judge --keep
 ```
 
-Each run uses Sonnet unless `--model` names another, and loads only the workspace's project settings and no MCP server;
-a run whose init event shows an MCP server or one of your own skills fails. `--judge` grades the `judge` expectations
-with one Haiku call per stage; without it they're skipped. `--keep` leaves the workspace in place. Each run prints the
-transcript's path.
+Each run uses Sonnet 5.6 (`EVAL_MODEL` in `tools/eval-lib.ts`) unless `--model` names another, and loads only the
+workspace's project settings and no MCP server; a run whose init event shows an MCP server or one of your own skills
+fails. `--judge` grades the `judge` expectations with one Haiku call per stage; without it they're skipped. `--keep`
+leaves the workspace in place. Each run prints the transcript's path.
 
 ## Checks
 

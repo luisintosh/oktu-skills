@@ -82,15 +82,16 @@ Two tiers, cheapest first:
   A failed scenario is answered and graded again with the other failures, up to `--retries` times (default 2): one that
   passes a retry is reported as flaky, and only one that fails every time fails the run. Both calls run headless on your
   Claude Code login from an empty temp folder, with no tools, MCP servers, skills or settings; the run fails if the init
-  event shows any. `--model <alias>` picks the answering model (default `sonnet`). It prints each failure and flaky
-  scenario with the judge's reason, each `unclear` note (where the model found the files didn't settle a scenario) and
-  the tokens spent, and appends a line to `evals/results/quiz.jsonl`. Write `expect` as "Pass if …; fail if …". A
-  question tests one decision: put the rest in another question, since a short answer that skips a sub-point fails.
+  event shows any. `--model <model>` picks the answering model (default Sonnet 5.6, `EVAL_MODEL` in
+  `tools/eval-lib.ts`). It prints each failure and flaky scenario with the judge's reason, each `unclear` note (where
+  the model found the files didn't settle a scenario) and the tokens spent, and appends a line to
+  `evals/results/quiz.jsonl`. Write `expect` as "Pass if …; fail if …". A question tests one decision: put the rest in
+  another question, since a short answer that skips a sub-point fails.
 - `evals/stages/` holds stage evals: one step of a skill, started from a prepared repo and feature folder, capped in
   turns and graded by scripts. They see what the quiz can't: the tools the agent really calls and what reaches git. Each
-  runs on Sonnet (`--model` to change it) with project settings only and no MCP server, so your CLAUDE.md, hooks, skills
-  and plugins stay out; a run whose init event shows otherwise fails. `pnpm run eval:validate` (also in CI) checks each
-  stage's starting point holds (it needs a prior `pnpm run build`). See
+  runs on the same default (`--model` to change it) with project settings only and no MCP server, so your CLAUDE.md,
+  hooks, skills and plugins stay out; a run whose init event shows otherwise fails. `pnpm run eval:validate` (also in
+  CI) checks each stage's starting point holds (it needs a prior `pnpm run build`). See
   [evals/stages/README.md](evals/stages/README.md).
 
 ## Tooling (TypeScript on Node)

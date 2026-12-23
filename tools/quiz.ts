@@ -5,14 +5,14 @@
  * from a temp folder with no tools, MCP servers, skills or settings, so only solodev's files are in context. A scenario
  * that fails is answered and graded again, alone with the other failures, up to `--retries` times: one that passes a
  * retry is flaky, one that fails every time is a real failure, and only real failures fail the run.
- *   node tools/quiz.ts [--model <alias>] [--retries <n>]   answer with <alias> (default sonnet); n defaults to 2
+ *   node tools/quiz.ts [--model <alias>] [--retries <n>]   answer with <alias> (default EVAL_MODEL); n defaults to 2
  */
 import * as fsSync from "node:fs"
 import * as fs from "node:fs/promises"
 import * as os from "node:os"
 import * as path from "node:path"
 import { z } from "zod"
-import { root, sh } from "./eval-lib.ts"
+import { EVAL_MODEL, root, sh } from "./eval-lib.ts"
 
 const quizFile = path.join(root, "evals", "quiz.json")
 const resultsFile = path.join(root, "evals", "results", "quiz.jsonl")
@@ -232,7 +232,7 @@ function runQuiz(model: string, system: string, quiz: Quiz) {
 
 async function main(argv: string[]): Promise<number> {
   const i = argv.indexOf("--model")
-  const model = i === -1 ? "sonnet" : argv[i + 1]
+  const model = i === -1 ? EVAL_MODEL : argv[i + 1]
   const r = argv.indexOf("--retries")
   const retries = r === -1 ? 2 : Number(argv[r + 1])
   if (!model || !Number.isInteger(retries) || retries < 0) {

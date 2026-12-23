@@ -10,6 +10,9 @@ import { parse as parseYaml } from "yaml"
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 export const fixture = path.join(root, "test", "fixture-repo")
 
+/** The model the evals run on unless --model names another. A full id: the `sonnet` alias moves between versions. */
+export const EVAL_MODEL = "claude-sonnet-5-6"
+
 /** Where a feature's folder lives in the workspace, as solo-plan writes it. */
 export const FEATURES_DIR = path.join("docs", "features")
 

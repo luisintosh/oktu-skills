@@ -6,7 +6,7 @@
  *   validate                     build each stage's starting point and check it (no agents)
  *   run [--tier smoke] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--judge] [--keep]
  *                                run the selected stages; --changed keeps only those whose prompts changed since <ref>
- *                                (default master); --model picks the agent's model (default sonnet); --judge grades the
+ *                                (default master); --model picks the agent's model (default EVAL_MODEL); --judge grades the
  *                                `judge` expectations with one cheap model call
  * Each run loads project settings only and no MCP server, so the user's CLAUDE.md, hooks, skills and plugins stay out;
  * a run whose init event shows otherwise fails.
@@ -19,6 +19,7 @@ import { z } from "zod"
 import {
   CLAUDE_ALLOWED,
   copyDir,
+  EVAL_MODEL,
   FEATURES_DIR,
   install,
   isDir,
@@ -470,7 +471,7 @@ async function runStages(args: string[]): Promise<number> {
   if (!(await isDir(path.join(root, "dist")))) throw new Error("no dist/: run `pnpm run build` first")
   const tier = flag(args, "--tier")
   const only = flag(args, "--stage")
-  const model = flag(args, "--model") ?? "sonnet"
+  const model = flag(args, "--model") ?? EVAL_MODEL
   let stages = (await loadStages()).filter((s) => (!tier || s.tier === tier) && (!only || s.id === only))
   if (args.includes("--changed")) {
     const ref = flag(args, "--changed")
