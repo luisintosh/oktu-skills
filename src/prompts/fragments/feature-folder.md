@@ -12,7 +12,7 @@ names), and nowhere else: not in PR bodies, PR comments or tickets. It holds two
 - base <branch the PR targets>
 - tools: forge gh · tracker linear (mcp) · install … · dev … · test … · test_file … · lint … · typecheck … · build …
 - run auto|next
-- ending draft PR · follow-ups tickets|list
+- ending draft PR|ready PR|no PR · follow-ups tickets|list
 - guardrails first|after: <names>
 - coder session | <provider> <tier>
 - second opinion <provider> | none

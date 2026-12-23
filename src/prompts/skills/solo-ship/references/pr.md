@@ -69,7 +69,8 @@ Written by solo-review: 3 reviewers (evidence, correctness, security); 2 finding
 </details>
 ```
 
-- **Why:** from `## Spec`. **How it works:** the path one request takes, as numbered `file:symbol` steps.
+- **First line:** `Closes <ticket>`, or `Part of <ticket>` when `### Blocked` holds a scenario, so the merge doesn't
+  close it. **Why:** from `## Spec`. **How it works:** the path one request takes, as numbered `file:symbol` steps.
 - **How to try it:** from the `- try` lines and the `## QA` repro column. Leave out the blocked scenarios. Any other
   with no steps logged gets steps worked out from the diff, marked as not run; never a guess shown as tested.
 - **Acceptance:** every scenario from `## Spec`, with the test that proves it, the outside check, or unticked: a

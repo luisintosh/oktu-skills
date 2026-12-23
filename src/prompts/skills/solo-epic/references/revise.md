@@ -7,7 +7,7 @@ other evidence (`sourced`, `belief` or `unknown`). Staying the course is a valid
 1. **See where things stand.** Read the epic and its tickets, and sort each feature by what exists, not only by its
    ticket's status:
    - **shipped**: its work is merged;
-   - **in progress**: it has a `feat/` branch, an open pull request or an assignee;
+   - **in progress**: it has a branch, an open pull request or an assignee, or its ticket says it's started;
    - **not started**: none of these.
 
    Show, per success criterion, whether what's shipped covers it.

@@ -129,6 +129,8 @@ export function stageOf(plan: string, progress: string, current: (sha: string) =
   const since = progress.slice(approval.index)
   const journeys = [...plan.matchAll(/^\s*- id: (J\d+)/gm)].map((m) => m[1]!)
   if (journeys.some((j) => !new RegExp(`^- proof ${j} green`, "m").test(since))) return "code"
+  // solo-code logs the `- try` lines last: without one, its cleanup, docs and checks haven't run.
+  if (!/^- try /m.test(since)) return "code"
   const last = [...since.matchAll(/^- review \d+ at ([0-9a-f]+)/gm)].at(-1)?.[1]
   if (!last || !current(last)) return "review"
   // `Pre-existing:` and `Tech debt:` minors are outside the change, so they never open a round.
@@ -200,7 +202,10 @@ async function setup(stage: Stage): Promise<{ ws: string; base: string }> {
     await copyDir(path.join(dir, "code"), ws)
     commit(ws, `feat: ${stage.slug ?? stage.id}`)
     for (const j of await journeys()) await log(`- proof ${j} green · 1 passed`)
-    if (feature) commit(ws, `docs: log ${stage.slug} proof`)
+    if (feature) {
+      await log("- try S1: the journey's command; its test passes")
+      commit(ws, `docs: log ${stage.slug} proof`)
+    }
   }
   // A fix round on top of the code, for stages that start at a re-review.
   if (await isDir(path.join(dir, "fix"))) {

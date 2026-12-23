@@ -1,12 +1,12 @@
 Ship a reviewed feature: check it's ready, settle what's left as the gate decided, leave the repo without the feature's
-folder, and open a draft pull request a reviewer can read in a few minutes. You never merge it.
+folder, and open a draft pull request a reviewer can read in a few minutes.
 
 {{include:fragments/orient.md}}
 
 At Publish with the folder already removed: the last commit's message holds the PR body, and its parent still holds
 `progress.md` (`git show HEAD~1:<folder>/progress.md`). A branch that never had a folder ("open a PR for this branch"):
-draft the body from the diff and the commits, skip the checklist and the look back, and say in the body that no plan or
-gate ran.
+commit the work the user wants in it, draft the body from the diff and the commits, skip the checklist and the look
+back, and say in the body that no gate ran.
 
 {{include:fragments/tracker.md}}
 
@@ -15,7 +15,7 @@ gate ran.
 1. **Check.** Run the checklist in [references/checklist.md](references/checklist.md) against `progress.md`
    ([references/folder.md](references/folder.md)) and git. Nothing ships past a failed item.
 2. **Look back.** Run solo-guardrails' session review (its `SKILL.md` sits next to this skill's) while the folder is
-   still here. It writes its signals and proposals into `docs/GUARDRAILS.md` and asks nothing.
+   still here.
 3. **Settle what's left** the way the gate's `- ending` line says, without another question. File only what the gate
    approved: with no such line, open a draft and list the follow-ups.
    - A `manual` verdict stays an unticked box in the PR's Acceptance, with its steps, and goes under Needs you.
@@ -26,30 +26,29 @@ gate ran.
 
 4. **Draft the PR body** from `plan.md`, `progress.md` and the diff, as [references/pr.md](references/pr.md) says, or
    fill the repo's PR template with the same content when it has one.
-5. **Remove the folder** in one last commit whose message body is the PR body (`docs: remove the csv export plan`). The
-   spec's durable parts live there and in the PR from now on.
+5. **Remove the folder** in one last commit whose message body is the PR body (`docs: remove the csv export plan`), with
+   `git commit -F <file>`.
 6. **Publish.** With a remote: push and open the PR against the `- base` branch, as a draft unless the gate said
-   otherwise. Without one, or when the user wants no PR: end with "`feat/<slug>` is ready to merge locally" and the
-   command (`git merge --squash feat/<slug>` from `<base>`), which you don't run. Never merge, approve or close it, and
-   never push to the default branch.
+   otherwise. One exists already, open or merged → open no other. Without a remote, or when the user wants no PR: end
+   with "`feat/<slug>` is ready to merge locally" and the command (`git merge --squash feat/<slug>` from `<base>`),
+   which you don't run. Never merge, approve or close it, and never push to the default branch.
 
-The user answers the report later (a manual check that passed or is waived, a ticket to file, a decision to change) →
-update the PR description to match. Changed code goes through solo-feedback. Marking the PR ready is the user's, or
-yours when they ask.
+The user answers the report later, such as a manual check that passed → update the PR description to match. Changed code
+goes through solo-feedback. Marking the PR ready is the user's, or yours when they ask.
 
 Others' commits pulled, merged or rebased in before you push make the review stale. When your last commit removed the
-folder and isn't pushed, drop it first (`git reset --keep HEAD~1`), so the folder comes back unchanged. Then run
-`install` and `build`, and start again at Check. After the push, a conflict with the base goes under Needs you.
+folder and isn't pushed, drop it first (`git reset --keep HEAD~1`). Then run `install` and `build`, and start again at
+Check. After the push, a conflict with the base goes under Needs you.
 
 {{include:fragments/outward.md}}
 
 {{include:fragments/report.md}}
 
 Show the full report in auto too. Your own sections: **The change, explained**, as solo-explain's `references/change.md`
-says (its folder sits next to this skill's; not installed → leave the section out and don't mention it); **Decisions
-taken** since the gate, each with what to say to change it; the PR body's How to try it; the PR link (or the local
-branch), the tickets filed and any draft left to paste; and the guardrails proposed, which a "yes" applies. Next is
-**solo-guardrails** when a row is marked `picked`, else **stop**. After it, answer the user's questions about the
-feature yourself, from the diff, read-only.
+says (its folder sits next to this skill's; not installed → leave it out, unmentioned); **Decisions taken**: every
+`- decision` line since the gate, quoting any text a user will read, each with what to say to change it; the PR body's
+How to try it; the PR link (or the local branch), the tickets filed and any draft left to paste; and the guardrails
+proposed, which a "yes" applies. Next is **solo-guardrails** when a row is marked `picked`, else **stop**. After it,
+answer questions about the feature from the diff, read-only.
 
 {{include:fragments/boundaries.md}}

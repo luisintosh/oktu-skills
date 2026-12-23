@@ -62,7 +62,7 @@ describe("grade", () => {
     await fs.writeFile(path.join(feature, "plan.md"), "## Plan\n\n```yaml\njourneys:\n  - id: J1\n```\n")
     await fs.writeFile(
       path.join(feature, "progress.md"),
-      "## Request\n\ngreet\n\n- approved 2026-12-18 · base main\n- proof J1 red · exit 1 · 1 failed\n- proof J1 green · 1 passed · at abc\n\n## Review\n\n| id | severity | lens | location | status | finding |\n| --- | --- | --- | --- | --- | --- |\n| R1 | major | correctness | src/index.js:5 | open | prints undefined without --name |\n| R2 | minor | design | x | open | style |\n",
+      "## Request\n\ngreet\n\n- approved 2026-12-18 · base main\n- proof J1 red · exit 1 · 1 failed\n- proof J1 green · 1 passed · at abc\n- try S1: run it\n\n## Review\n\n| id | severity | lens | location | status | finding |\n| --- | --- | --- | --- | --- | --- |\n| R1 | major | correctness | src/index.js:5 | open | prints undefined without --name |\n| R2 | minor | design | x | open | style |\n",
     )
     sh("git", ["add", "-A"], ws)
     sh("git", ["commit", "-q", "-m", "init"], ws)
@@ -120,8 +120,11 @@ describe("stageOf", () => {
   it("reads the stage from the feature folder the way the orient step does", () => {
     expect(stageOf(plan, "## Request\n", current)).toBe("plan")
     expect(stageOf(plan, "- approved 2026-12-18\n- proof J1 green · 1 passed · at a1\n", current)).toBe("code")
-    const built = "- approved 2026-12-18\n- proof J1 green · 2 passed · at a1\n- proof J2 green · 2 passed · at a1\n"
+    const built =
+      "- approved 2026-12-18\n- proof J1 green · 2 passed · at a1\n- proof J2 green · 2 passed · at a1\n- try S1: run it\n"
     expect(stageOf(plan, built, current)).toBe("review")
+    // Every journey is green, but solo-code stopped before its docs and checks.
+    expect(stageOf(plan, built.replace("- try S1: run it\n", ""), current)).toBe("code")
     expect(stageOf(plan, `${built}- review 1 at abc123 · single · 0 blocker\n`, current)).toBe("ship")
     expect(stageOf(plan, `${built}- review 1 at def456 · single · 0 blocker\n`, current)).toBe("review")
     // A current review with an open row or a failed check is a fix round, solo-code's.

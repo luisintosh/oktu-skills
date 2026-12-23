@@ -13,10 +13,9 @@ and its answers in replies; nothing else records it.
    on the forge) → ask the user. Note the sha you start from: the round's re-review starts there, so a merge from the
    default branch stays out of it. A pull that brought in others' commits: run the install and build commands before any
    test.
-2. **Intake.** Read the review comments, threads and summaries newer than the last reply you posted, and new comments on
-   threads you answered; or the written review. With no forge or no PR, ask for the review text. Skip comments that open
-   with `Written by` (your earlier replies) and threads with nothing new. Check each claim against the code, then sort
-   it:
+2. **Intake.** Read the open review comments, threads and summaries you haven't replied to, and new comments on threads
+   you answered; or the written review. With no forge or no PR, ask for the review text. Skip comments that open with
+   `Written by` (your earlier replies) and threads with nothing new. Check each claim against the code, then sort it:
    - **a change asked for** becomes a numbered item with a severity (`blocker`, `major`, `minor`, as solo-review defines
      them), the ask in one line, who asked and the thread's link; the same issue from several reviewers is one item;
    - **a bug the change didn't introduce or make reachable** is a `Pre-existing:` minor; a missed caller belongs to the
@@ -36,16 +35,17 @@ and its answers in replies; nothing else records it.
    open after it goes to the user. The coder pushing back on an item the user said to fix → finish the round, post
    nothing about that item, and put it under Needs you with the coder's reason.
 5. **Learn.** For each comment a tool would have caught, add a line to `## Signals` in `docs/GUARDRAILS.md` (format:
-   `references/file.md` in solo-guardrails, next to this skill), and commit it with the fixes.
+   `references/file.md` in solo-guardrails, next to this skill), and commit it with the fixes. No such file → name the
+   tool in your report instead.
 6. **Close.** Push when there's a remote. With a PR, reply in each thread taken in, and leave resolving threads to the
    reviewer. Edit the PR description only where a fix made it untrue. A ticket the user approved at step 3 is filed and
-   gets a line under the description's `## Follow-ups`; a follow-up found since goes in your report, not filed.
+   gets a line under the description's `## Follow-ups`, when it has one; a follow-up found since goes in your report,
+   not filed.
 
 ## Replies
 
 Say what changed and where, linking the commit, or why it stays as it is, in a sentence or two and the thread's
-language. A reply that isn't a fix is the text the user saw at step 3. A reviewer pushing back a second time on the same
-reply goes to the user.
+language. A reply that isn't a fix is the text the user saw at step 3.
 
 {{include:fragments/outward.md}}
 

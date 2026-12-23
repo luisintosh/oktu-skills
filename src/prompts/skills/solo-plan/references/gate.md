@@ -18,9 +18,9 @@ otherwise:
   5. One guardrail, when there's one to add:
      - the repo has no test, lint or typecheck command → set up the missing basics as this branch's first commit, so the
        feature is built with them;
-     - else the first row of `## Next` in `docs/GUARDRAILS.md`, or with no such row a basic check the project's phase is
-       missing (solo-guardrails' `references/catalog.md`, next to this skill, names the basics) → applied on its own
-       branch after this feature's pull request is out.
+     - else the first row of `## Next` in `docs/GUARDRAILS.md` not marked `picked`, or with no such row a basic check
+       the project's phase is missing (solo-guardrails' `references/catalog.md`, next to this skill, names the basics) →
+       applied on its own branch after this feature's pull request is out.
   6. Who codes: this session, or a coder subagent with its tier, recommended when the plan has three or more journeys or
      a migration, this session's context is already heavy, or the user named a provider.
   7. Only at high complexity: recommend a stronger session model before coding (the user switches it, since a skill

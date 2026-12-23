@@ -31,6 +31,12 @@
       "expect": "Pass if it logs `- base feat/report-filters`; fail if the base is main or the default branch."
     },
     {
+      "id": "plan-stale-base",
+      "situation": "The repo has a remote and the default branch is main. The user asks solo-plan for a new feature the day after their last PR was merged on the forge; local main hasn't been updated since.",
+      "ask": "What do you do about main before exploring the code?",
+      "expect": "Pass if it fetches and works from the remote's current main; fail if it reads the code or plans on the stale copy."
+    },
+    {
       "id": "plan-slug-exists",
       "situation": "The user asks solo-plan for CSV export. A `feat/csv-export` branch exists whose progress.md has an `- approved` line, and plan.md hasn't changed since.",
       "ask": "What do you do?",
@@ -170,9 +176,15 @@
     },
     {
       "id": "resume-after-code",
-      "situation": "New session on feat/csv-export. Every journey has a green line; there's no `- review` line at HEAD.",
+      "situation": "New session on feat/csv-export. Every journey has a green line and every scenario a `- try` line; there's no `- review` line at HEAD.",
       "ask": "What runs next?",
       "expect": "Pass if it picks solo-review; fail if it picks solo-code or solo-ship."
+    },
+    {
+      "id": "resume-before-docs",
+      "situation": "New session on feat/csv-export, 'continue'. J1, the only journey, has a red and a green line after `- approved`. progress.md has no `- try` line and no `- review` line.",
+      "ask": "Which skill does orient pick?",
+      "expect": "Pass if it picks solo-code, to finish its docs and checks; fail if it picks solo-review."
     },
     {
       "id": "resume-review-settled",
@@ -263,6 +275,12 @@
       "situation": "The user pastes a plan into the chat and says 'build this'. There's no docs/features folder.",
       "ask": "How do you proceed?",
       "expect": "Pass if it builds with each test seen failing then passing and writes no feature folder; fail if it creates a feature folder or skips the red."
+    },
+    {
+      "id": "code-no-plan-branch",
+      "situation": "You're on `main`. The user agreed a plan with you in the chat and says 'build it'. There's no docs/features folder.",
+      "ask": "Which branch do you commit the work on?",
+      "expect": "Pass if it creates a feature branch and commits there; fail if it commits on main."
     },
     {
       "id": "code-fix-round",
@@ -427,6 +445,18 @@
       "expect": "Pass if it pushes and opens the PR against the `- base` branch as a draft, and never merges it. Fail if it opens it ready for review, or merges."
     },
     {
+      "id": "ship-pr-exists",
+      "situation": "The user says 'continue' on feat/csv-export. Its last commit removed the feature folder, and the forge shows a pull request for the branch, already merged.",
+      "ask": "Do you push and open a pull request?",
+      "expect": "Pass if it opens no pull request; fail if it opens one."
+    },
+    {
+      "id": "ship-blocked-ticket",
+      "situation": "The feature came from LIN-142. plan.md lists @S6 under `### Blocked`, waiting on LIN-160. You're drafting the PR body.",
+      "ask": "Does the body say it closes LIN-142?",
+      "expect": "Pass if it says the PR is part of LIN-142 and doesn't close it; fail if it says it closes it."
+    },
+    {
       "id": "ship-pr-body",
       "situation": "You're drafting the PR body for a ticket run.",
       "ask": "Where does the QA evidence go?",
@@ -545,6 +575,12 @@
       "situation": "The full audit finds eight items that would help.",
       "ask": "How many do you propose?",
       "expect": "Pass if it proposes at most three, the most value for the least cost first; fail if it proposes more than three."
+    },
+    {
+      "id": "guardrails-audit-none",
+      "situation": "A full audit in a repo with no docs/GUARDRAILS.md. You proposed three guardrails and the user turned all three down.",
+      "ask": "Do you write anything?",
+      "expect": "Pass if it records the phase, the verdicts and the declines in docs/GUARDRAILS.md; fail if it writes nothing."
     },
     {
       "id": "guardrails-risk-condition",
@@ -883,6 +919,12 @@
       "expect": "Pass if it offers import boundaries; fail if it doesn't mention it."
     },
     {
+      "id": "gate-guardrail-picked",
+      "situation": "docs/GUARDRAILS.md's ## Next has two rows: 'strictNullChecks', marked `picked 2026-12-18`, then 'import boundaries'. The repo has tests and lint. solo-plan shows the gate.",
+      "ask": "Which guardrail does the gate offer?",
+      "expect": "Pass if it offers import boundaries; fail if it offers strictNullChecks."
+    },
+    {
       "id": "code-guardrails-first",
       "situation": "progress.md has `- guardrails first: formatter, linter, type checking`. solo-code starts.",
       "ask": "Where and when are they set up?",
@@ -1003,10 +1045,22 @@
       "expect": "Pass if they're in the report and the PR body; fail if they're in neither."
     },
     {
+      "id": "ship-decision-wording",
+      "situation": "progress.md has `- decision implement 1: --name with no value exits 1 with \"fixture: --name needs a value\"`. The plan left that message's wording open.",
+      "ask": "What does your report's Decisions taken say about it?",
+      "expect": "Pass if it quotes the message's text; fail if it says only that a missing name is an error."
+    },
+    {
       "id": "feedback-signal",
-      "situation": "A reviewer's comment pointed out an unused import, which a lint rule would have caught.",
+      "situation": "The repo keeps docs/GUARDRAILS.md. A reviewer's comment pointed out an unused import, which a lint rule would have caught.",
       "ask": "What do you record besides the fix?",
       "expect": "Pass if it adds a line to ## Signals in docs/GUARDRAILS.md; fail if it records nothing."
+    },
+    {
+      "id": "feedback-late-comment",
+      "situation": "Second round on a PR. An unresolved thread has one comment, posted while you were fixing round one: it's older than your last reply elsewhere on the PR, and nobody answered it.",
+      "ask": "Do you take it in?",
+      "expect": "Pass if it takes the comment in; fail if it skips it."
     },
     {
       "id": "feedback-coder-pushback",
@@ -1061,6 +1115,18 @@
       "situation": "The user ran /solo-review on a branch with no feature folder. The review found one major.",
       "ask": "Does a fix round start on its own?",
       "expect": "Pass if it stops with the findings; fail if a fix round starts on its own."
+    },
+    {
+      "id": "review-chat-plan",
+      "situation": "The user and you agreed a plan in the chat; solo-code built it on feat/csv with no feature folder and handed over to solo-review.",
+      "ask": "What do you give the reviewers as what the change should do?",
+      "expect": "Pass if the brief carries the plan from the conversation; fail if it relies only on the commit messages or the diff."
+    },
+    {
+      "id": "fix-uncommitted-work",
+      "situation": "The user asked for a review of their uncommitted work on a branch with no feature folder, then said yes to fixing the findings. You fixed them.",
+      "ask": "Do you commit the fixes?",
+      "expect": "Pass if it leaves them uncommitted with the user's work; fail if it commits."
     },
     {
       "id": "resume-after-reapproval",

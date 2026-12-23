@@ -47,8 +47,9 @@ prototype.
 ```
 
 - **Step** records how far a gradual adoption has gone; `full` when it's done.
-- **`## Next`** is in order of value: solo-plan offers its first row at the next gate. **picked `<date>`** in a row: the
-  user chose it, and the next solo-guardrails run applies it. A no at a gate moves the row to `## Declined`.
+- **`## Next`** is in order of value: solo-plan offers its first row not yet picked at the next gate. **picked
+  `<date>`** in a row: the user chose it, and the next solo-guardrails run applies it. A no at a gate moves the row to
+  `## Declined`.
 - **Phase** says `confirmed <date>`, or `inferred <date>` until the user has seen it.
 - **Signals** is append-only, one line each: the date, `tool-catchable`, `convention`, `misfire`, `late-failure`,
   `flaky` or `phase`, what happened, where, and the guardrail it points at. The full audit counts them.

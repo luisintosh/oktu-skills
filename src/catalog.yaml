@@ -30,7 +30,7 @@ skills:
     argument_hint: "[<slug>]"
     description: >-
       Use when a reviewed feature is ready for its pull request, or the user asks to open one for a branch. Checks it,
-      settles what's left in one round of decisions, and opens a PR the user merges.
+      settles what's left as the plan approved, and opens a draft PR the user merges.
   solo-feedback:
     budget: 1300
     argument_hint: '[<PR url> | <file> | "<review>"]'

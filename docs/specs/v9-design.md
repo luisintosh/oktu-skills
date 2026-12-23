@@ -138,6 +138,22 @@ These win over the sections above and below where they differ.
   solo-plan treats them as binding. The first feature that relies on a decision records it in `docs/ARCHITECTURE.md`,
   which solo-code may create for that and nothing else.
 
+## Revisions from the production review
+
+These win over the sections above and below where they differ.
+
+- **The base is current.** With a remote, solo-plan fetches before it reads the code or cuts the branch. The `- base`
+  line still names the branch; its remote copy is used when it's ahead of the local one.
+- **solo-code is finished when its `- try` lines are logged**, not at the last green, so a session lost in between
+  resumes at the cleanup, docs and checks. A new approval voids them like the greens.
+- **Without solo-plan**, solo-code cuts a branch when it's on the default one, the plan from the conversation goes into
+  each reviewer's brief, and fixes to uncommitted work stay uncommitted.
+- **Decisions are quoted.** solo-ship's report lists every `- decision` line, with the exact text a user will read.
+- **solo-ship** opens no second pull request for a branch, and a feature with blocked scenarios is `Part of` its ticket
+  instead of closing it.
+- **Guardrails:** the gate skips rows already picked, a pick on an open guardrails branch isn't applied again, and an
+  audit where nothing is picked is still recorded. solo-feedback adds signals only where `docs/GUARDRAILS.md` exists.
+
 ## solo-wireframe
 
 An eighth skill, outside the feature workflow: it draws gray wireframes to settle structure before anything is built.

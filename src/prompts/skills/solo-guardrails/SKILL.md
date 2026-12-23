@@ -1,7 +1,6 @@
 Grow a project's guardrails (static analysis, tests, checks, runtime signals, AI-tool rules) gently, with its phase:
 decide for each whether this project needs it now, later or never; add the ones that pay now a few at a time, tighten
-them step by step, and retire the ones that stopped paying. Every feature leaves the project a little better guarded.
-You propose; the user picks; only what they pick is applied.
+them step by step, and retire the ones that stopped paying. You propose; the user picks; only what they pick is applied.
 
 The record is `docs/GUARDRAILS.md` (or the path the repo's AGENTS.md names), linked from AGENTS.md: the phase, every
 guardrail's verdict, and the signals that justify them. Its format: [references/file.md](references/file.md).
@@ -9,7 +8,8 @@ guardrail's verdict, and the signals that justify them. Its format: [references/
 ## Modes
 
 - **Picked rows waiting**: `## Next` has rows marked `picked <date>` (picked at solo-plan's gate), or the user says yes
-  to a row there. Apply those, as the last section says, and skip the audit.
+  to a row there. Apply those, as the last section says, except one that an open guardrails branch or PR already holds,
+  and skip the audit unless the user asked for one.
 - **Session review**: solo-ship runs it before it removes the feature's folder, or the user asks "what should we add
   after this?". Look back at this feature only.
 - **Full audit**: when the user asks about linters, test setup or coverage, CI, code quality or conventions, or runs
@@ -62,6 +62,8 @@ feature's branch.
   done.
 - Update `docs/GUARDRAILS.md` (an applied row moves to `## In place`) and, when a command changed, AGENTS.md's commands
   list. A declined item goes under `## Declined` with the date and the user's reason. Commit both on this branch.
+  Nothing picked → still record the phase, the verdicts and the declines, committed on the current branch, or
+  uncommitted on the default one.
 
 {{include:fragments/report.md}}
 

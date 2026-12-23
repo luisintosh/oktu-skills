@@ -129,8 +129,8 @@ Source, evals and build: [`src/`](src), [`evals/`](evals) and [`tools/`](tools),
 ## FAQ
 
 **What lands in my repo?** The feature's code, tests and docs; the feature folder while it's built (removed by
-`solo-ship`); and `docs/GUARDRAILS.md` once you use `solo-guardrails`. On a squash merge the feature folder never
-reaches your default branch.
+`solo-ship`); and `docs/GUARDRAILS.md`, linked from your AGENTS.md, once `solo-ship` or `solo-guardrails` has a
+guardrail to propose. On a squash merge the feature folder never reaches your default branch.
 
 **Do I need GitHub, or a remote at all?** No. Any forge or tracker your tool can reach works (`gh`, `glab`, or an MCP
 server for GitLab, Jira, Linear…). With no remote, `solo-ship` leaves a branch ready to merge locally and keeps the PR

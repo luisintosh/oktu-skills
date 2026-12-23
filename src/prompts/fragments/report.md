@@ -14,7 +14,9 @@ such as a missing key or a manual check, goes under Needs you while the run goes
 
 ## Your report
 
-When this skill stops, end on this report. A section with nothing in it is left out, except Needs you:
+In auto, only those four stops end your turn. A finished stage prints just its headline and In short, then loads the
+next skill in the same turn; its open points wait for the final report. When the run stops, or under `next`, end on this
+report. A section with nothing in it is left out, except Needs you:
 
 ```markdown
 ## <skill> · <slug> · done | waiting | blocked
@@ -30,8 +32,6 @@ When this skill stops, end on this report. A section with nothing in it is left 
 ### Next — **<skill>**: what it will do → **next** · **auto** · **stop**
 ```
 
-`next` runs the next skill, `auto` runs every remaining one without asking between them, `stop` ends here. The `- run`
-line in `progress.md` holds the gate's choice, and a new session follows it: `auto` goes on without asking, `next` ends
-each stage on this report and waits for the user. With no such line, ask. Log a change of mind as a new line. In auto, a
-stage that finishes prints only its headline and In short, and the next skill starts; the full report comes when the run
-stops. A fix round and its re-review always hand over to each other without asking.
+`next` runs the next skill, `auto` every remaining one, `stop` ends here. The `- run` line in `progress.md` holds the
+gate's choice, for a new session too: `next` ends each stage on this report and waits for the user. With no such line,
+ask. Log a change of mind as a new line. A fix round and its re-review always hand over without asking.

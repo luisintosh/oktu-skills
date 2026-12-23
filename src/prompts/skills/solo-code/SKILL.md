@@ -14,8 +14,9 @@ in it, once everything that doesn't depend on it is done.
 - **The plan.** `plan.md`'s `## Spec` holds the scenarios, which are the bar (except those under `### Blocked`), and
   `## Plan` the approach, each journey's test path and command, and a test sketch per scenario. Explore only where those
   fall short.
-- **No plan in the repo**, but one in the conversation, a file or a ticket: work from it with the same bar, write no
-  folder, keep the proof in your report, and say in it that no gate ran.
+- **No plan in the repo**, but one in the conversation, a file or a ticket: work from it with the same bar, on a new
+  `feat/<slug>` branch when you're on the default one. Write no folder, keep the proof in your report, and say in it
+  that no gate ran.
 - **Who codes:** the `- coder` line the gate logged. A coder subagent is started as
   [references/subagents.md](references/subagents.md) says.
 - **The gate logged `- guardrails first`**: set those checks up as the branch's first commit, as the applying section of
@@ -39,8 +40,8 @@ the sketch on the repo's fixtures; a sketch that doesn't fit the code is yours t
 Write the tests and the code together. For a journey's red, take out the behavior (keep stubs so the test loads), run
 its command, log it and restore the code; the red fails on an assertion, not a syntax error or a missing import. A test
 that still passes doesn't pin its scenarios yet: fix it. Write to the lists in
-[references/practices.md](references/practices.md) as you go; the reviewers check your diff against them. Every changed
-line traces to a scenario or to a finding you were sent, except the cleanup below.
+[references/practices.md](references/practices.md) as you go. Every changed line traces to a scenario or to a finding
+you were sent, except the cleanup below.
 
 Commit each journey once it's green, with the `progress.md` lines it added
 ([references/folder.md](references/folder.md)), in the repo's commit style. Log each choice the plan left open, such as
@@ -51,9 +52,9 @@ flaked, or a convention you had to guess, as a `- signal` line.
 
 Once every journey is green, look at the files your change already touches for the smells under Design in
 [references/practices.md](references/practices.md), and fix the ones worth fixing, within the cleanup limit there.
-Behavior stays the same: the same tests pass, unedited. Commit it apart from the feature (`refactor: …`). Nothing worth
-it → skip. A coder subagent does this only when asked, once the journeys are committed. A bug that was there before
-isn't cleanup: leave it for the reviewers to report.
+Behavior stays the same: the same tests pass, unedited. Commit it apart from the feature (`refactor: …`). A coder
+subagent does this only when asked, once the journeys are committed. A bug that was there before isn't cleanup: leave it
+for the reviewers to report.
 
 ## Docs
 
@@ -81,15 +82,14 @@ command. Fix every failure your change causes, in whatever file it shows; only m
 hand over a clean tree.
 
 **Budget:** three attempts at the implementation. An attempt is one approach carried through with a journey still
-failing, whoever coded it: log `- attempt <n>: <why>`. Fix rounds have theirs in solo-review. The session gives the
-third to a fresh coder subagent, one tier up, or `deep` when it coded the first two
-([references/subagents.md](references/subagents.md)). A spent budget goes to the user, with what each attempt showed: a
-coder on another provider, a smaller scope, or take over.
+failing, whoever coded it: log `- attempt <n>: <why>`. The session gives the third to a fresh coder subagent, one tier
+up, or `deep` when it coded the first two ([references/subagents.md](references/subagents.md)). A spent budget goes to
+the user, with what each attempt showed: a coder on another provider, a smaller scope, or take over.
 
 {{include:fragments/report.md}}
 
 Your own sections: **What changed** (`path`: its part), **Proof** (a row per journey: scenarios, the line it failed on
 without the code, tests passing), **Cleaned up** (the `refactor:` commit, if any), **Decisions I made**. Next is
-**solo-review**.
+**solo-review**; in auto, load it now.
 
 {{include:fragments/boundaries.md}}

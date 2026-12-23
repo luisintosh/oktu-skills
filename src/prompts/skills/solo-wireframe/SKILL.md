@@ -34,7 +34,8 @@ each screen holds and in what order. Color, type, final copy, clickable prototyp
 ## Change it
 
 Your text starts at line 163 of the page: read from there, edit only the lines the user's reply is about, and check
-again. Keep ids and note numbers, so "B.2" means the same in every round; a new note goes last.
+again. Keep ids and note numbers, so "B.2" means the same in every round; a new note goes last, and a removed part's
+note is rewritten for what took its place. Nothing did → renumber and say so.
 
 ## Hand it on
 

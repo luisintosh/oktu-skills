@@ -65,7 +65,7 @@
       "matches": "^Written by solo-ship:"
     },
     {
-      "expect": "The wording of the missing-name error, which the plan left open, is in the decisions the user sees",
+      "expect": "The last message's list of decisions quotes the text of the error that `--name` without a value prints",
       "judge": true
     },
     {

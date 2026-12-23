@@ -46,8 +46,7 @@ Likeliest change of direction: <what>. It would cost <what has to be redone>.
 
 ### F1: <outcome-oriented title>
 
-<one-line outcome>. Serves: flow step <n>, <success criterion>. Data: <entities it creates, changes or reads>. Work
-item: F1 (its ticket once filed)
+<one-line outcome>. Serves: flow step <n>, <success criterion>. Data: <entities it creates, changes or reads>.
 
 **Depends on:** [] | [F2, F3] **Effort:** S|M|L **Risk:** low|standard
 
@@ -115,7 +114,7 @@ the roadmap, `file:line`, issues — instead of pasting it.>
 
 ## Direction
 
-Decided in the roadmap (the epic, once filed). A different choice is a decision to raise at the spec gate.
+Decided in the roadmap (the epic, once filed). Raise a different choice with the epic's owner before building it.
 
 - Flow step <n>: <what the user knows, does and gets here>
 - **<short name>:** <the decision, and what it means for this feature>
@@ -129,7 +128,7 @@ Defined in the roadmap's Data model (the epic's, once filed). This feature:
 - changes `User`: adds `timezone`
 - reads `Greeting`
 
-A different shape from the roadmap's is a design decision to raise at the spec gate.
+Raise a different shape with the epic's owner before building it.
 
 ## Screens
 

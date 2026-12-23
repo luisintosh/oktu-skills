@@ -23,5 +23,6 @@ round with `progress.md`. Leave the rows' statuses to the re-review, which judge
 
 ## Without a feature folder
 
-A fix round for solo-feedback, after the folder is gone: log nothing. The items, the checks you ran and their results go
-in your report, or in your reply when you were started with a brief; commands come from AGENTS.md or the manifests.
+A fix round for solo-feedback, or on a branch that never had a folder: log nothing. The items, the checks you ran and
+their results go in your report, or in your reply when you were started with a brief; commands come from AGENTS.md or
+the manifests. Fixes to work the user hasn't committed stay uncommitted with it.
