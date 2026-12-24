@@ -3,7 +3,7 @@
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
-  "description": "Spec-driven development skills for Claude Code, Codex and Cursor: plan, code, review, ship, feedback, guardrails, wireframe, explain, epic.",
+  "description": "Spec-driven development skills for Claude Code, Codex and Cursor: plan, code, review, ship, feedback, guardrails, wireframe, explain, demo, epic.",
   "engines": {
     "node": ">=20"
   },

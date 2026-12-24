@@ -43,7 +43,7 @@ Skills are named `oktu-<name>`, so none collides with host built-ins such as Cod
 
 Requires a prior `pnpm run build`. Validates:
 
-- `src/catalog.yaml` shape: the nine skills and nothing else, a prompt folder for each, no `src/prompts/agents/`
+- `src/catalog.yaml` shape: the ten skills and nothing else, a prompt folder for each, no `src/prompts/agents/`
 - Prompt rules: each skill within its word budget, no capitalized MUST/NEVER/CRITICAL/ALWAYS, required phrases (every
   stage orients and every handoff skill ends on the report), every `references/` link resolves and every reference is
   linked

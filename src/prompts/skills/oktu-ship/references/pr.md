@@ -73,6 +73,10 @@ Review: 3 reviewers (evidence, correctness, security); 2 findings fixed, none op
   close it. **Why:** from `## Spec`. **How it works:** the path one request takes, as numbered `file:symbol` steps.
 - **How to try it:** from the `- try` lines and the `## QA` repro column. Leave out the blocked scenarios. Any other
   with no steps logged gets steps worked out from the diff, marked as not run; never a guess shown as tested.
+- **Demo:** with a `- video` file, the posted description, not the commit's message, gets a `## Demo` section after How
+  to try it: the video, uploaded by the forge, and a line on what was faked. Can't be uploaded → make it smaller, else
+  say there that a video exists and give its path only in your report. The upload fails once the pull request is open →
+  retry it on that one. `- video none` → one line there on why there's no video.
 - **Acceptance:** every scenario from `## Spec`, with the test that proves it, the outside check, or unticked: a
   `manual` one with its steps, one under `### Blocked` with the ticket it waits on. It's the spec's lasting record once
   the folder is gone.

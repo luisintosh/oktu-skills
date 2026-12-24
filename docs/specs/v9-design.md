@@ -221,6 +221,24 @@ chat. The user works across many clients' domains and kept having the same long 
   conclusion, `file:line`, and reasons marked as guesses. One small, unblinded comparison, so judge it again in use.
 - **Evals.** Two stage evals (`explain-topic`, `explain-change`), a check in `auto-run`, and quiz scenarios.
 
+## oktu-demo
+
+A tenth skill, a step inside oktu-ship and usable on its own: it records a short video of finished work, so the user and
+the reviewers see a feature working without checking out the branch. Designed on 2026-12-24.
+
+- **A step, not a stage.** The gate offers it for a change that shows in a UI, an API or a CLI, recommending it only for
+  a new screen or flow, and logs `- demo yes|no`. oktu-ship records once its checklist passes, before the look back, and
+  logs `- video <path> at <sha>`, current by the same rule as a review. Orient's table doesn't change.
+- **Isolated, and checked.** A fresh container still reads the project's env file, so the skill looks at what the
+  running product connects to before anything writes. Nothing isolated → the user's local environment only with their
+  yes, given at the gate in a feature's run. Shared, staging and production environments never.
+- **It never holds the pull request back.** A bug it finds is a review finding for oktu-code. Any other failure is a
+  line under Needs you and in the description.
+- **Not evidence.** The session that wrote the code records it, so it replaces no journey and no outside check.
+- **No bundled script.** The agent writes one for each demo and throws it away. Playwright's screencast is the one tool
+  named; work without a screen is shown on a terminal-like page that runs the real commands.
+- **MP4.** The same 55-second recording was 17.9 MB as WebM and 3.0 MB as MP4, and GitHub takes 10 MB on a free plan.
+
 ## Why
 
 v8 runs a feature through one commander skill (`solo-task`) that briefs a separate coder shadow on its own model, keeps
