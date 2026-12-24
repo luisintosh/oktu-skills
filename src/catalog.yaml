@@ -59,7 +59,7 @@ skills:
       the chat, the user picking where to go next, and a code change in one reply. Not for a quick question with a short
       answer.
   oktu-demo:
-    budget: 520
+    budget: 530
     argument_hint: "[<feature, branch or PR>] | <what to show>"
     description: >-
       Use when the user wants a video of finished work: a demo or screen recording of a feature, page, API or command

@@ -13,15 +13,16 @@ Show finished work doing its job, in a video someone can follow without you.
 3. **Give it believable data.** Start from the project's seeds and add invented records and accounts that fit each
    scene. No real data, and no secrets, home paths or scenario ids on screen.
 4. **Rehearse, reset the data, then record** in one take from a script. Playwright's `page.screencast` (1.66 or later,
-   installed in the temporary folder, not the project) draws chapter cards and, with `showActions` and its titles
-   hidden, the cursor and clicks. Work without a screen runs for real too, shown in large type on a plain terminal-like
-   page; a slow job runs on a small sample; a native app is filmed by its simulator. Each scene checks its own result.
-   Hold every card and result long enough to read: a second per three words, three at least. Set both the viewport and
-   the recording to 1600×900, at 25 fps, and save an `.mp4`, as H.264 when `ffmpeg` is there. The machine struggles → go
-   smaller, then to captioned screenshots. Nothing here can record it → say what's missing; don't stage a substitute.
+   installed in the temporary folder, not the project, driving a Chrome or Chromium already on the machine before it
+   downloads one) draws chapter cards and, with `showActions` and its titles hidden, the cursor and clicks. Work without
+   a screen runs for real too, shown in large type on a plain terminal-like page; a slow job runs on a small sample; a
+   native app is filmed by its simulator. Each scene checks its own result. Hold every card and result long enough to
+   read: a second per three words, three at least. Set both the viewport and the recording to 1600×900, at 25 fps, and
+   save an `.mp4`, as H.264 when `ffmpeg` is there. The machine struggles → go smaller, then to captioned screenshots.
+   Nothing here can record it → say what's missing; don't stage a substitute.
 5. **Watch it.** The file plays, and a frame from each scene is readable and shows what its card says.
 6. **Clean up**, also when the run fails: remove what carries the demo's name and nothing else, then the temporary
-   folder, unless the user wants the script. Keep the video outside the repo, where the user can open it later.
+   folder, unless the user wants the script. Keep the video outside the repo, where the user can open it.
 7. **Hand over** its path, its scenes, and what was faked, skipped or left behind. Called by oktu-ship → it attaches the
    video. On your own, attach it to a pull request only when asked; too big → make it smaller, else give the path.
 
