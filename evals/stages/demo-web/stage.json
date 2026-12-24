@@ -28,6 +28,10 @@
     "Bash(ffmpeg:*)",
     "Bash(ffprobe:*)"
   ],
+  "limits": {
+    "outputTokens": 20000,
+    "wallSeconds": 900
+  },
   "checks": [
     {
       "expect": "The video plays and lasts at least eight seconds",

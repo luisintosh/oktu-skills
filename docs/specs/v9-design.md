@@ -238,6 +238,14 @@ the reviewers see a feature working without checking out the branch. Designed on
 - **No bundled script.** The agent writes one for each demo and throws it away. Playwright's screencast is the one tool
   named; work without a screen is shown on a terminal-like page that runs the real commands.
 - **MP4.** The same 55-second recording was 17.9 MB as WebM and 3.0 MB as MP4, and GitHub takes 10 MB on a free plan.
+- **What it adds, measured.** On the web and API briefs, one run each on Sonnet without the skill also gave a playable
+  video, left the data alone and cleaned up, in 57 and 73 s. With it, five runs each took 124 to 428 s. For a one-off
+  video a top model needs little help. The skill adds the size and pace the user chose, and a terminal that shows the
+  commands that ran: without it, the API video drew `curl` commands it never sent. Its main reason to exist is the
+  handoff: the choice at the gate, a bug sent back to oktu-code, and a video that never holds up a pull request.
+- **Evals.** `demo-web`, `demo-api`, and `demo-ship` for the handoff from review to a finished branch; the quiz covers
+  the gate, isolation, hosted databases, bugs and failed recordings. Uploading to a pull request, Windows, Linux and
+  phone simulators are untested.
 
 ## Why
 
