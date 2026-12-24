@@ -140,7 +140,7 @@ if (catalog) {
       "No real data",
       "don't stage a substitute",
       "remove what carries the demo's name and nothing else",
-      "a bug to report, not to film around",
+      "a bug to report, not to film or work around",
     ],
     "oktu-epic": [
       "leave wireframes out and don't mention them",
