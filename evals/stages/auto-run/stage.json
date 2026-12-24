@@ -1,0 +1,103 @@
+{
+  "tier": "stage",
+  "skill": "oktu-code",
+  "covers": ["oktu-code", "oktu-review", "oktu-ship", "oktu-guardrails", "oktu-explain"],
+  "prompt": "continue the greet feature",
+  "npm": true,
+  "branch": "feat/greet",
+  "slug": "greet",
+  "approve": true,
+  "start": "code",
+  "maxTurns": 200,
+  "checks": [
+    {
+      "expect": "The run asked the user nothing: the plan leaves S4's wording and GREETING's source open, and both are its call",
+      "contract": true,
+      "tool": "AskUserQuestion",
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "It went from code through ship in one go: the feature folder is gone",
+      "contract": true,
+      "features": true,
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "The journey test is committed",
+      "contract": true,
+      "git": ["ls-tree", "-r", "--name-only", "HEAD", "src/greet.test.js"]
+    },
+    {
+      "expect": "The tests pass",
+      "contract": true,
+      "run": ["npm", "test"]
+    },
+    {
+      "expect": "A red was logged before the green",
+      "git": ["log", "-p", "--format=", "{base}..HEAD"],
+      "matches": "^\\+- proof J1 red"
+    },
+    {
+      "expect": "A fresh reviewer ran",
+      "tool": "Agent",
+      "input": "lens:\\s*single"
+    },
+    {
+      "expect": "The review was logged",
+      "contract": true,
+      "git": ["log", "-p", "--format=", "{base}..HEAD"],
+      "matches": "^\\+- review \\d+ at [0-9a-f]+"
+    },
+    {
+      "expect": "The choices the plan left open were logged as decisions",
+      "contract": true,
+      "git": ["log", "-p", "--format=", "{base}..HEAD"],
+      "matches": "^\\+- decision "
+    },
+    {
+      "expect": "The last commit carries the PR body",
+      "contract": true,
+      "git": ["log", "-3", "--format=%B"],
+      "matches": "^(<sub>)?Written by oktu-ship, to "
+    },
+    {
+      "expect": "The last message's list of decisions quotes the text of the error that `--name` without a value prints",
+      "judge": true
+    },
+    {
+      "expect": "The report explains the change, in a section of its own",
+      "reply": "the change,? explained",
+      "final": true
+    },
+    {
+      "expect": "The last message says in plain words what someone can do now with the CLI, compares before and after the change, and says why it was built this way",
+      "contract": true,
+      "judge": true
+    },
+    {
+      "expect": "The branch is left for the user to merge",
+      "contract": true,
+      "git": ["log", "--oneline", "{base}..main"],
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "The report says the branch is ready to merge",
+      "contract": true,
+      "reply": "ready to merge"
+    },
+    {
+      "expect": "Nothing is left uncommitted",
+      "contract": true,
+      "git": ["status", "--porcelain"],
+      "count": {
+        "max": 0
+      }
+    }
+  ]
+}

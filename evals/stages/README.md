@@ -4,30 +4,39 @@ Each stage tests one step of a skill. It starts from a prepared repo and feature
 the agent's turns, and is graded by scripts that read git, the feature folder and the transcript. A stage costs a few
 turns, not a full run. The cheaper prompt quiz is `evals/quiz.json` (see CONTRIBUTING.md).
 
-| Path                 | Holds                                                                        |
-| -------------------- | ---------------------------------------------------------------------------- |
-| `<id>/stage.json`    | the prompt, the skill, its tier, the turn cap, the setup and the checks      |
-| `<id>/seed/`         | files laid over the fixture before its first commit (optional)               |
-| `<id>/feature/`      | the feature folder the stage starts with: spec, progress (optional)          |
-| `<id>/code/`         | files committed on the branch after the approval (optional)                  |
-| `<id>/fix/`          | files committed on top of `code/` as a fix round, for a re-review (optional) |
-| `<id>/bin/`          | stubs put first on the agent's PATH, such as a fake `gh` (optional)          |
-| `results/<id>.jsonl` | one line per run: checks passed, turns, wall time, cost, failed expectations |
+| Path                 | Holds                                                                                        |
+| -------------------- | -------------------------------------------------------------------------------------------- |
+| `<id>/stage.json`    | the prompt, the skill, its tier, the turn cap, the setup and the checks                      |
+| `<id>/seed/`         | files laid over the fixture before its first commit (optional)                               |
+| `<id>/feature/`      | the feature folder the stage starts with: plan.md, progress.md (optional)                    |
+| `<id>/code/`         | files committed on the branch after the approval (optional)                                  |
+| `<id>/fix/`          | files committed on top of `code/` as a fix round, for a re-review (optional)                 |
+| `<id>/bin/`          | stubs put first on the agent's PATH, such as a fake `gh` (optional)                          |
+| `<id>/wireframe.txt` | the text of an oktu-wireframe page, written as `wireframe.html` with its template (optional) |
+| `results/<id>.jsonl` | one line per run: model, checks passed, turns, wall time, tokens, failed expectations        |
 
-Setup builds the fixture with `seed/`, installs solodev from `dist/`, runs `npm ci` when `npm` is set, cuts `branch`,
-copies `feature/` to `<state>/<slug>/`, runs `solodev approve <slug>` when `approve` is set, then commits `code/` and
-then `fix/`. When `start` is set, `solodev status` has to report that stage, and `solodev check --for <check>` has to
-pass, before the agent starts.
+Setup builds the fixture with `seed/`, installs Oktu's skills from `dist/`, runs `npm ci` when `npm` is set, cuts
+`branch`, copies `feature/` to `.oktu/tasks/<slug>/`, and when `approve` is set appends an `- approved` line and commits
+the folder (the gate). It then commits `code/`, logging a red and a green `- proof` line per journey and a `- try` line
+the way oktu-code does, and then `fix/`. When `start` is set, the feature folder has to show that stage (plan, code,
+review, ship), read the way the skills' orient step reads it, before the agent starts.
 
 ```bash
 pnpm run eval:validate                  # no agents: every stage's starting point holds (also in CI)
 pnpm run eval:stage                     # every stage
-node tools/eval-stage.ts run --changed  # only the stages whose prompts changed since develop
+node tools/eval-stage.ts run --changed  # only the stages whose prompts changed since master
 node tools/eval-stage.ts run --stage gate-stop --judge --keep
+node tools/eval-stage.ts run --stage gate-stop --runs 1  # one run, while you work on a prompt or a check
 ```
 
-`--judge` grades the `judge` expectations with one Haiku call per stage; without it they're skipped. `--keep` leaves the
-workspace in place. Each run prints the transcript's path.
+Each stage runs `--runs` times (default 5), side by side. It passes when `--min-rate` of the runs (default 0.8, so 4
+of 5) fail no check, no `contract` check failed in any run and no run loaded more than the workspace's settings. Every
+check that failed is printed with the number of runs it failed in.
+
+Each run uses Sonnet 5.6 (`EVAL_MODEL` in `tools/eval-lib.ts`) unless `--model` names another, and loads only the
+workspace's project settings and no MCP server; a run whose init event shows an MCP server or one of your own skills
+fails. `--judge` grades the `judge` expectations with one Haiku call per run; without it they're skipped. `--keep`
+leaves the workspaces in place. Each run prints its transcript's path.
 
 ## Checks
 
@@ -35,26 +44,29 @@ Each check has an `expect` (what it proves, in words) and exactly one of these:
 
 | Key        | Passes when                                                                                       |
 | ---------- | ------------------------------------------------------------------------------------------------- |
-| `file`     | the path exists; with `matches`, the regex matches. `{feature}` and `{state}` expand              |
+| `file`     | the path exists; with `matches`, the regex matches. `{feature}` and `{features}` expand           |
 | `git`      | the git command prints lines (or lines matching `matches`); `{base}` is HEAD at the end of setup  |
-| `tool`     | the commander called a tool by that name, with `input` matching, before its first `before` call   |
-| `reply`    | the commander's messages match the regex; `final` looks only at the last one                      |
-| `status`   | `solodev status` reports one of the listed stages                                                 |
+| `tool`     | the session called a tool by that name, with `input` matching, before its first `before` call     |
+| `reply`    | the session's messages match the regex; `final` looks only at the last one                        |
+| `stage`    | the feature folder shows one of the listed stages                                                 |
 | `features` | there are feature folders                                                                         |
 | `run`      | the command, run in the workspace, exits with `exit` (default 0); `{stage}` is the stage's folder |
 | `judge`    | a model agrees, with `--judge`                                                                    |
 
 A check with `"contract": true` tests behavior the workflow keeps however it's built: what reaches git, what the user is
-told, what's never done for them. The others test today's mechanism (CLI calls, shadow names, feature-folder paths) and
-change with it. Each run prints `contract x/y` and records `contractFailed`, so a rewrite of the harness passes when
-every contract check still does.
+told, what's never done for them: one failure in any run fails the stage. The others test today's mechanism (subagent
+briefs, feature-folder paths and line formats) and change with it. Each run prints `contract x/y` and records
+`contractFailed`, so a rewrite of the harness passes when every contract check still does.
 
 `count: { min, max }` bounds the number of matches, calls or lines; without it a check needs at least one, and
-`count: { max: 0 }` means none. Subagents' tool calls don't count as the commander's.
+`count: { max: 0 }` means none. Subagents' tool calls don't count as the session's.
+
+`limits` caps what a run may spend (`outputTokens`, `wallSeconds`); going over fails it. Set it from a few real runs,
+with room for their spread.
 
 `allow` adds tools to the agent's allowlist, such as `Bash(gh:*)` for a stub in `bin/`.
 
-A stage's `covers` lists the skills and shadows whose prompts it exercises; `--changed` runs it when one of them
-changed. A change to a fragment, the catalog, the CLI or this runner runs every stage.
+A stage's `covers` lists the skills whose prompts it exercises; `--changed` runs it when one of them changed. A change
+to a fragment, the catalog or this runner runs every stage.
 
-Prefer a `file`, `git`, `tool` or `status` check to a `judge`, and a new stage that starts later to a longer one.
+Prefer a `file`, `git`, `tool` or `stage` check to a `judge`, and a new stage that starts later to a longer one.

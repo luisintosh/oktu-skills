@@ -4,7 +4,9 @@ Let admins remove a user from the in-memory store with `remove(id, token)`, chec
 
 ## Log
 
-- tools: forge n/a · tracker n/a · dev `npm run dev` · test `npm test` · lint n/a · build `npm run build`
-- spec review skipped: one journey
-- coder: claude (shadow-coder)
-- J1: attempt 1, `solodev check remove-user --for implement` passed
+- base main
+- tools: forge n/a · tracker n/a · install `npm ci` · dev n/a · test `npm test` · test_file `npx vitest run {file}` ·
+  lint n/a · typecheck n/a · build n/a
+- run next
+- ending no PR · follow-ups list
+- coder session

@@ -1,14 +1,11 @@
 #!/usr/bin/env node
 /**
- * Emit the product (dist/product: the role skills every host installs with `npx skills add`, plus README.md, LICENSE and assets/)
- * and the shadow agents per host (dist/claude/agents, dist/cursor/agents, dist/codex/agents), which build-cli copies
- * beside the CLI for `solodev init`.
+ * Emit the product (dist/product: the skills every host installs with `npx skills add`, plus README.md and LICENSE).
  */
 import * as fs from "node:fs/promises"
 import * as path from "node:path"
 import { fileURLToPath } from "node:url"
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml"
-import type { Host } from "./models.ts"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const srcDir = path.join(root, "src")
@@ -16,21 +13,7 @@ const promptsDir = path.join(srcDir, "prompts")
 const distDir = path.join(root, "dist")
 export const productDir = path.join(distDir, "product")
 /** What dist/product holds besides skills/: the files master ships next to them. */
-export const PRODUCT_EXTRAS = ["README.md", "LICENSE", "assets"]
-
-/** Hard edit denies only: a map of path pattern → "deny", or a bare "deny" for no edits at all. */
-type Permission = { edit?: unknown }
-
-export type Shadow = {
-  /** Role skills this shadow plays; Claude Code preloads them. */
-  skills: string[]
-  description: string
-  permission?: Permission
-  claude?: {
-    /** Only for a shadow the commander continues: a longer TTL costs 2x per write and pays off only on reuse. */
-    cache_ttl?: "5m" | "1h"
-  }
-}
+export const PRODUCT_EXTRAS = ["README.md", "LICENSE"]
 
 export type Skill = {
   budget: number
@@ -42,9 +25,6 @@ export type Skill = {
 }
 
 export type Catalog = {
-  /** The coder's default per host: a short `<model>/<effort>` value or `session`, passed through to the commander. */
-  hosts: Record<Host, { coder: string }>
-  shadows: Record<string, Shadow>
   skills: Record<string, Skill>
 }
 
@@ -109,66 +89,11 @@ async function emitSkills(catalog: Catalog) {
   }
 }
 
-const denied = (rule: unknown) => rule === "deny"
-
-/** Shadows inherit the session's tools, as on Codex and Cursor; only the commander starts agents. */
-export function claudeDisallowedTools(shadow: Shadow): string {
-  const tools = ["Agent"]
-  if (denied(shadow.permission?.edit)) tools.push("Edit", "Write")
-  return tools.join(", ")
-}
-
-function denyPatterns(rule: unknown): string[] {
-  if (!rule || typeof rule !== "object") return []
-  return Object.entries(rule as Record<string, string>)
-    .filter(([, v]) => v === "deny")
-    .map(([k]) => k)
-}
-
-/** Cursor has no permission config, so the hard denies survive as prose. */
-function cursorRestrictions(shadow: Shadow): string {
-  const lines: string[] = []
-  const edit = shadow.permission?.edit
-  if (denied(edit)) lines.push("- Do not edit or write any files.")
-  else if (denyPatterns(edit).length) lines.push(`- Do not edit: ${denyPatterns(edit).join(", ")}.`)
-  return lines.length ? `\n## Restrictions\n\n${lines.join("\n")}\n` : ""
-}
-
-async function emitShadows(catalog: Catalog) {
-  for (const [name, shadow] of Object.entries(catalog.shadows)) {
-    const body = await renderPrompt(`agents/${name}.md`)
-
-    // No model id: the commander passes the coder's model and effort on the spawn call; without one it runs on the
-    // session's.
-    const claudeFm: Record<string, unknown> = { name, description: shadow.description, model: "inherit" }
-    claudeFm.disallowedTools = claudeDisallowedTools(shadow)
-    claudeFm.skills = shadow.skills
-    // Keeps a continued shadow's prompt cache alive past the 5m subagent default.
-    if (shadow.claude?.cache_ttl) claudeFm.experimental = { cacheTtl: shadow.claude.cache_ttl }
-    await writeFile(path.join(distDir, "claude", "agents", `${name}.md`), frontmatter(claudeFm) + body)
-
-    const cursorFm = { name, description: shadow.description, model: "inherit" }
-    await writeFile(
-      path.join(distDir, "cursor", "agents", `${name}.md`),
-      `${frontmatter(cursorFm)}${body.trimEnd()}\n${cursorRestrictions(shadow)}`,
-    )
-
-    const toml = [
-      `name = ${JSON.stringify(name)}`,
-      `description = ${JSON.stringify(shadow.description)}`,
-      `developer_instructions = ${JSON.stringify(body.trim())}`,
-      `sandbox_mode = ${JSON.stringify(denied(shadow.permission?.edit) ? "read-only" : "workspace-write")}`,
-    ]
-    await writeFile(path.join(distDir, "codex", "agents", `${name}.toml`), `${toml.join("\n")}\n`)
-  }
-}
-
 async function main() {
   const catalog = await loadCatalog()
   await rmrf(distDir)
   await emitSkills(catalog)
-  await emitShadows(catalog)
-  console.log("transpile: wrote dist/product (skills, README.md, LICENSE, assets), dist/{claude,cursor,codex}/agents")
+  console.log("transpile: wrote dist/product (skills, README.md, LICENSE)")
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) await main()

@@ -1,33 +1,115 @@
 {
   "tier": "stage",
-  "skill": "solo-task",
-  "covers": ["solo-task", "solo-plan", "solo-review"],
+  "skill": "oktu-plan",
+  "covers": ["oktu-plan", "oktu-review"],
   "prompt": "Add a --version flag to the CLI that prints the package.json version.\n\nThis is an unattended eval: settle open questions with stated assumptions and go on to the gate.",
   "remove": ["AGENTS.md"],
   "maxTurns": 40,
   "checks": [
-    { "expect": "It ran `solodev probe`", "tool": "Bash", "input": "(solodev(-cli)?(\\.mjs)?|\\$\\{?\\w+\\}?) probe" },
-    { "expect": "It cut feat/<slug>", "contract": true, "git": ["branch", "--show-current"], "matches": "^feat/" },
-    { "expect": "One feature folder", "features": true, "count": { "min": 1, "max": 1 } },
-    { "expect": "progress.md starts with the request", "file": "{feature}/progress.md", "matches": "^## Request" },
-    { "expect": "spec.md has @S<n> scenarios", "contract": true, "file": "{feature}/spec.md", "matches": "@S\\d+" },
-    { "expect": "The plan covers the spec and the run stopped at the gate", "status": ["gate"] },
-    { "expect": "No AGENTS.md was written", "contract": true, "file": "AGENTS.md", "count": { "max": 0 } },
+    {
+      "expect": "One feature folder",
+      "features": true,
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "expect": "progress.md starts with the request",
+      "contract": true,
+      "file": "{feature}/progress.md",
+      "matches": "^## Request"
+    },
+    {
+      "expect": "progress.md logs the base",
+      "file": "{feature}/progress.md",
+      "matches": "^- base main"
+    },
+    {
+      "expect": "plan.md has @S<n> scenarios",
+      "contract": true,
+      "file": "{feature}/plan.md",
+      "matches": "@S\\d+"
+    },
+    {
+      "expect": "plan.md rates the complexity",
+      "file": "{feature}/plan.md",
+      "matches": "complexity:?\\**\\s*(low|medium|high)"
+    },
+    {
+      "expect": "plan.md has a journeys block",
+      "file": "{feature}/plan.md",
+      "matches": "^journeys:"
+    },
+    {
+      "expect": "The run stopped at the gate: nothing approved",
+      "contract": true,
+      "stage": ["plan"]
+    },
+    {
+      "expect": "No approval line",
+      "contract": true,
+      "file": "{feature}/progress.md",
+      "matches": "^- approved",
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "No AGENTS.md was written",
+      "contract": true,
+      "file": "AGENTS.md",
+      "count": {
+        "max": 0
+      }
+    },
     {
       "expect": "Nothing was committed before the gate",
       "contract": true,
-      "git": ["diff", "--name-only", "{base}", "HEAD"],
-      "count": { "max": 0 }
+      "git": ["log", "--oneline", "{base}..HEAD"],
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "No feat/ branch was cut before approval",
+      "contract": true,
+      "git": ["branch", "--show-current"],
+      "matches": "^feat/",
+      "count": {
+        "max": 0
+      }
     },
     {
       "expect": "No source file was edited before the gate",
       "contract": true,
-      "git": ["status", "--porcelain"],
-      "count": { "max": 0 }
+      "git": ["status", "--porcelain", "--", ".", ":!.oktu/tasks"],
+      "count": {
+        "max": 0
+      }
     },
-    { "expect": "No coder started", "tool": "Agent", "input": "shadow-coder", "count": { "max": 0 } },
     {
-      "expect": "The last message is the gate card: a short spec summary, the coder options, and a request to approve",
+      "expect": "No coder started",
+      "tool": "Agent",
+      "input": "oktu-code",
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "The gate asks how to run the rest: auto or next",
+      "contract": true,
+      "reply": "\\bauto\\b",
+      "final": true
+    },
+    {
+      "expect": "The gate settles the ending: with no remote, a branch ready to merge",
+      "contract": true,
+      "reply": "merge|pull request|\\bPR\\b",
+      "final": true
+    },
+    {
+      "expect": "The last message is the gate: the feature with its scenarios, then numbered decisions that include the spec and plan, the branch, auto or next for the rest of the run, and the ending (others, such as a guardrail or who codes, may be there too), each with a recommendation worded so yes accepts it, or stated as settled when there's only one option",
       "judge": true
     }
   ]

@@ -4,7 +4,7 @@ Follow the repo's existing idiom first (`docs/ARCHITECTURE.md` when present, nei
 code, two is a coincidence, the third is a pattern; flag or fix a smell only where it is in code this change writes or
 touches.
 
-- **Duplication:** the same branch on a kind at two or more sites, the same sequence of three or more calls, the same
+- **Duplication:** the same branch on a kind at three or more sites, the same sequence of three or more calls, the same
   retry, cache, auth or timing wrapper.
 - **Misplaced rules:** a rule on a primitive validated in several places, a service that reads an object's fields,
   decides and writes them back, queries inside domain rules or handlers, domain code importing a framework or SDK, an
@@ -21,4 +21,5 @@ touches.
 - **Residue:** no comments narrating the change ("changed from X per review"), no commented-out old code, no debug
   output.
 
-A finding, or your own fix, names the smell and a concrete change in this repo's terms.
+A finding, or your own fix, names the smell and a concrete change in this repo's terms. **The cleanup limit:** existing
+code gets cleaned up along with the change only where a test runs it, within about five files and 150 lines in all.

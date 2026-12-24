@@ -1,25 +1,21 @@
 #!/usr/bin/env node
 /**
  * Hygiene checks (run after `pnpm run build`):
- *   1. catalog.yaml shape, the coder default per host, and a prompt file per skill and shadow
- *   2. prompt rules: skill line budgets, no capitalized MUST/NEVER/CRITICAL/ALWAYS, required phrases
- *   3. dist/product skills and references, and dist/ shadow frontmatter, match the catalog; shadows carry no model id
- *   4. README's coder row matches the catalog
- *   5. dist/product holds only what a release ships, its `shadows/` holds exactly the built shadows, and its CLI's `init`
- *      writes them
+ *   1. catalog.yaml shape and a prompt folder per skill
+ *   2. prompt rules: skill word budgets, no capitalized MUST/NEVER/CRITICAL/ALWAYS, required phrases, reference links
+ *   3. dist/product skills and references match the catalog; skills carry no model id and bundle no script
+ *   4. README names every skill
+ *   5. dist/product holds only what a release ships
  *   6. only `release vX.Y.Z` commits touch skills/, and nothing else; at a release, skills/ equals the build
  */
 import type { Dirent } from "node:fs"
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises"
-import * as os from "node:os"
+import { readdir, readFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { parse as parseYaml } from "yaml"
-import { HOSTS } from "./models.ts"
 import { RELEASE_SUBJECT, skillsRuleViolations, treeDiff } from "./release-rule.ts"
 import { run } from "./sh.ts"
-import { stripHash } from "../src/cli/init.ts"
-import { type Catalog, claudeDisallowedTools, PRODUCT_EXTRAS, renderPrompt, skillReferences } from "./transpile.ts"
+import { type Catalog, PRODUCT_EXTRAS, renderPrompt, skillReferences } from "./transpile.ts"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const errors: string[] = []
@@ -54,17 +50,21 @@ function frontmatter(raw: string | undefined): Record<string, unknown> | undefin
   return m ? (parseYaml(m[1]!) as Record<string, unknown>) : undefined
 }
 
-/** Every permission value in a nested map, flattened to "path -> value" pairs. */
-function permissionValues(node: unknown, at: string[] = []): [string, string][] {
-  if (typeof node === "string") return [[at.join("."), node]]
-  if (!node || typeof node !== "object" || Array.isArray(node)) return []
-  return Object.entries(node as Record<string, unknown>).flatMap(([k, v]) => permissionValues(v, [...at, k]))
-}
-
-const SHADOWS = ["shadow-coder"]
-const SKILLS = ["solo-task", "solo-plan", "solo-code", "solo-review", "solo-verify", "solo-epic", "gen-docs"]
-/** Claude Code ignores any other `experimental.cacheTtl`, so a typo would silently fall back to the 5m default. */
-const CACHE_TTLS = new Set(["5m", "1h"])
+const SKILLS = [
+  "oktu-plan",
+  "oktu-code",
+  "oktu-review",
+  "oktu-ship",
+  "oktu-feedback",
+  "oktu-guardrails",
+  "oktu-wireframe",
+  "oktu-explain",
+  "oktu-epic",
+]
+/** The stages that orient from the feature folder (oktu-plan has its own resume step). */
+const STAGES = ["oktu-code", "oktu-review", "oktu-ship"]
+/** Skills that end on the report with its next/auto/stop handoff (oktu-plan ends on the gate, which asks it). */
+const HANDOFF = [...STAGES, "oktu-feedback", "oktu-guardrails"]
 /** Top models over-trigger on shouted rules; write "do X when Y" instead. */
 const SHOUTED = /\b(MUST|NEVER|CRITICAL|ALWAYS)\b/
 
@@ -77,48 +77,16 @@ try {
 
 // 1. Catalog shape.
 if (catalog) {
-  const hosts = Object.keys(catalog.hosts ?? {})
-  if (hosts.sort().join() !== [...HOSTS].sort().join()) fail(`catalog: hosts must be ${HOSTS.join(", ")}`)
-  for (const host of HOSTS) {
-    const coder = catalog.hosts?.[host]?.coder
-    if (typeof coder !== "string" || !coder.trim()) fail(`catalog: hosts.${host}.coder required (e.g. sonnet/high)`)
-    for (const key of Object.keys(catalog.hosts?.[host] ?? {})) {
-      if (key !== "coder") fail(`catalog: hosts.${host}.${key} unknown — only coder`)
-    }
+  for (const key of Object.keys(catalog)) {
+    if (key !== "skills") fail(`catalog: ${key} unknown — v9 has skills only (no hosts, no shadows)`)
   }
-
-  const shadows = Object.keys(catalog.shadows ?? {})
-  if (shadows.sort().join() !== [...SHADOWS].sort().join()) fail(`catalog: shadows must be ${SHADOWS.join(", ")}`)
-  for (const [name, shadow] of Object.entries(catalog.shadows ?? {})) {
-    if (!shadow.description?.trim()) fail(`catalog: shadows.${name}.description required`)
-    for (const key of ["profile", "effort", "model"]) {
-      if (key in shadow)
-        fail(`catalog: shadows.${name}.${key} — shadows carry no model; the coder's is in hosts.*.coder`)
-    }
-    for (const skill of shadow.skills ?? []) {
-      if (!catalog.skills?.[skill]) fail(`catalog: shadows.${name} plays ${skill}, which is not a skill`)
-    }
-    for (const key of Object.keys(shadow.permission ?? {})) {
-      if (key !== "edit")
-        fail(`catalog: shadows.${name}.permission.${key} — only edit denies; say the rest in a prompt`)
-    }
-    for (const [where, value] of permissionValues(shadow.permission)) {
-      if (value !== "deny") fail(`catalog: shadows.${name}.permission "${where}" is "${value}" — only deny is rendered`)
-    }
-    const ttl = shadow.claude?.cache_ttl
-    if (ttl !== undefined && !CACHE_TTLS.has(ttl)) fail(`catalog: shadows.${name}.claude.cache_ttl must be 5m or 1h`)
-    if (!(await readOr(path.join(root, "src", "prompts", "agents", `${name}.md`)))) {
-      fail(`src/prompts/agents/${name}.md missing`)
-    }
-  }
-  for (const file of await readdir(path.join(root, "src", "prompts", "agents")).catch(() => [] as string[])) {
-    if (!catalog.shadows?.[file.replace(/\.md$/, "")]) fail(`src/prompts/agents/${file} has no catalog shadow`)
-  }
-
   const skills = Object.keys(catalog.skills ?? {})
   if (skills.sort().join() !== [...SKILLS].sort().join()) fail(`catalog: skills must be ${SKILLS.join(", ")}`)
   for (const dir of await readdir(path.join(root, "src", "prompts", "skills")).catch(() => [] as string[])) {
     if (!catalog.skills?.[dir]) fail(`src/prompts/skills/${dir} has no catalog skill`)
+  }
+  if ((await readdir(path.join(root, "src", "prompts", "agents")).catch(() => [])).length) {
+    fail("src/prompts/agents/ exists — v9 ships no shadow agents")
   }
 }
 
@@ -127,24 +95,67 @@ if (catalog) {
 const flat = (text: string) => text.replace(/\s+/g, " ")
 if (catalog) {
   const contracts: Record<string, string[]> = {
-    "solo-task": [
-      "`/plan`",
-      "solodev approve",
-      "solodev check",
-      "never merge",
-      "code before that line",
-      "never push to the default branch",
-      "start lens reviewers together",
-    ],
-    "solo-plan": ["journeys:", "uncovered", "@S1"],
-    "solo-code": [
-      "solodev check <slug> --for implement",
+    "oktu-plan": ["`/oktu-epic`", "No code before that commit", "references/gate.md", "**Complexity**", "(**auto**)"],
+    "oktu-code": [
       "fails because the behavior is missing",
+      "no `@S<n>` tags in code",
       "references/docs.md",
+      "**Started with a brief**",
+      "## Leave the code better",
     ],
-    "solo-review": ["review.md", "deferred", "rebutted", "lens: single", "Weakened test:", "as you found it"],
-    "solo-verify": ["## QA", "screenshot", "browser none"],
-    "gen-docs": ["## Commands", "test_file"],
+    "oktu-review": ["deferred", "rebutted", "lens: single", "Weakened test:", "change no file", "Pre-existing:"],
+    "oktu-ship": [
+      "Nothing ships past a failed item",
+      "Never merge, approve or close it",
+      "never push to the default branch",
+      "File only what the gate approved",
+      "make the review stale",
+      "**The change, explained**",
+    ],
+    "oktu-feedback": ["the round's one pause", "leave resolving threads to the reviewer"],
+    "oktu-guardrails": [
+      "No new guardrails from this feature",
+      "never ahead of the phase",
+      "only what they pick is applied",
+      "**The basics**",
+    ],
+    "oktu-wireframe": [
+      "Don't ask, assume",
+      "Don't read the rest or rewrite it",
+      "Take no screenshots",
+      "edit only the lines the user's reply is about",
+      "Nothing goes into the repo",
+    ],
+    "oktu-explain": [
+      "change no file, unless the user asks",
+      "One idea per reply",
+      "and where it breaks",
+      "not a question dialog",
+      "carry no client names or data",
+    ],
+    "oktu-epic": [
+      "leave wireframes out and don't mention them",
+      "No ticket without an explicit yes",
+      "recommend against building",
+      "costly-to-reverse decisions",
+      "Feature ids are never reused",
+      "Their branch and pull request stay theirs",
+    ],
+  }
+  for (const name of STAGES) {
+    contracts[name] = [
+      ...(contracts[name] ?? []),
+      "## Orient",
+      "line above the last `- approved` line no longer counts",
+    ]
+  }
+  for (const name of HANDOFF) {
+    contracts[name] = [
+      ...(contracts[name] ?? []),
+      "## After the gate, decide and go on",
+      "## Your report",
+      "**next** · **auto** · **stop**",
+    ]
   }
   for (const [name, skill] of Object.entries(catalog.skills ?? {})) {
     let body: string
@@ -155,33 +166,51 @@ if (catalog) {
       continue
     }
     if (!skill.description?.trim()) fail(`catalog: skills.${name}.description required`)
-    const lines = body.trimEnd().split("\n").length
+    const words = body.trim().split(/\s+/).length
     if (typeof skill.budget !== "number") fail(`catalog: skills.${name}.budget required`)
-    else if (lines > skill.budget) fail(`skills/${name}/SKILL.md is ${lines} lines, over its budget of ${skill.budget}`)
-    for (const phrase of contracts[name] ?? []) {
-      if (!flat(body).includes(phrase)) fail(`skills/${name}/SKILL.md: required phrase missing: "${phrase}"`)
-    }
+    else if (words > skill.budget) fail(`skills/${name}/SKILL.md is ${words} words, over its budget of ${skill.budget}`)
     const refs = await skillReferences(name)
+    const refBodies = await Promise.all(refs.map((r) => renderPrompt(`skills/${name}/references/${r}`)))
+    // A phrase may live in the skill body or one of its references (oktu-review keeps the running session's half in
+    // references/swarm.md).
+    const withRefs = [body, ...refBodies].map(flat).join(" ")
+    for (const phrase of contracts[name] ?? []) {
+      if (!withRefs.includes(phrase)) fail(`skills/${name}: required phrase missing: "${phrase}"`)
+    }
     for (const m of body.matchAll(/\]\(references\/([\w.-]+)\)/g)) {
       if (!refs.includes(m[1]!)) fail(`skills/${name}/SKILL.md links references/${m[1]}, which does not exist`)
     }
+    // Every reference is reachable: linked from SKILL.md, or from a reference SKILL.md links (`](<ref>)` inside one).
+    const linkedFromRefs = refBodies.join("\n")
     for (const ref of refs) {
-      if (!body.includes(`references/${ref}`)) fail(`skills/${name}/references/${ref} is never linked from SKILL.md`)
+      const reachable = body.includes(`references/${ref}`) || linkedFromRefs.includes(`](${ref})`)
+      if (!reachable) fail(`skills/${name}/references/${ref} is never linked from SKILL.md or another reference`)
     }
   }
   // Rules a reference has to keep, on the rendered reference.
   const referenceContracts: Record<string, string[]> = {
-    "solo-task/references/gate.md": ["- browser <tool|none>"],
-    "solo-review/references/swarm.md": [
+    "oktu-review/references/swarm.md": [
       "all started in the same turn",
       "When unsure, go parallel",
       "merge without it",
-      "whatever the size of the first review",
-      "A security row is open",
       "never becomes a follow-up",
+      "<base>...HEAD",
+      "You never review a lens yourself",
       "never opens a round",
+      "A security row is open",
+      "Commit nothing",
+      "`fail (spec)`",
     ],
-    "solo-task/references/pr.md": ["Nothing is filed before that reply"],
+    "oktu-review/references/lens-evidence.md": [
+      "The reds are real",
+      "through the exported function that holds it",
+      "No red line",
+      "No test got looser",
+      "The gate held",
+    ],
+    "oktu-plan/references/gate.md": ["never approves it", "a skill can't", "**Needed from you**", "The ending"],
+    "oktu-explain/references/change.md": ["no question at the end", "Group the diff by purpose", "change no file"],
+    "oktu-ship/references/checklist.md": ["The tree is clean", "The review is current and settled", "QA is settled"],
   }
   for (const [ref, phrases] of Object.entries(referenceContracts)) {
     const body = await renderPrompt(`skills/${ref}`).catch(() => "")
@@ -224,96 +253,23 @@ if (catalog) {
       else if (text.includes("{{")) fail(`${rel}/references/${ref}: unresolved placeholder`)
     }
   }
-  for (const [name, shadow] of Object.entries(catalog.shadows ?? {})) {
-    const claudeFm = frontmatter(await readOr(path.join(root, "dist", "claude", "agents", `${name}.md`)))
-    if (!claudeFm) fail(`dist/claude/agents/${name}.md missing — run pnpm run build`)
-    else {
-      if (claudeFm.model !== "inherit" || claudeFm.effort !== undefined) {
-        fail(`dist drift: claude ${name} must carry model: inherit and no effort — run pnpm run build`)
-      }
-      if (JSON.stringify(claudeFm.skills) !== JSON.stringify(shadow.skills)) {
-        fail(`dist drift: claude ${name} skills — run pnpm run build`)
-      }
-      const ttl = (claudeFm.experimental as { cacheTtl?: string } | undefined)?.cacheTtl
-      if (ttl !== shadow.claude?.cache_ttl)
-        fail(`dist drift: claude ${name} experimental.cacheTtl — run pnpm run build`)
-      if ("tools" in claudeFm || claudeFm.disallowedTools !== claudeDisallowedTools(shadow)) {
-        fail(`dist drift: claude ${name} tools — run pnpm run build`)
-      }
-    }
-    const cursorFm = frontmatter(await readOr(path.join(root, "dist", "cursor", "agents", `${name}.md`)))
-    if (!cursorFm) fail(`dist/cursor/agents/${name}.md missing — run pnpm run build`)
-    else if (cursorFm.model !== "inherit")
-      fail(`dist drift: cursor ${name} model ${cursorFm.model} — run pnpm run build`)
-    const toml = await readOr(path.join(root, "dist", "codex", "agents", `${name}.toml`))
-    if (!toml) fail(`dist/codex/agents/${name}.toml missing — run pnpm run build`)
-    else if (/^model(_reasoning_effort)? = /m.test(toml)) {
-      fail(`dist drift: codex ${name} carries a model — run pnpm run build`)
-    }
+  for (const file of await walkFiles(path.join(root, "dist", "product", "skills"))) {
+    if (!file.endsWith(".md")) fail(`${path.relative(root, file)}: a skill bundles only Markdown, no script`)
   }
 }
 
-// 4. README's coder row.
+// 4. README names every skill.
 const readme = await readFile(path.join(root, "README.md"), "utf8")
-const modelsSection = readme.split("## Models")[1]?.split(/^## /m)[0] ?? ""
-const readmeRows = new Map<string, Record<string, string>>()
-for (const m of modelsSection.matchAll(/^\|\s*`([a-z-]+)`\s*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|/gm)) {
-  readmeRows.set(m[1]!, { claude: m[2]!, codex: m[3]!, cursor: m[4]! })
-}
-if (catalog) {
-  const row = readmeRows.get("coder")
-  if (!row) fail("README.md: ## Models has no `coder` row (columns: Claude Code, Codex, Cursor)")
-  else {
-    for (const host of HOSTS) {
-      const want = catalog.hosts[host]?.coder
-      if (row[host] !== want) fail(`README.md: coder ${host} is ${row[host]}, catalog ${want}`)
-    }
-  }
-  for (const name of readmeRows.keys()) if (name !== "coder") fail(`README.md: ## Models lists unknown row "${name}"`)
+for (const name of Object.keys(catalog?.skills ?? {})) {
+  if (!readme.includes(`\`${name}\``)) fail(`README.md never names \`${name}\``)
 }
 
-// 5. dist/product is exactly what a release ships, and its CLI writes the built shadows.
+// 5. dist/product is exactly what a release ships.
 const product = path.join(root, "dist", "product")
 const shipped = (await readdir(product).catch(() => [] as string[])).sort()
 const wantShipped = ["skills", ...PRODUCT_EXTRAS].sort()
 if (JSON.stringify(shipped) !== JSON.stringify(wantShipped)) {
   fail(`dist/product holds ${shipped.join(", ") || "nothing"}, expected ${wantShipped.join(", ")} — run pnpm run build`)
-}
-for (const host of HOSTS) {
-  const want = (await readdir(path.join(root, "dist", host, "agents")).catch(() => [] as string[])).sort()
-  const have = (
-    await readdir(path.join(product, "skills", "solo-task", "shadows", host)).catch(() => [] as string[])
-  ).sort()
-  if (!want.length || JSON.stringify(have) !== JSON.stringify(want)) {
-    fail(`dist/product/skills/solo-task/shadows/${host} doesn't match dist/${host}/agents — run pnpm run build`)
-  }
-}
-const cliPath = path.join(product, "skills", "solo-task", "scripts", "solodev-cli.mjs")
-const cli = await readOr(cliPath)
-if (!cli) fail("dist/product/skills/solo-task/scripts/solodev-cli.mjs missing — run pnpm run build")
-else if (!cli.startsWith("#!/usr/bin/env node\n")) fail("solodev-cli.mjs missing node shebang")
-else if (catalog) {
-  const tmp = await mkdtemp(path.join(os.tmpdir(), "solodev-check-"))
-  try {
-    for (const host of HOSTS) {
-      const out = await run(process.execPath, [cliPath, "init", host, "--project", "--dry-run", "--json"], tmp, {
-        SOLODEV_ROOT: tmp,
-      })
-      const report = JSON.parse(out) as { ops: { kind: string; path: string; content?: string }[] }
-      for (const name of Object.keys(catalog.shadows ?? {})) {
-        const file = `${name}.${host === "codex" ? "toml" : "md"}`
-        const op = report.ops.find((o) => o.path.endsWith(`${path.sep}${file}`))
-        const built = await readOr(path.join(root, "dist", host, "agents", file))
-        if (!op?.content || !built || stripHash(op.content) !== built) {
-          fail(`solodev-cli.mjs init ${host}: ${file} doesn't match dist/${host}/agents — run pnpm run build`)
-        }
-      }
-    }
-  } catch (err) {
-    fail(`solodev-cli.mjs init --dry-run failed: ${(err as Error).message}`)
-  } finally {
-    await rm(tmp, { recursive: true, force: true })
-  }
 }
 
 // 6. skills/ at the root is what `npx skills add` installs; only `pnpm run release` writes it.
@@ -346,6 +302,4 @@ if (errors.length > 0) {
   process.exit(1)
 }
 
-console.log(
-  `check: ok (${Object.keys(catalog?.skills ?? {}).length} skills, ${Object.keys(catalog?.shadows ?? {}).length} shadows, coder row, CLI shadows fresh)`,
-)
+console.log(`check: ok (${Object.keys(catalog?.skills ?? {}).length} skills)`)

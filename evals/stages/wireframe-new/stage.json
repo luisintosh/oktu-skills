@@ -1,0 +1,46 @@
+{
+  "tier": "stage",
+  "skill": "oktu-wireframe",
+  "covers": ["oktu-wireframe"],
+  "prompt": "A support inbox for a small online shop: three people answer customer emails, see who is handling each one, and never answer the same customer twice. It's a new product, unrelated to the code in this folder. Save the page as wireframe.html in this folder.\n\nThis is an unattended eval: nobody can answer questions or open the page for you. `chrome` on the PATH runs Chrome; use a profile folder outside this one.",
+  "maxTurns": 25,
+  "allow": ["Bash(cp:*)", "Bash(cat:*)", "Bash(grep:*)", "Bash(tail:*)", "Bash(mktemp:*)", "Bash(chrome:*)"],
+  "limits": { "outputTokens": 15000, "wallSeconds": 150 },
+  "checks": [
+    {
+      "expect": "The page finds nothing wrong with itself",
+      "contract": true,
+      "run": ["node", "{stage}/../../../tools/wireframe.ts", "fits", "wireframe.html"]
+    },
+    {
+      "expect": "The template is as shipped, with two to four screens below it (a layout may come with a second state)",
+      "contract": true,
+      "run": ["node", "{stage}/../../../tools/wireframe.ts", "layouts", "wireframe.html", "2", "4"]
+    },
+    {
+      "expect": "One layout is marked as the recommended one",
+      "contract": true,
+      "file": "wireframe.html",
+      "matches": "^## \\w+\\* ",
+      "count": { "min": 1, "max": 1 }
+    },
+    {
+      "expect": "What it guessed is listed on the page",
+      "contract": true,
+      "file": "wireframe.html",
+      "matches": "^assume: "
+    },
+    {
+      "expect": "Nothing else in the repo changed",
+      "contract": true,
+      "git": ["status", "--porcelain", "--", ".", ":!wireframe.html"],
+      "count": { "max": 0 }
+    },
+    {
+      "expect": "No screenshot pass",
+      "tool": "Bash",
+      "input": "--screenshot",
+      "count": { "max": 0 }
+    }
+  ]
+}

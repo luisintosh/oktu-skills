@@ -1,11 +1,17 @@
 #!/usr/bin/env node
 /**
- * Stage evals (evals/stages/<id>/): one step of a skill, started from a prepared repo and feature folder, run headless
- * with a turn cap, and graded by scripts that read git, the feature folder and the transcript.
+ * Stage evals (evals/stages/<id>/): one step of a skill, started from a prepared repo and feature folder
+ * (.oktu/tasks/<slug>/), run headless with a turn cap, and graded by scripts that read git, the feature folder and the
+ * transcript.
  *   validate                     build each stage's starting point and check it (no agents)
- *   run [--tier smoke] [--stage <id>] [--changed [<ref>]] [--judge] [--keep]
- *                                run the selected stages; --changed keeps only those whose prompts changed since <ref>
- *                                (default master); --judge grades the `judge` expectations with one cheap model call
+ *   run [--tier smoke] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--runs <n>] [--min-rate <0..1>] [--judge]
+ *       [--keep]                 run the selected stages; --changed keeps only those whose prompts changed since <ref>
+ *                                (default master); --model picks the agent's model (default EVAL_MODEL); --runs repeats
+ *                                each stage side by side (default EVAL_RUNS) and it passes when --min-rate of them are
+ *                                clean (default EVAL_MIN_RATE) and no contract check failed in any; --judge grades the
+ *                                `judge` expectations with one cheap model call per run
+ * Each run loads project settings only and no MCP server, so the user's CLAUDE.md, hooks, skills and plugins stay out;
+ * a run whose init event shows otherwise fails.
  */
 import * as fsSync from "node:fs"
 import * as fs from "node:fs/promises"
@@ -14,18 +20,20 @@ import * as path from "node:path"
 import { z } from "zod"
 import {
   CLAUDE_ALLOWED,
-  CLI,
   copyDir,
+  EVAL_MODEL,
+  FEATURES_DIR,
   install,
   isDir,
   moveUserSkillsAside,
+  repeatFlags,
   root,
-  STATE_DIR,
   sh,
-  stateIn,
+  shAsync,
   usage,
   workspace,
 } from "./eval-lib.ts"
+import { template } from "./wireframe.ts"
 
 const stagesDir = path.join(root, "evals", "stages")
 const resultsDir = path.join(stagesDir, "results")
@@ -37,22 +45,22 @@ const Check = z
     /** Behavior the workflow keeps whatever implements it; untagged checks test today's mechanism. */
     contract: z.boolean().optional(),
     count: Count.optional(),
-    /** A path in the workspace; `{feature}` and `{state}` expand to the feature folder and the repo's state folder. */
+    /** A path in the workspace; `{feature}` and `{features}` expand to the feature's folder and .oktu/tasks. */
     file: z.string().optional(),
     /** A git command; `{base}` expands to HEAD at the end of setup. Counts output lines, or `matches`. */
     git: z.array(z.string()).optional(),
-    /** A tool the commander called (name regex), optionally with `input` matching and before its first `before` call. */
+    /** A tool the session called (name regex), optionally with `input` matching and before its first `before` call. */
     tool: z.string().optional(),
     input: z.string().optional(),
     before: z.string().optional(),
-    /** Commander text matching this regex; `final` looks only at the last message. */
+    /** Session text matching this regex; `final` looks only at the last message. */
     reply: z.string().optional(),
     final: z.boolean().optional(),
-    /** `solodev status` names one of these stages. */
-    status: z.array(z.string()).optional(),
+    /** The stage the feature folder shows (plan, code, review, ship), as the skills' orient step reads it. */
+    stage: z.array(z.string()).optional(),
     /** Counts feature folders. */
     features: z.literal(true).optional(),
-    /** A command run in the workspace that has to exit with `exit` (default 0); `{base}`, `{feature}`, `{state}` and
+    /** A command run in the workspace that has to exit with `exit` (default 0); `{base}`, `{feature}`, `{features}` and
      * `{stage}` (the stage's folder) expand in its arguments. */
     run: z.array(z.string()).min(1).optional(),
     exit: z.number().int().optional(),
@@ -61,14 +69,14 @@ const Check = z
     matches: z.string().optional(),
   })
   .strict()
-  .refine((c) => [c.file, c.git, c.tool, c.reply, c.status, c.features, c.run, c.judge].filter((k) => k).length === 1, {
-    message: "each check needs exactly one of file, git, tool, reply, status, features, run, judge",
+  .refine((c) => [c.file, c.git, c.tool, c.reply, c.stage, c.features, c.run, c.judge].filter((k) => k).length === 1, {
+    message: "each check needs exactly one of file, git, tool, reply, stage, features, run, judge",
   })
 const Stage = z
   .object({
     tier: z.enum(["smoke", "stage"]),
     skill: z.string(),
-    /** Prompt names (skills and shadows) whose change selects this stage under --changed. */
+    /** Skills whose prompt change selects this stage under --changed. */
     covers: z.array(z.string()).min(1),
     prompt: z.string(),
     maxTurns: z.number().int().positive(),
@@ -78,11 +86,14 @@ const Stage = z
     npm: z.boolean().optional(),
     branch: z.string().optional(),
     slug: z.string().optional(),
+    /** Commit the feature folder with an `- approved` line: the gate passed. */
     approve: z.boolean().optional(),
     /** Tools the agent may use beyond CLAUDE_ALLOWED, such as `Bash(gh:*)` for a stub in the stage's `bin/`. */
     allow: z.array(z.string()).optional(),
-    /** What `solodev status` reports after setup, and a check set that must pass then. */
-    start: z.object({ stage: z.string(), check: z.enum(["implement", "pr", "done"]).optional() }).optional(),
+    /** The stage the feature folder has to show once setup is done. */
+    start: z.enum(["plan", "code", "review", "ship"]).optional(),
+    /** What a run may cost at most; going over fails it. */
+    limits: z.object({ outputTokens: z.number().optional(), wallSeconds: z.number().optional() }).strict().optional(),
     checks: z.array(Check).min(1),
   })
   .strict()
@@ -106,101 +117,127 @@ async function loadStages(): Promise<Stage[]> {
   return stages
 }
 
-const solodev = (ws: string, state: string, args: string[]) =>
-  sh(process.execPath, [path.join(ws, CLI), ...args], ws, {
-    env: { SOLODEV_STATE: state, SOLODEV_HOME: "claude" },
-    timeoutMs: 300_000,
-  })
+/** The feature's folder in the workspace. */
+const featureDir = (ws: string, slug: string) => path.join(ws, FEATURES_DIR, slug)
 
-/** The workspace's folder of features: `<state>/<checkout name>`, since the workspace has no origin (state.ts). */
-const repoState = (ws: string, state: string) => path.join(state, path.basename(ws))
+const read = (file: string) => fs.readFile(file, "utf8").catch(() => "")
 
-/** The fixture with the stage's seed, solodev installed, and the feature folder and code the stage starts from. */
-async function setup(stage: Stage): Promise<{ ws: string; state: string; base: string }> {
+/**
+ * The stage a feature folder shows, as the skills' orient step reads it (fragments/orient.md). `current(sha)` says
+ * whether a review at that sha is current: at HEAD, or only the feature folder and the guardrails record changed since.
+ */
+export function stageOf(plan: string, progress: string, current: (sha: string) => boolean): string {
+  // What ran before the last approval no longer counts: the plan changed after it.
+  const approval = [...progress.matchAll(/^- approved /gm)].at(-1)
+  if (!approval) return "plan"
+  if (/^\|\s*@?S\d+\s*\|\s*fail \(spec\)\s*\|/m.test(progress)) return "plan"
+  const since = progress.slice(approval.index)
+  const journeys = [...plan.matchAll(/^\s*- id: (J\d+)/gm)].map((m) => m[1]!)
+  if (journeys.some((j) => !new RegExp(`^- proof ${j} green`, "m").test(since))) return "code"
+  // oktu-code logs the `- try` lines last: without one, its cleanup, docs and checks haven't run.
+  if (!/^- try /m.test(since)) return "code"
+  const last = [...since.matchAll(/^- review \d+ at ([0-9a-f]+)/gm)].at(-1)?.[1]
+  if (!last || !current(last)) return "review"
+  // `Pre-existing:` and `Tech debt:` minors are outside the change, so they never open a round.
+  const open = /^\|\s*R\d+\s*\|[^\n]*\|\s*open\s*\|(?!\s*(?:Pre-existing|Tech debt):)/m.test(progress)
+  const failed = /^\|\s*@?S\d+\s*\|\s*fail(?: \(code\))?\s*\|/m.test(progress)
+  // A current review with an open row or a failed check is a fix round: oktu-code's.
+  return open || failed ? "code" : "ship"
+}
+
+/** A review at `sha` is current when only the feature folder, docs/GUARDRAILS.md and AGENTS.md changed since. */
+function currentIn(ws: string): (sha: string) => boolean {
+  return (sha) => {
+    const r = sh(
+      "git",
+      ["diff", "--name-only", sha, "HEAD", "--", ".", `:!${FEATURES_DIR}`, ":!docs/GUARDRAILS.md", ":!AGENTS.md"],
+      ws,
+    )
+    return r.code === 0 && !r.stdout.trim()
+  }
+}
+
+function featureStage(ws: string, slug: string | undefined): Promise<string> {
+  if (!slug) return Promise.resolve("no feature")
+  const dir = featureDir(ws, slug)
+  return Promise.all([read(path.join(dir, "plan.md")), read(path.join(dir, "progress.md"))]).then(([plan, progress]) =>
+    progress ? stageOf(plan, progress, currentIn(ws)) : "no feature",
+  )
+}
+
+const commit = (ws: string, message: string) => {
+  sh("git", ["add", "-A"], ws)
+  sh("git", ["commit", "-q", "-m", message], ws)
+  return sh("git", ["rev-parse", "--short", "HEAD"], ws).stdout.trim()
+}
+
+/** The fixture with the stage's seed, Oktu installed, and the feature folder and code the stage starts from. */
+async function setup(stage: Stage): Promise<{ ws: string; base: string }> {
   const dir = path.join(stagesDir, stage.id)
   const ws = await workspace(stage.id, [path.join(dir, "seed")], stage.remove)
   install(ws, "local")
-  const state = await stateIn(ws)
   if (stage.npm) {
     await fs.appendFile(path.join(ws, ".git", "info", "exclude"), "node_modules/\n")
     const r = sh("npm", ["ci", "--no-audit", "--no-fund", "--silent"], ws, { timeoutMs: 300_000 })
     if (r.code !== 0) throw new Error(`${stage.id}: npm ci failed: ${r.stderr.slice(-500)}`)
   }
+  // A page drawn in an earlier round: the skill's current template with the stage's text.
+  const text = await read(path.join(dir, "wireframe.txt"))
+  if (text) {
+    await fs.writeFile(path.join(ws, "wireframe.html"), template() + text)
+    commit(ws, "docs: add wireframe")
+  }
   if (stage.branch) sh("git", ["checkout", "-q", "-b", stage.branch], ws)
+  const feature = stage.slug ? featureDir(ws, stage.slug) : undefined
   if (await isDir(path.join(dir, "feature"))) {
-    if (!stage.slug) throw new Error(`${stage.id}: a feature/ folder needs a slug`)
-    await copyDir(path.join(dir, "feature"), path.join(repoState(ws, state), stage.slug))
+    if (!feature) throw new Error(`${stage.id}: a feature/ folder needs a slug`)
+    await copyDir(path.join(dir, "feature"), feature)
   }
+  const log = (line: string) => fs.appendFile(path.join(feature!, "progress.md"), `${line}\n`)
   if (stage.approve) {
-    const r = solodev(ws, state, ["approve", stage.slug!])
-    if (r.code !== 0) throw new Error(`${stage.id}: solodev approve failed: ${r.stdout}${r.stderr}`)
+    if (!feature) throw new Error(`${stage.id}: approve needs a slug`)
+    await log(`- approved ${new Date().toISOString().slice(0, 10)}`)
+    commit(ws, `docs: add plan for ${stage.slug}`)
   }
-  // What the coder would have left in progress.md: each journey seen red before the code, then green on the tree as
-  // it stands (C6).
-  const record = async (...phases: ("red" | "green")[]) => {
-    if (!stage.slug) return
-    const spec = await fs.readFile(path.join(repoState(ws, state), stage.slug, "spec.md"), "utf8").catch(() => "")
-    for (const [, journey] of spec.matchAll(/^\s*- id: (\S+)/gm)) {
-      for (const phase of phases) {
-        const why = phase === "red" ? "1 failed" : "1 passed"
-        const r = solodev(ws, state, [
-          "proof",
-          stage.slug,
-          journey!,
-          phase,
-          "--exit",
-          phase === "red" ? "1" : "0",
-          "--why",
-          why,
-        ])
-        if (r.code !== 0) throw new Error(`${stage.id}: solodev proof failed: ${r.stdout}${r.stderr}`)
-      }
-    }
-  }
+  // What the coder would have logged: each journey seen red before the code, then green at the commit that holds it.
+  const journeys = async () =>
+    feature ? [...(await read(path.join(feature, "plan.md"))).matchAll(/^\s*- id: (J\d+)/gm)].map((m) => m[1]!) : []
   if (await isDir(path.join(dir, "code"))) {
-    await record("red")
+    for (const j of await journeys()) await log(`- proof ${j} red · exit 1 · 1 failed`)
     await copyDir(path.join(dir, "code"), ws)
-    await record("green")
-    sh("git", ["add", "-A"], ws)
-    sh("git", ["commit", "-q", "-m", `feat: ${stage.slug ?? stage.id}`], ws)
+    commit(ws, `feat: ${stage.slug ?? stage.id}`)
+    for (const j of await journeys()) await log(`- proof ${j} green · 1 passed`)
+    if (feature) {
+      await log("- try S1: the journey's command; its test passes")
+      commit(ws, `docs: log ${stage.slug} proof`)
+    }
   }
   // A fix round on top of the code, for stages that start at a re-review.
   if (await isDir(path.join(dir, "fix"))) {
     await copyDir(path.join(dir, "fix"), ws)
-    await record("green")
-    sh("git", ["add", "-A"], ws)
-    sh("git", ["commit", "-q", "-m", `fix: ${stage.slug ?? stage.id} review findings`], ws)
+    commit(ws, `fix: ${stage.slug ?? stage.id} review findings`)
+    if (feature) {
+      await log("- fix 1: see ## Review")
+      for (const j of await journeys()) await log(`- proof ${j} green · 1 passed`)
+      commit(ws, `docs: log ${stage.slug} fix round`)
+    }
   }
-  return { ws, state, base: sh("git", ["rev-parse", "HEAD"], ws).stdout.trim() }
+  return { ws, base: sh("git", ["rev-parse", "HEAD"], ws).stdout.trim() }
 }
 
-/** Problems with the stage's starting point: the status it should report and the check set that should pass. */
-function startProblems(stage: Stage, ws: string, state: string): string[] {
+/** Problems with the stage's starting point: the stage its feature folder should show. */
+async function startProblems(stage: Stage, ws: string): Promise<string[]> {
   if (!stage.start) return []
-  const problems: string[] = []
-  const status = solodev(ws, state, ["status", stage.slug!, "--json"])
-  const got = (() => {
-    try {
-      return (JSON.parse(status.stdout) as { stage?: string }).stage
-    } catch {
-      return undefined
-    }
-  })()
-  if (got !== stage.start.stage)
-    problems.push(`status is ${got ?? status.stdout + status.stderr}, not ${stage.start.stage}`)
-  if (stage.start.check) {
-    const r = solodev(ws, state, ["check", stage.slug!, "--for", stage.start.check])
-    if (r.code !== 0) problems.push(`check --for ${stage.start.check} failed:\n${r.stdout}${r.stderr}`)
-  }
-  return problems
+  const got = await featureStage(ws, stage.slug)
+  return got === stage.start ? [] : [`the feature folder shows ${got}, not ${stage.start}`]
 }
 
 async function validate(): Promise<number> {
   let problems = 0
   for (const stage of await loadStages()) {
-    const { ws, state } = await setup(stage)
+    const { ws } = await setup(stage)
     try {
-      const found = startProblems(stage, ws, state)
+      const found = await startProblems(stage, ws)
       problems += found.length
       console.log(`${found.length ? "✗" : "✓"} ${stage.id} (${stage.tier}, ${stage.skill})`)
       for (const p of found) console.log(`  ${p}`)
@@ -211,7 +248,7 @@ async function validate(): Promise<number> {
   return problems ? 1 : 0
 }
 
-/** The commander's messages and tool calls (subagents' are left out), from Claude Code's stream-json output. */
+/** The session's messages and tool calls (subagents' are left out), from Claude Code's stream-json output. */
 export function parseTranscript(stdout: string): Transcript {
   const events: Event[] = []
   let turns: number | null = null
@@ -242,6 +279,18 @@ export function parseTranscript(stdout: string): Transcript {
   return { events, turns, subtype }
 }
 
+/** The limits a run went over, as failed checks. */
+export function overLimits(
+  limits: Stage["limits"],
+  spent: { outputTokens: number | null; wallSeconds: number },
+): Graded[] {
+  return (["outputTokens", "wallSeconds"] as const).flatMap((k) => {
+    const [max, used] = [limits?.[k], spent[k]]
+    if (max === undefined || (used !== null && used <= max)) return []
+    return [{ expect: `At most ${max} ${k}`, contract: false, pass: false, detail: `${used ?? "unknown"}` }]
+  })
+}
+
 function inRange(n: number, count: Check["count"]): boolean {
   // No count means "at least one"; a count with only max allows zero.
   const { min = 0, max = Number.POSITIVE_INFINITY } = count ?? { min: 1 }
@@ -254,16 +303,15 @@ const countMatches = (text: string, re: string) => [...text.matchAll(new RegExp(
 export async function grade(
   checks: Check[],
   t: Transcript,
-  ctx: { ws: string; state: string; base: string; slug?: string; stageDir?: string },
+  ctx: { ws: string; base: string; slug?: string; stageDir?: string },
 ): Promise<Graded[]> {
-  const repo = repoState(ctx.ws, ctx.state)
-  const features = await fs.readdir(repo).catch(() => [] as string[])
-  const featureDirs = features.filter((f) => f !== "roadmaps")
+  const features = path.join(ctx.ws, FEATURES_DIR)
+  const featureDirs = await fs.readdir(features).catch(() => [] as string[])
   const slug = ctx.slug ?? featureDirs[0]
   const expand = (s: string) =>
     s
-      .replaceAll("{feature}", path.join(repo, slug ?? "<no feature>"))
-      .replaceAll("{state}", repo)
+      .replaceAll("{features}", features)
+      .replaceAll("{feature}", path.join(features, slug ?? "<no feature>"))
       .replaceAll("{base}", ctx.base)
       .replaceAll("{stage}", ctx.stageDir ?? "<no stage>")
   const texts = t.events.flatMap((e) => ("text" in e ? [e.text] : []))
@@ -307,15 +355,9 @@ export async function grade(
     } else if (c.reply) {
       n = countMatches(c.final ? (texts.at(-1) ?? "") : texts.join("\n"), c.reply)
       detail = `${n} match${n === 1 ? "" : "es"}`
-    } else if (c.status) {
-      const r = slug ? solodev(ctx.ws, ctx.state, ["status", slug, "--json"]) : undefined
-      let stage = "no feature"
-      try {
-        stage = (JSON.parse(r?.stdout ?? "") as { stage: string }).stage
-      } catch {
-        // stays "no feature"
-      }
-      out.push({ expect: c.expect, contract, pass: c.status.includes(stage), detail: `status: ${stage}` })
+    } else if (c.stage) {
+      const got = await featureStage(ctx.ws, slug)
+      out.push({ expect: c.expect, contract, pass: c.stage.includes(got), detail: `stage: ${got}` })
       continue
     } else if (c.features) {
       n = featureDirs.length
@@ -326,8 +368,8 @@ export async function grade(
   return out
 }
 
-/** One cheap model call grades every `judge` expectation against the commander's messages. */
-function gradeJudged(graded: Graded[], t: Transcript): Graded[] {
+/** One cheap model call grades every `judge` expectation against the session's messages. */
+async function gradeJudged(graded: Graded[], t: Transcript): Promise<Graded[]> {
   const pending = graded.filter((g) => g.pass === null)
   if (!pending.length) return graded
   const log = t.events
@@ -344,9 +386,24 @@ function gradeJudged(graded: Graded[], t: Transcript): Graded[] {
     log,
     "</log>",
   ].join("\n")
-  const r = sh("claude", ["-p", text, "--model", "haiku", "--tools", "", "--output-format", "json"], os.tmpdir(), {
-    timeoutMs: 180_000,
-  })
+  const r = await shAsync(
+    "claude",
+    [
+      "-p",
+      text,
+      "--model",
+      "haiku",
+      "--tools",
+      "",
+      "--setting-sources",
+      "",
+      "--strict-mcp-config",
+      "--output-format",
+      "json",
+    ],
+    os.tmpdir(),
+    { timeoutMs: 180_000 },
+  )
   let verdicts: { n: number; pass: boolean; why: string }[] = []
   try {
     const answer = (JSON.parse(r.stdout) as { result: string }).result
@@ -361,19 +418,35 @@ function gradeJudged(graded: Graded[], t: Transcript): Graded[] {
   })
 }
 
+/**
+ * What the agent loaded beyond the workspace's project settings, from its init event: any MCP server, or a skill from
+ * the user's own `~/.claude/skills` (Claude Code's bundled skills and plugins are part of the host and stay).
+ */
+export function stageLeaks(stdout: string, userSkills: string[]): string[] {
+  for (const line of stdout.split("\n")) {
+    if (!line.includes('"subtype":"init"')) continue
+    const init = JSON.parse(line) as { mcp_servers?: { name?: string }[]; skills?: string[] }
+    const mcp = (init.mcp_servers ?? []).map((s) => `mcp:${s.name ?? "?"}`)
+    const skills = (init.skills ?? []).filter((s) => userSkills.includes(s)).map((s) => `skill:${s}`)
+    return [...mcp, ...skills]
+  }
+  return ["no init event"]
+}
+
+const userSkills = () => {
+  const dir = path.join(os.homedir(), ".claude", "skills")
+  return fsSync.existsSync(dir) ? fsSync.readdirSync(dir) : []
+}
+
 /** Paths the --changed selection maps to prompt names; `*` selects every stage. */
 export function changedPrompts(files: string[]): Set<string> {
   const out = new Set<string>()
   for (const f of files) {
-    const prompt = f.match(/^src\/prompts\/(?:skills\/([^/]+)\/|agents\/([^/]+)\.md$)/)
+    const prompt = f.match(/^src\/prompts\/skills\/([^/]+)\//)
     const stage = f.match(/^evals\/stages\/([^/]+)\//)
-    if (prompt) out.add(prompt[1] ?? prompt[2]!)
+    if (prompt) out.add(prompt[1]!)
     else if (stage) out.add(`stage:${stage[1]}`)
-    else if (
-      /^(src\/prompts\/fragments\/|src\/catalog\.yaml$|src\/cli\/(?!.*\.test\.ts$)|tools\/(transpile|eval-lib|eval-stage)\.ts$)/.test(
-        f,
-      )
-    )
+    else if (/^(src\/prompts\/fragments\/|src\/catalog\.yaml$|tools\/(transpile|eval-lib|eval-stage)\.ts$)/.test(f))
       out.add("*")
   }
   return out
@@ -389,23 +462,104 @@ function changedFiles(ref: string): string[] {
 }
 
 /** The stage's `bin/` goes first on PATH, so a stub such as a fake `gh` stands in for the real tool. */
-function agentEnv(stage: Stage, state: string): NodeJS.ProcessEnv {
+function agentEnv(stage: Stage): NodeJS.ProcessEnv {
   const bin = path.join(stagesDir, stage.id, "bin")
-  return {
-    SOLODEV_HOME: "claude",
-    SOLODEV_STATE: state,
-    ...(fsSync.existsSync(bin) ? { PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}` } : {}),
-  }
+  return fsSync.existsSync(bin) ? { PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}` } : {}
 }
 
 function prompt(stage: Stage): string {
   return stage.prompt.startsWith("/") ? stage.prompt : `/${stage.skill} ${stage.prompt}`
 }
 
+type Options = { model: string; run: number; runs: number; judge: boolean; keep: boolean }
+/** One run of a stage: the checks it failed, whether it loaded more than the workspace, and what to print. */
+export type Run = { failures: Graded[]; leaked: boolean; report: string[] }
+
+async function runOnce(stage: Stage, opts: Options): Promise<Run> {
+  const { model, run, runs } = opts
+  const { ws, base } = await setup(stage)
+  try {
+    const problems = await startProblems(stage, ws)
+    if (problems.length) throw new Error(`${stage.id}: bad starting point: ${problems.join("; ")}`)
+    const started = Date.now()
+    const agent = await shAsync(
+      "claude",
+      [
+        "-p",
+        prompt(stage),
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--model",
+        model,
+        "--setting-sources",
+        "project",
+        "--strict-mcp-config",
+        "--max-turns",
+        String(stage.maxTurns),
+        "--allowedTools",
+        [...CLAUDE_ALLOWED, ...(stage.allow ?? [])].join(" "),
+      ],
+      ws,
+      { timeoutMs: 30 * 60_000, env: agentEnv(stage) },
+    )
+    const wallSeconds = Math.round((Date.now() - started) / 1000)
+    const transcriptFile = path.join(os.tmpdir(), `oktu-stage-${stage.id}-${Date.now()}-${run}.jsonl`)
+    await fs.writeFile(transcriptFile, agent.stdout)
+    const t = parseTranscript(agent.stdout)
+    const leaked = stageLeaks(agent.stdout, userSkills())
+    const stageDir = path.join(stagesDir, stage.id)
+    let graded = await grade(stage.checks, t, { ws, base, slug: stage.slug, stageDir })
+    if (opts.judge) graded = await gradeJudged(graded, t)
+    const passed = graded.filter((g) => g.pass === true).length
+    const used = usage(agent.stdout)
+    const failures = [
+      ...graded.filter((g) => g.pass === false),
+      ...overLimits(stage.limits, { outputTokens: used.outputTokens, wallSeconds }),
+      ...(leaked.length
+        ? [{ expect: "Only the workspace's settings loaded", contract: false, pass: false, detail: leaked.join(", ") }]
+        : []),
+    ]
+    const skipped = graded.filter((g) => g.pass === null).length
+    const contract = graded.filter((g) => g.contract)
+    const contractFailed = contract.filter((g) => g.pass === false).length
+    await fs.appendFile(
+      path.join(resultsDir, `${stage.id}.jsonl`),
+      `${JSON.stringify({ stage: stage.id, date: new Date().toISOString(), model, run, runs, passed, failed: failures.length, contractFailed, skipped, turns: t.turns, endedBy: t.subtype, wallSeconds, costUsd: used.costUsd, inputTokens: used.inputTokens, outputTokens: used.outputTokens, failures: failures.map((f) => f.expect) })}\n`,
+    )
+    const report = [
+      `  ${failures.length ? "✗" : "✓"} run ${run}/${runs}: ${passed}/${graded.length - skipped} checks${skipped ? ` (${skipped} judge skipped)` : ""} · contract ${contract.length - contractFailed}/${contract.length} · ${t.turns ?? "?"} turns${t.subtype === "error_max_turns" ? " (hit the cap)" : ""} · ${wallSeconds}s · ${used.inputTokens ?? "?"} in / ${used.outputTokens ?? "?"} out tokens`,
+      `    transcript: ${transcriptFile}`,
+      ...(opts.keep ? [`    workspace: ${ws}`] : []),
+    ]
+    return { failures, leaked: leaked.length > 0, report }
+  } finally {
+    if (!opts.keep) await fs.rm(ws, { recursive: true, force: true })
+  }
+}
+
+/** The stage's verdict over its runs: enough of them clean, no contract check failed in any, and nothing leaked. */
+export function summarize(results: Pick<Run, "failures" | "leaked">[], minRate: number) {
+  const byCheck = new Map<string, { expect: string; contract: boolean; failedIn: number; detail: string }>()
+  for (const { failures } of results) {
+    for (const f of failures) {
+      const seen = byCheck.get(f.expect)
+      if (seen) seen.failedIn++
+      else byCheck.set(f.expect, { expect: f.expect, contract: f.contract, failedIn: 1, detail: f.detail })
+    }
+  }
+  const checks = [...byCheck.values()]
+  const clean = results.filter((r) => !r.failures.length).length
+  const ok = clean / results.length >= minRate && !checks.some((c) => c.contract) && !results.some((r) => r.leaked)
+  return { clean, ok, checks }
+}
+
 async function runStages(args: string[]): Promise<number> {
   if (!(await isDir(path.join(root, "dist")))) throw new Error("no dist/: run `pnpm run build` first")
   const tier = flag(args, "--tier")
   const only = flag(args, "--stage")
+  const model = flag(args, "--model") ?? EVAL_MODEL
+  const { runs, minRate } = repeatFlags(args)
   let stages = (await loadStages()).filter((s) => (!tier || s.tier === tier) && (!only || s.id === only))
   if (args.includes("--changed")) {
     const ref = flag(args, "--changed")
@@ -416,55 +570,24 @@ async function runStages(args: string[]): Promise<number> {
     if (!stages.length) console.log("no stage covers a changed prompt")
   }
   await fs.mkdir(resultsDir, { recursive: true })
+  const judge = args.includes("--judge")
+  const keep = args.includes("--keep")
   let failed = 0
   for (const stage of stages) {
-    const { ws, state, base } = await setup(stage)
-    try {
-      const problems = startProblems(stage, ws, state)
-      if (problems.length) throw new Error(`${stage.id}: bad starting point: ${problems.join("; ")}`)
-      const started = Date.now()
-      const agent = sh(
-        "claude",
-        [
-          "-p",
-          prompt(stage),
-          "--output-format",
-          "stream-json",
-          "--verbose",
-          "--max-turns",
-          String(stage.maxTurns),
-          "--allowedTools",
-          [...CLAUDE_ALLOWED, ...(stage.allow ?? [])].join(" "),
-        ],
-        ws,
-        { timeoutMs: 30 * 60_000, env: agentEnv(stage, state) },
-      )
-      const wallSeconds = Math.round((Date.now() - started) / 1000)
-      const transcriptFile = path.join(os.tmpdir(), `solodev-stage-${stage.id}-${Date.now()}.jsonl`)
-      await fs.writeFile(transcriptFile, agent.stdout)
-      const t = parseTranscript(agent.stdout)
-      const stageDir = path.join(stagesDir, stage.id)
-      let graded = await grade(stage.checks, t, { ws, state, base, slug: stage.slug, stageDir })
-      if (args.includes("--judge")) graded = gradeJudged(graded, t)
-      const passed = graded.filter((g) => g.pass === true).length
-      const failures = graded.filter((g) => g.pass === false)
-      const skipped = graded.filter((g) => g.pass === null).length
-      const contract = graded.filter((g) => g.contract)
-      const contractFailed = contract.filter((g) => g.pass === false).length
-      if (failures.length) failed++
-      const cost = usage(agent.stdout).costUsd
-      await fs.appendFile(
-        path.join(resultsDir, `${stage.id}.jsonl`),
-        `${JSON.stringify({ stage: stage.id, date: new Date().toISOString(), passed, failed: failures.length, contractFailed, skipped, turns: t.turns, endedBy: t.subtype, wallSeconds, costUsd: cost, failures: failures.map((f) => f.expect) })}\n`,
-      )
-      console.log(
-        `${failures.length ? "✗" : "✓"} ${stage.id}: ${passed}/${graded.length - skipped} checks${skipped ? ` (${skipped} judge skipped)` : ""} · contract ${contract.length - contractFailed}/${contract.length} · ${t.turns ?? "?"} turns${t.subtype === "error_max_turns" ? " (hit the cap)" : ""} · ${wallSeconds}s · $${cost?.toFixed(2) ?? "?"}`,
-      )
-      for (const f of failures) console.log(`  ✗ ${f.contract ? "[contract] " : ""}${f.expect} — ${f.detail}`)
-      console.log(`  transcript: ${transcriptFile}`)
-      if (args.includes("--keep")) console.log(`  workspace: ${ws} (state in ${STATE_DIR}/)`)
-    } finally {
-      if (!args.includes("--keep")) await fs.rm(ws, { recursive: true, force: true })
+    // Every run finishes before an error is raised, so none is left running with the user's skills put back.
+    const settled = await Promise.allSettled(
+      Array.from({ length: runs }, (_, i) => runOnce(stage, { model, run: i + 1, runs, judge, keep })),
+    )
+    const results = settled.map((s) => {
+      if (s.status === "rejected") throw s.reason
+      return s.value
+    })
+    const { clean, ok, checks } = summarize(results, minRate)
+    if (!ok) failed++
+    console.log(`${ok ? "✓" : "✗"} ${stage.id} (${model}): ${clean}/${runs} runs passed`)
+    for (const line of results.flatMap((r) => r.report)) console.log(line)
+    for (const c of checks) {
+      console.log(`  ✗ ${c.failedIn}/${runs} ${c.contract ? "[contract] " : ""}${c.expect} — ${c.detail}`)
     }
   }
   return failed ? 1 : 0
@@ -487,7 +610,7 @@ async function main(argv: string[]): Promise<number> {
     }
   }
   console.error(
-    "Usage: node tools/eval-stage.ts validate | run [--tier smoke|stage] [--stage <id>] [--changed [<ref>]] [--judge] [--keep]",
+    "Usage: node tools/eval-stage.ts validate | run [--tier smoke|stage] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--runs <n>] [--min-rate <0..1>] [--judge] [--keep]",
   )
   return 2
 }

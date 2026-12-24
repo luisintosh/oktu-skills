@@ -2,9 +2,23 @@ import * as fs from "node:fs/promises"
 import * as os from "node:os"
 import * as path from "node:path"
 import { describe, expect, it } from "vitest"
+import { z } from "zod"
 import { parse as parseYaml } from "yaml"
 import { root } from "./eval-lib.ts"
-import { answerPrompt, corpus, grade, judgePrompt, leaks, loadQuiz, parseJson, type Quiz } from "./quiz.ts"
+import {
+  answerPrompt,
+  askJson,
+  corpus,
+  grade,
+  judgePrompt,
+  judgeRates,
+  leaks,
+  loadQuiz,
+  parseJson,
+  type Quiz,
+  subQuiz,
+  tally,
+} from "./quiz.ts"
 
 const quiz: Quiz = {
   questions: [
@@ -12,7 +26,7 @@ const quiz: Quiz = {
     { id: "b", situation: "S", ask: "B?", expect: "E" },
   ],
   routing: [
-    { query: "review my branch", skill: "solo-review" },
+    { query: "review my branch", skill: "oktu-review" },
     { query: "fix a typo", skill: null },
   ],
 }
@@ -41,6 +55,16 @@ describe("prompts", () => {
     expect(judge).toContain("<expect>E</expect>")
     expect(judge).toContain("<answer>did A</answer>")
     expect(judge).toContain("<answer>(no answer)</answer>")
+    // The judge reasons before it decides.
+    expect(judge).toContain('[{"id": "...", "why": "<one line>", "pass": true}]')
+  })
+
+  it("cut the quiz down to some scenarios, with no routing", () => {
+    const sub = subQuiz(quiz, ["b"])
+    expect(sub.questions.map((q) => q.id)).toEqual(["b"])
+    expect(answerPrompt(sub)).not.toContain("<messages>")
+    expect(answerPrompt(sub)).not.toContain("route each user message")
+    expect(answerPrompt(sub)).toContain("[b]")
   })
 
   it("inline every installed file under its path", async () => {
@@ -61,8 +85,8 @@ describe("grade", () => {
       {
         answers: [],
         routing: [
-          { n: 1, skill: "solo-review" },
-          { n: 2, skill: "solo-task" },
+          { n: 1, skill: "oktu-review" },
+          { n: 2, skill: "oktu-code" },
         ],
       },
       [{ id: "a", pass: true, why: "ok" }],
@@ -73,9 +97,50 @@ describe("grade", () => {
   })
 })
 
+describe("pass rates", () => {
+  const run = (...pass: boolean[]) => pass.map((p, i) => ({ id: `q${i}`, pass: p, why: p ? "ok" : "missed it" }))
+
+  it("count each case's passes over the runs and keep the first failure's reason", () => {
+    expect(tally([run(true, true), run(true, false)])).toEqual([
+      { id: "q0", passed: 2, runs: 2, why: "" },
+      { id: "q1", passed: 1, runs: 2, why: "missed it" },
+    ])
+  })
+
+  it("fail a case under the minimum and list one that only sometimes fails as flaky", () => {
+    const rates = tally([
+      run(true, true, true),
+      run(true, true, false),
+      run(true, true, false),
+      run(true, true, true),
+      run(true, false, true),
+    ])
+    const { failed, flaky } = judgeRates(rates, 0.8)
+    expect(failed.map((r) => r.id)).toEqual(["q2"])
+    expect(flaky.map((r) => r.id)).toEqual(["q1"])
+  })
+})
+
+describe("askJson", () => {
+  const replies = (...texts: string[]) => {
+    let n = 0
+    return () => Promise.resolve({ text: texts[n++]! })
+  }
+
+  it("asks again when the reply doesn't parse, keeping every call for the token count", async () => {
+    const got = await askJson(replies('[{"a": "say "no""}]', '[{"a": "ok"}]'), z.array(z.object({ a: z.string() })))
+    expect(got.value).toEqual([{ a: "ok" }])
+    expect(got.calls).toHaveLength(2)
+  })
+
+  it("gives up after the last attempt", async () => {
+    await expect(askJson(replies("no", "no"), z.array(z.string()), 2)).rejects.toThrow("no JSON")
+  })
+})
+
 describe("leaks", () => {
   const init = (o: object) => JSON.stringify({ type: "system", subtype: "init", ...o })
-  it("names what the call loaded besides solodev", () => {
+  it("names what the call loaded besides Oktu", () => {
     expect(leaks(init({ tools: [], mcp_servers: [], skills: [], slash_commands: [] }))).toEqual([])
     expect(leaks(init({ tools: ["Bash"], mcp_servers: [{ name: "x" }], skills: [] }))).toEqual(["tools", "mcp_servers"])
     expect(leaks("")).toEqual(["no init event"])
