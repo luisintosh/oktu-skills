@@ -26,12 +26,17 @@ pnpm run eval:validate                  # no agents: every stage's starting poin
 pnpm run eval:stage                     # every stage
 node tools/eval-stage.ts run --changed  # only the stages whose prompts changed since master
 node tools/eval-stage.ts run --stage gate-stop --judge --keep
+node tools/eval-stage.ts run --stage gate-stop --runs 1  # one run, while you work on a prompt or a check
 ```
+
+Each stage runs `--runs` times (default 5), side by side. It passes when `--min-rate` of the runs (default 0.8, so 4
+of 5) fail no check, no `contract` check failed in any run and no run loaded more than the workspace's settings. Every
+check that failed is printed with the number of runs it failed in.
 
 Each run uses Sonnet 5.6 (`EVAL_MODEL` in `tools/eval-lib.ts`) unless `--model` names another, and loads only the
 workspace's project settings and no MCP server; a run whose init event shows an MCP server or one of your own skills
-fails. `--judge` grades the `judge` expectations with one Haiku call per stage; without it they're skipped. `--keep`
-leaves the workspace in place. Each run prints the transcript's path.
+fails. `--judge` grades the `judge` expectations with one Haiku call per run; without it they're skipped. `--keep`
+leaves the workspaces in place. Each run prints its transcript's path.
 
 ## Checks
 
@@ -49,9 +54,9 @@ Each check has an `expect` (what it proves, in words) and exactly one of these:
 | `judge`    | a model agrees, with `--judge`                                                                    |
 
 A check with `"contract": true` tests behavior the workflow keeps however it's built: what reaches git, what the user is
-told, what's never done for them. The others test today's mechanism (subagent briefs, feature-folder paths and line
-formats) and change with it. Each run prints `contract x/y` and records `contractFailed`, so a rewrite of the harness
-passes when every contract check still does.
+told, what's never done for them: one failure in any run fails the stage. The others test today's mechanism (subagent
+briefs, feature-folder paths and line formats) and change with it. Each run prints `contract x/y` and records
+`contractFailed`, so a rewrite of the harness passes when every contract check still does.
 
 `count: { min, max }` bounds the number of matches, calls or lines; without it a check needs at least one, and
 `count: { max: 0 }` means none. Subagents' tool calls don't count as the session's.

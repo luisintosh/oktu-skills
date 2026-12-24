@@ -3,7 +3,7 @@ import * as os from "node:os"
 import * as path from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { sh } from "./eval-lib.ts"
-import { changedPrompts, grade, overLimits, parseTranscript, stageLeaks, stageOf } from "./eval-stage.ts"
+import { changedPrompts, grade, overLimits, parseTranscript, stageLeaks, stageOf, summarize } from "./eval-stage.ts"
 
 const line = (o: unknown) => JSON.stringify(o)
 const assistant = (content: unknown[], parent: string | null = null) =>
@@ -145,6 +145,25 @@ describe("stageOf", () => {
     expect(stageOf(plan, `${rebuilt}- review 2 at abc123 · single · 0 blocker\n`, current)).toBe("ship")
     // A stale review with open rows needs a review first.
     expect(stageOf(plan, open.replace("abc123", "def456"), current)).toBe("review")
+  })
+})
+
+describe("summarize", () => {
+  const fail = (expect: string, contract = false) => ({ expect, contract, pass: false, detail: "no" })
+  const clean = { failures: [], leaked: false }
+  const flaky = { failures: [fail("logs a line")], leaked: false }
+
+  it("passes a stage when enough runs are clean, counting each check's failures", () => {
+    const s = summarize([clean, clean, clean, clean, flaky], 0.8)
+    expect(s).toMatchObject({ clean: 4, ok: true })
+    expect(s.checks).toEqual([{ expect: "logs a line", contract: false, failedIn: 1, detail: "no" }])
+    expect(summarize([clean, clean, clean, flaky, flaky], 0.8)).toMatchObject({ clean: 3, ok: false })
+  })
+
+  it("fails a stage on one broken contract check or one leaked run, whatever the rate", () => {
+    const broken = { failures: [fail("no code before the gate", true)], leaked: false }
+    expect(summarize([clean, clean, clean, clean, broken], 0.8).ok).toBe(false)
+    expect(summarize([clean, clean, clean, clean, { ...flaky, leaked: true }], 0.8).ok).toBe(false)
   })
 })
 

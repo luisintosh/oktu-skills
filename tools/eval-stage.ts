@@ -4,10 +4,12 @@
  * (.oktu/tasks/<slug>/), run headless with a turn cap, and graded by scripts that read git, the feature folder and the
  * transcript.
  *   validate                     build each stage's starting point and check it (no agents)
- *   run [--tier smoke] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--judge] [--keep]
- *                                run the selected stages; --changed keeps only those whose prompts changed since <ref>
- *                                (default master); --model picks the agent's model (default EVAL_MODEL); --judge grades the
- *                                `judge` expectations with one cheap model call
+ *   run [--tier smoke] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--runs <n>] [--min-rate <0..1>] [--judge]
+ *       [--keep]                 run the selected stages; --changed keeps only those whose prompts changed since <ref>
+ *                                (default master); --model picks the agent's model (default EVAL_MODEL); --runs repeats
+ *                                each stage side by side (default EVAL_RUNS) and it passes when --min-rate of them are
+ *                                clean (default EVAL_MIN_RATE) and no contract check failed in any; --judge grades the
+ *                                `judge` expectations with one cheap model call per run
  * Each run loads project settings only and no MCP server, so the user's CLAUDE.md, hooks, skills and plugins stay out;
  * a run whose init event shows otherwise fails.
  */
@@ -24,8 +26,10 @@ import {
   install,
   isDir,
   moveUserSkillsAside,
+  repeatFlags,
   root,
   sh,
+  shAsync,
   usage,
   workspace,
 } from "./eval-lib.ts"
@@ -365,7 +369,7 @@ export async function grade(
 }
 
 /** One cheap model call grades every `judge` expectation against the session's messages. */
-function gradeJudged(graded: Graded[], t: Transcript): Graded[] {
+async function gradeJudged(graded: Graded[], t: Transcript): Promise<Graded[]> {
   const pending = graded.filter((g) => g.pass === null)
   if (!pending.length) return graded
   const log = t.events
@@ -382,7 +386,7 @@ function gradeJudged(graded: Graded[], t: Transcript): Graded[] {
     log,
     "</log>",
   ].join("\n")
-  const r = sh(
+  const r = await shAsync(
     "claude",
     [
       "-p",
@@ -467,11 +471,95 @@ function prompt(stage: Stage): string {
   return stage.prompt.startsWith("/") ? stage.prompt : `/${stage.skill} ${stage.prompt}`
 }
 
+type Options = { model: string; run: number; runs: number; judge: boolean; keep: boolean }
+/** One run of a stage: the checks it failed, whether it loaded more than the workspace, and what to print. */
+export type Run = { failures: Graded[]; leaked: boolean; report: string[] }
+
+async function runOnce(stage: Stage, opts: Options): Promise<Run> {
+  const { model, run, runs } = opts
+  const { ws, base } = await setup(stage)
+  try {
+    const problems = await startProblems(stage, ws)
+    if (problems.length) throw new Error(`${stage.id}: bad starting point: ${problems.join("; ")}`)
+    const started = Date.now()
+    const agent = await shAsync(
+      "claude",
+      [
+        "-p",
+        prompt(stage),
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--model",
+        model,
+        "--setting-sources",
+        "project",
+        "--strict-mcp-config",
+        "--max-turns",
+        String(stage.maxTurns),
+        "--allowedTools",
+        [...CLAUDE_ALLOWED, ...(stage.allow ?? [])].join(" "),
+      ],
+      ws,
+      { timeoutMs: 30 * 60_000, env: agentEnv(stage) },
+    )
+    const wallSeconds = Math.round((Date.now() - started) / 1000)
+    const transcriptFile = path.join(os.tmpdir(), `oktu-stage-${stage.id}-${Date.now()}-${run}.jsonl`)
+    await fs.writeFile(transcriptFile, agent.stdout)
+    const t = parseTranscript(agent.stdout)
+    const leaked = stageLeaks(agent.stdout, userSkills())
+    const stageDir = path.join(stagesDir, stage.id)
+    let graded = await grade(stage.checks, t, { ws, base, slug: stage.slug, stageDir })
+    if (opts.judge) graded = await gradeJudged(graded, t)
+    const passed = graded.filter((g) => g.pass === true).length
+    const used = usage(agent.stdout)
+    const failures = [
+      ...graded.filter((g) => g.pass === false),
+      ...overLimits(stage.limits, { outputTokens: used.outputTokens, wallSeconds }),
+      ...(leaked.length
+        ? [{ expect: "Only the workspace's settings loaded", contract: false, pass: false, detail: leaked.join(", ") }]
+        : []),
+    ]
+    const skipped = graded.filter((g) => g.pass === null).length
+    const contract = graded.filter((g) => g.contract)
+    const contractFailed = contract.filter((g) => g.pass === false).length
+    await fs.appendFile(
+      path.join(resultsDir, `${stage.id}.jsonl`),
+      `${JSON.stringify({ stage: stage.id, date: new Date().toISOString(), model, run, runs, passed, failed: failures.length, contractFailed, skipped, turns: t.turns, endedBy: t.subtype, wallSeconds, costUsd: used.costUsd, inputTokens: used.inputTokens, outputTokens: used.outputTokens, failures: failures.map((f) => f.expect) })}\n`,
+    )
+    const report = [
+      `  ${failures.length ? "✗" : "✓"} run ${run}/${runs}: ${passed}/${graded.length - skipped} checks${skipped ? ` (${skipped} judge skipped)` : ""} · contract ${contract.length - contractFailed}/${contract.length} · ${t.turns ?? "?"} turns${t.subtype === "error_max_turns" ? " (hit the cap)" : ""} · ${wallSeconds}s · ${used.inputTokens ?? "?"} in / ${used.outputTokens ?? "?"} out tokens`,
+      `    transcript: ${transcriptFile}`,
+      ...(opts.keep ? [`    workspace: ${ws}`] : []),
+    ]
+    return { failures, leaked: leaked.length > 0, report }
+  } finally {
+    if (!opts.keep) await fs.rm(ws, { recursive: true, force: true })
+  }
+}
+
+/** The stage's verdict over its runs: enough of them clean, no contract check failed in any, and nothing leaked. */
+export function summarize(results: Pick<Run, "failures" | "leaked">[], minRate: number) {
+  const byCheck = new Map<string, { expect: string; contract: boolean; failedIn: number; detail: string }>()
+  for (const { failures } of results) {
+    for (const f of failures) {
+      const seen = byCheck.get(f.expect)
+      if (seen) seen.failedIn++
+      else byCheck.set(f.expect, { expect: f.expect, contract: f.contract, failedIn: 1, detail: f.detail })
+    }
+  }
+  const checks = [...byCheck.values()]
+  const clean = results.filter((r) => !r.failures.length).length
+  const ok = clean / results.length >= minRate && !checks.some((c) => c.contract) && !results.some((r) => r.leaked)
+  return { clean, ok, checks }
+}
+
 async function runStages(args: string[]): Promise<number> {
   if (!(await isDir(path.join(root, "dist")))) throw new Error("no dist/: run `pnpm run build` first")
   const tier = flag(args, "--tier")
   const only = flag(args, "--stage")
   const model = flag(args, "--model") ?? EVAL_MODEL
+  const { runs, minRate } = repeatFlags(args)
   let stages = (await loadStages()).filter((s) => (!tier || s.tier === tier) && (!only || s.id === only))
   if (args.includes("--changed")) {
     const ref = flag(args, "--changed")
@@ -482,75 +570,24 @@ async function runStages(args: string[]): Promise<number> {
     if (!stages.length) console.log("no stage covers a changed prompt")
   }
   await fs.mkdir(resultsDir, { recursive: true })
+  const judge = args.includes("--judge")
+  const keep = args.includes("--keep")
   let failed = 0
   for (const stage of stages) {
-    const { ws, base } = await setup(stage)
-    try {
-      const problems = await startProblems(stage, ws)
-      if (problems.length) throw new Error(`${stage.id}: bad starting point: ${problems.join("; ")}`)
-      const started = Date.now()
-      const agent = sh(
-        "claude",
-        [
-          "-p",
-          prompt(stage),
-          "--output-format",
-          "stream-json",
-          "--verbose",
-          "--model",
-          model,
-          "--setting-sources",
-          "project",
-          "--strict-mcp-config",
-          "--max-turns",
-          String(stage.maxTurns),
-          "--allowedTools",
-          [...CLAUDE_ALLOWED, ...(stage.allow ?? [])].join(" "),
-        ],
-        ws,
-        { timeoutMs: 30 * 60_000, env: agentEnv(stage) },
-      )
-      const wallSeconds = Math.round((Date.now() - started) / 1000)
-      const transcriptFile = path.join(os.tmpdir(), `oktu-stage-${stage.id}-${Date.now()}.jsonl`)
-      await fs.writeFile(transcriptFile, agent.stdout)
-      const t = parseTranscript(agent.stdout)
-      const leaked = stageLeaks(agent.stdout, userSkills())
-      const stageDir = path.join(stagesDir, stage.id)
-      let graded = await grade(stage.checks, t, { ws, base, slug: stage.slug, stageDir })
-      if (args.includes("--judge")) graded = gradeJudged(graded, t)
-      const passed = graded.filter((g) => g.pass === true).length
-      const used = usage(agent.stdout)
-      const failures = [
-        ...graded.filter((g) => g.pass === false),
-        ...overLimits(stage.limits, { outputTokens: used.outputTokens, wallSeconds }),
-        ...(leaked.length
-          ? [
-              {
-                expect: "Only the workspace's settings loaded",
-                contract: false,
-                pass: false,
-                detail: leaked.join(", "),
-              },
-            ]
-          : []),
-      ]
-      const skipped = graded.filter((g) => g.pass === null).length
-      const contract = graded.filter((g) => g.contract)
-      const contractFailed = contract.filter((g) => g.pass === false).length
-      if (failures.length) failed++
-      const cost = used.costUsd
-      await fs.appendFile(
-        path.join(resultsDir, `${stage.id}.jsonl`),
-        `${JSON.stringify({ stage: stage.id, date: new Date().toISOString(), model, passed, failed: failures.length, contractFailed, skipped, turns: t.turns, endedBy: t.subtype, wallSeconds, costUsd: cost, inputTokens: used.inputTokens, outputTokens: used.outputTokens, failures: failures.map((f) => f.expect) })}\n`,
-      )
-      console.log(
-        `${failures.length ? "✗" : "✓"} ${stage.id} (${model}): ${passed}/${graded.length - skipped} checks${skipped ? ` (${skipped} judge skipped)` : ""} · contract ${contract.length - contractFailed}/${contract.length} · ${t.turns ?? "?"} turns${t.subtype === "error_max_turns" ? " (hit the cap)" : ""} · ${wallSeconds}s · ${used.inputTokens ?? "?"} in / ${used.outputTokens ?? "?"} out tokens`,
-      )
-      for (const f of failures) console.log(`  ✗ ${f.contract ? "[contract] " : ""}${f.expect} — ${f.detail}`)
-      console.log(`  transcript: ${transcriptFile}`)
-      if (args.includes("--keep")) console.log(`  workspace: ${ws}`)
-    } finally {
-      if (!args.includes("--keep")) await fs.rm(ws, { recursive: true, force: true })
+    // Every run finishes before an error is raised, so none is left running with the user's skills put back.
+    const settled = await Promise.allSettled(
+      Array.from({ length: runs }, (_, i) => runOnce(stage, { model, run: i + 1, runs, judge, keep })),
+    )
+    const results = settled.map((s) => {
+      if (s.status === "rejected") throw s.reason
+      return s.value
+    })
+    const { clean, ok, checks } = summarize(results, minRate)
+    if (!ok) failed++
+    console.log(`${ok ? "✓" : "✗"} ${stage.id} (${model}): ${clean}/${runs} runs passed`)
+    for (const line of results.flatMap((r) => r.report)) console.log(line)
+    for (const c of checks) {
+      console.log(`  ✗ ${c.failedIn}/${runs} ${c.contract ? "[contract] " : ""}${c.expect} — ${c.detail}`)
     }
   }
   return failed ? 1 : 0
@@ -573,7 +610,7 @@ async function main(argv: string[]): Promise<number> {
     }
   }
   console.error(
-    "Usage: node tools/eval-stage.ts validate | run [--tier smoke|stage] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--judge] [--keep]",
+    "Usage: node tools/eval-stage.ts validate | run [--tier smoke|stage] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--runs <n>] [--min-rate <0..1>] [--judge] [--keep]",
   )
   return 2
 }

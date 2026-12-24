@@ -70,10 +70,10 @@ bash test/e2e-install.sh           # E2E_NPX_SKILLS=1 also runs the real `npx sk
 
 Two tiers, cheapest first:
 
-| Tier  | Command               | When                                              | Usage                                                                           |
-| ----- | --------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------- |
-| quiz  | `pnpm run eval:quiz`  | after changing a prompt or a description          | one Sonnet and one Haiku call per run, 5 runs                                   |
-| stage | `pnpm run eval:stage` | after changing the workflow, and before a release | one headless run per stage, some with subagents; `auto-run` is a whole workflow |
+| Tier  | Command               | When                                              | Usage                                                                          |
+| ----- | --------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------ |
+| quiz  | `pnpm run eval:quiz`  | after changing a prompt or a description          | one Sonnet and one Haiku call per run, 5 runs                                  |
+| stage | `pnpm run eval:stage` | after changing the workflow, and before a release | 5 headless runs per stage, some with subagents; `auto-run` is a whole workflow |
 
 - `evals/quiz.json` holds the quiz: scenarios (`situation`, `ask`, `expect`) and routing queries (`query`, the `skill`
   that should handle it or `null`). `tools/quiz.ts` gives a model everything a Claude Code install holds
@@ -91,19 +91,20 @@ Two tiers, cheapest first:
   turns and graded by scripts. They see what the quiz can't: the tools the agent really calls and what reaches git. Each
   runs on the same default (`--model` to change it) with project settings only and no MCP server, so your CLAUDE.md,
   hooks, skills and plugins stay out; a run whose init event shows otherwise fails. `pnpm run eval:validate` (also in
-  CI) checks each stage's starting point holds (it needs a prior `pnpm run build`). See
+  CI) checks each stage's starting point holds (it needs a prior `pnpm run build`). A stage runs `--runs` times and
+  passes when `--min-rate` of them are clean and no contract check failed in any. See
   [evals/stages/README.md](evals/stages/README.md).
 
 ## Tooling (TypeScript on Node)
 
-| Script                     | Purpose                                                               |
-| -------------------------- | --------------------------------------------------------------------- |
-| `node tools/transpile.ts`  | `src/` → `dist/product` (skills, README, LICENSE)                     |
-| `node tools/check.ts`      | hygiene                                                               |
-| `node tools/quiz.ts`       | prompt quiz: `[--model] [--runs] [--min-rate]`                        |
-| `node tools/eval-stage.ts` | stage evals: `validate`, `run [--stage <id>] [--changed] [--judge]`   |
-| `node tools/wireframe.ts`  | checks on an `oktu-wireframe` page, used by its tests and stage evals |
-| `pnpm run release`         | copy `dist/product/skills` to `skills/` in a release commit, tag it   |
+| Script                     | Purpose                                                                      |
+| -------------------------- | ---------------------------------------------------------------------------- |
+| `node tools/transpile.ts`  | `src/` → `dist/product` (skills, README, LICENSE)                            |
+| `node tools/check.ts`      | hygiene                                                                      |
+| `node tools/quiz.ts`       | prompt quiz: `[--model] [--runs] [--min-rate]`                               |
+| `node tools/eval-stage.ts` | stage evals: `validate`, `run [--stage <id>] [--changed] [--runs] [--judge]` |
+| `node tools/wireframe.ts`  | checks on an `oktu-wireframe` page, used by its tests and stage evals        |
+| `pnpm run release`         | copy `dist/product/skills` to `skills/` in a release commit, tag it          |
 
 `pnpm run build` runs transpile.
 
