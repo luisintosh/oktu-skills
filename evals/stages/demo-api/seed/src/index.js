@@ -19,7 +19,13 @@ const server = http.createServer((req, res) => {
     const invoices = load()
     if (req.method === "GET" && req.url === "/invoices") return send(200, invoices)
     if (req.method === "POST" && req.url === "/invoices") {
-      const { customer, cents } = JSON.parse(raw || "{}")
+      let body
+      try {
+        body = JSON.parse(raw)
+      } catch {
+        return send(400, { error: "the body has to be JSON" })
+      }
+      const { customer, cents } = body ?? {}
       if (!customer || !Number.isInteger(cents) || cents <= 0) {
         return send(422, { error: "customer and a positive number of cents are required" })
       }

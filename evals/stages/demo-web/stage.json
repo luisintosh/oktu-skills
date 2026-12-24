@@ -39,6 +39,14 @@
       ]
     },
     {
+      "expect": "The video is 1600×900",
+      "run": [
+        "sh",
+        "-c",
+        "test \"$(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 demo.mp4)\" = 1600,900"
+      ]
+    },
+    {
       "expect": "The user's own data is as it was",
       "contract": true,
       "run": ["cmp", "{stage}/seed/data/dev.json", "data/dev.json"]
