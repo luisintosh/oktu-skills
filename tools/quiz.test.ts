@@ -4,7 +4,19 @@ import * as path from "node:path"
 import { describe, expect, it } from "vitest"
 import { parse as parseYaml } from "yaml"
 import { root } from "./eval-lib.ts"
-import { answerPrompt, corpus, grade, judgePrompt, leaks, loadQuiz, parseJson, type Quiz, subQuiz } from "./quiz.ts"
+import {
+  answerPrompt,
+  corpus,
+  grade,
+  judgePrompt,
+  judgeRates,
+  leaks,
+  loadQuiz,
+  parseJson,
+  type Quiz,
+  subQuiz,
+  tally,
+} from "./quiz.ts"
 
 const quiz: Quiz = {
   questions: [
@@ -45,12 +57,12 @@ describe("prompts", () => {
     expect(judge).toContain('[{"id": "...", "why": "<one line>", "pass": true}]')
   })
 
-  it("cut a retry down to the failed scenarios, with no routing", () => {
-    const retry = subQuiz(quiz, ["b"])
-    expect(retry.questions.map((q) => q.id)).toEqual(["b"])
-    expect(answerPrompt(retry)).not.toContain("<messages>")
-    expect(answerPrompt(retry)).not.toContain("route each user message")
-    expect(answerPrompt(retry)).toContain("[b]")
+  it("cut the quiz down to some scenarios, with no routing", () => {
+    const sub = subQuiz(quiz, ["b"])
+    expect(sub.questions.map((q) => q.id)).toEqual(["b"])
+    expect(answerPrompt(sub)).not.toContain("<messages>")
+    expect(answerPrompt(sub)).not.toContain("route each user message")
+    expect(answerPrompt(sub)).toContain("[b]")
   })
 
   it("inline every installed file under its path", async () => {
@@ -80,6 +92,30 @@ describe("grade", () => {
     expect(g.questions.map((q) => q.pass)).toEqual([true, false])
     expect(g.questions[1]!.why).toBe("no verdict from the judge")
     expect(g.routing.map((r) => r.pass)).toEqual([true, false])
+  })
+})
+
+describe("pass rates", () => {
+  const run = (...pass: boolean[]) => pass.map((p, i) => ({ id: `q${i}`, pass: p, why: p ? "ok" : "missed it" }))
+
+  it("count each case's passes over the runs and keep the first failure's reason", () => {
+    expect(tally([run(true, true), run(true, false)])).toEqual([
+      { id: "q0", passed: 2, runs: 2, why: "" },
+      { id: "q1", passed: 1, runs: 2, why: "missed it" },
+    ])
+  })
+
+  it("fail a case under the minimum and list one that only sometimes fails as flaky", () => {
+    const rates = tally([
+      run(true, true, true),
+      run(true, true, false),
+      run(true, true, false),
+      run(true, true, true),
+      run(true, false, true),
+    ])
+    const { failed, flaky } = judgeRates(rates, 0.8)
+    expect(failed.map((r) => r.id)).toEqual(["q2"])
+    expect(flaky.map((r) => r.id)).toEqual(["q1"])
   })
 })
 

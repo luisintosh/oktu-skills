@@ -72,21 +72,21 @@ Two tiers, cheapest first:
 
 | Tier  | Command               | When                                              | Usage                                                                           |
 | ----- | --------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------- |
-| quiz  | `pnpm run eval:quiz`  | after changing a prompt or a description          | one Sonnet and one Haiku call, plus one pair per retry round with failures      |
+| quiz  | `pnpm run eval:quiz`  | after changing a prompt or a description          | one Sonnet and one Haiku call per run, 5 runs                                   |
 | stage | `pnpm run eval:stage` | after changing the workflow, and before a release | one headless run per stage, some with subagents; `auto-run` is a whole workflow |
 
 - `evals/quiz.json` holds the quiz: scenarios (`situation`, `ask`, `expect`) and routing queries (`query`, the `skill`
   that should handle it or `null`). `tools/quiz.ts` gives a model everything a Claude Code install holds
   (`dist/product/skills`), asks it what it would do in each scenario and which skill each query goes to, then has Haiku
   grade each answer against `expect`, reason first, grading only what `expect` names; routing is graded by exact match.
-  A failed scenario is answered and graded again with the other failures, up to `--retries` times (default 2): one that
-  passes a retry is reported as flaky, and only one that fails every time fails the run. Both calls run headless on your
-  Claude Code login from an empty temp folder, with no tools, MCP servers, skills or settings; the run fails if the init
-  event shows any. `--model <model>` picks the answering model (default Sonnet 5.6, `EVAL_MODEL` in
-  `tools/eval-lib.ts`). It prints each failure and flaky scenario with the judge's reason, each `unclear` note (where
-  the model found the files didn't settle a scenario) and the tokens spent, and appends a line to
-  `evals/results/quiz.jsonl`. Write `expect` as "Pass if …; fail if …". A question tests one decision: put the rest in
-  another question, since a short answer that skips a sub-point fails.
+  The whole quiz is answered and graded `--runs` times (default 5), side by side, and each scenario and query gets a
+  pass rate. One under `--min-rate` (default 0.8, so 4 of 5) fails the run; one under 100% that still passes is listed
+  as flaky. Both calls run headless on your Claude Code login from an empty temp folder, with no tools, MCP servers,
+  skills or settings; the run fails if the init event shows any. `--model <model>` picks the answering model (default
+  Sonnet 5.6, `EVAL_MODEL` in `tools/eval-lib.ts`). It prints each failure and flaky case with its passes and the
+  judge's reason, each `unclear` note (where the model found the files didn't settle a scenario) and the tokens spent,
+  and appends a line to `evals/results/quiz.jsonl`. Write `expect` as "Pass if …; fail if …". A question tests one
+  decision: put the rest in another question, since a short answer that skips a sub-point fails.
 - `evals/stages/` holds stage evals: one step of a skill, started from a prepared repo and feature folder, capped in
   turns and graded by scripts. They see what the quiz can't: the tools the agent really calls and what reaches git. Each
   runs on the same default (`--model` to change it) with project settings only and no MCP server, so your CLAUDE.md,
@@ -100,7 +100,7 @@ Two tiers, cheapest first:
 | -------------------------- | --------------------------------------------------------------------- |
 | `node tools/transpile.ts`  | `src/` → `dist/product` (skills, README, LICENSE)                     |
 | `node tools/check.ts`      | hygiene                                                               |
-| `node tools/quiz.ts`       | prompt quiz: `[--model <alias>]`                                      |
+| `node tools/quiz.ts`       | prompt quiz: `[--model] [--runs] [--min-rate]`                        |
 | `node tools/eval-stage.ts` | stage evals: `validate`, `run [--stage <id>] [--changed] [--judge]`   |
 | `node tools/wireframe.ts`  | checks on an `oktu-wireframe` page, used by its tests and stage evals |
 | `pnpm run release`         | copy `dist/product/skills` to `skills/` in a release commit, tag it   |

@@ -1,5 +1,5 @@
 /** Shared by the stage evals (eval-stage.ts) and the quiz (quiz.ts): throwaway repos, install, headless runs. */
-import { spawnSync } from "node:child_process"
+import { spawn, spawnSync } from "node:child_process"
 import * as fsSync from "node:fs"
 import * as fs from "node:fs/promises"
 import * as os from "node:os"
@@ -12,6 +12,23 @@ export const fixture = path.join(root, "test", "fixture-repo")
 
 /** The model the evals run on unless --model names another. A full id: the `sonnet` alias moves between versions. */
 export const EVAL_MODEL = "claude-sonnet-5-6"
+
+/** How often an eval repeats each case, and the share of those runs a case has to pass, unless a flag says otherwise. */
+export const EVAL_RUNS = 5
+export const EVAL_MIN_RATE = 0.8
+
+/** `--runs <n>` and `--min-rate <0..1>`. */
+export function repeatFlags(args: string[]): { runs: number; minRate: number } {
+  const value = (name: string, fallback: number) => {
+    const i = args.indexOf(name)
+    return i === -1 ? fallback : Number(args[i + 1])
+  }
+  const runs = value("--runs", EVAL_RUNS)
+  const minRate = value("--min-rate", EVAL_MIN_RATE)
+  if (!Number.isInteger(runs) || runs < 1) throw new Error("--runs takes a whole number, 1 or more")
+  if (!(minRate >= 0 && minRate <= 1)) throw new Error("--min-rate takes a share from 0 to 1")
+  return { runs, minRate }
+}
 
 /** Where a feature's folder lives in the workspace, as oktu-plan writes it. */
 export const FEATURES_DIR = path.join(".oktu", "tasks")
@@ -30,6 +47,33 @@ export function sh(
     maxBuffer: 256 * 1024 * 1024,
   })
   return { code: r.status, stdout: r.stdout ?? "", stderr: r.stderr ?? "" }
+}
+
+/** `sh` that doesn't block, so repeated runs can go side by side. The child gets no stdin. */
+export function shAsync(
+  cmd: string,
+  args: string[],
+  cwd: string,
+  opts: { env?: NodeJS.ProcessEnv; timeoutMs?: number } = {},
+): Promise<{ code: number | null; stdout: string; stderr: string }> {
+  return new Promise((resolve) => {
+    const child = spawn(cmd, args, {
+      cwd,
+      env: { ...process.env, ...opts.env },
+      timeout: opts.timeoutMs,
+      stdio: ["ignore", "pipe", "pipe"],
+    })
+    let stdout = ""
+    let stderr = ""
+    child.stdout.setEncoding("utf8").on("data", (d) => {
+      stdout += d
+    })
+    child.stderr.setEncoding("utf8").on("data", (d) => {
+      stderr += d
+    })
+    child.on("error", (err) => resolve({ code: null, stdout, stderr: `${stderr}${err.message}` }))
+    child.on("close", (code) => resolve({ code, stdout, stderr }))
+  })
 }
 
 export async function copyDir(from: string, to: string) {

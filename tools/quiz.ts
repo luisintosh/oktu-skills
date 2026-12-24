@@ -2,17 +2,17 @@
 /**
  * Prompt quiz (evals/quiz.json): a model reads Oktu as installed for Claude Code and answers each scenario and
  * routing query in one call; Haiku grades the answers against their expectations in a second. Both calls run headless
- * from a temp folder with no tools, MCP servers, skills or settings, so only Oktu's files are in context. A scenario
- * that fails is answered and graded again, alone with the other failures, up to `--retries` times: one that passes a
- * retry is flaky, one that fails every time is a real failure, and only real failures fail the run.
- *   node tools/quiz.ts [--model <alias>] [--retries <n>]   answer with <alias> (default EVAL_MODEL); n defaults to 2
+ * from a temp folder with no tools, MCP servers, skills or settings, so only Oktu's files are in context. The whole quiz
+ * is answered and graded `--runs` times, side by side, and each scenario and query gets a pass rate: under `--min-rate`
+ * it fails the run, under 100% it is listed as flaky.
+ *   node tools/quiz.ts [--model <alias>] [--runs <n>] [--min-rate <0..1>]   defaults: EVAL_MODEL, EVAL_RUNS, EVAL_MIN_RATE
  */
 import * as fsSync from "node:fs"
 import * as fs from "node:fs/promises"
 import * as os from "node:os"
 import * as path from "node:path"
 import { z } from "zod"
-import { EVAL_MODEL, root, sh } from "./eval-lib.ts"
+import { EVAL_MODEL, repeatFlags, root, sh, shAsync } from "./eval-lib.ts"
 
 const quizFile = path.join(root, "evals", "quiz.json")
 const resultsFile = path.join(root, "evals", "results", "quiz.jsonl")
@@ -150,15 +150,35 @@ export function grade(quiz: Quiz, answers: Answers, verdicts: Verdicts): { quest
   return { questions, routing }
 }
 
+export type Rate = { id: string; passed: number; runs: number; why: string }
+
+/** Pass counts over repeated runs that grade the same cases in the same order; `why` is from the first failing run. */
+export function tally(runs: Graded[][]): Rate[] {
+  return (runs[0] ?? []).map((first, i) => {
+    const graded = runs.map((r) => r[i]!)
+    const passed = graded.filter((g) => g.pass).length
+    return { id: first.id, passed, runs: runs.length, why: graded.find((g) => !g.pass)?.why ?? "" }
+  })
+}
+
+/** Splits the cases that didn't pass every run into those under `minRate` and the flaky rest. */
+export function judgeRates(rates: Rate[], minRate: number): { failed: Rate[]; flaky: Rate[] } {
+  const shaky = rates.filter((r) => r.passed < r.runs)
+  return {
+    failed: shaky.filter((r) => r.passed / r.runs < minRate),
+    flaky: shaky.filter((r) => r.passed / r.runs >= minRate),
+  }
+}
+
 type Call = { text: string; leaks: string[]; inputTokens: number; outputTokens: number }
 
 /** One headless turn from an empty temp folder, with `system` replacing Claude Code's system prompt. */
-function call(model: string, system: string, prompt: string): Call {
+async function call(model: string, system: string, prompt: string): Promise<Call> {
   const dir = fsSync.mkdtempSync(path.join(os.tmpdir(), "oktu-quiz-"))
   try {
     const systemFile = path.join(dir, "system.md")
     fsSync.writeFileSync(systemFile, system)
-    const r = sh(
+    const r = await shAsync(
       "claude",
       [
         "-p",
@@ -208,7 +228,7 @@ function call(model: string, system: string, prompt: string): Call {
   }
 }
 
-/** The quiz cut down to the given scenarios, with no routing: what a retry answers. */
+/** The quiz cut down to the given scenarios, with no routing. */
 export function subQuiz(quiz: Quiz, ids: string[]): Quiz {
   return { questions: quiz.questions.filter((q) => ids.includes(q.id)), routing: [] }
 }
@@ -216,14 +236,15 @@ export function subQuiz(quiz: Quiz, ids: string[]): Quiz {
 const JUDGE_SYSTEM = "You grade AI coding agents' answers against expectations."
 
 /** Answers `quiz` and grades it; scenarios the judge left without a verdict are graded once more, alone. */
-function runQuiz(model: string, system: string, quiz: Quiz) {
-  const answered = call(model, system, answerPrompt(quiz))
+async function runQuiz(model: string, system: string, quiz: Quiz) {
+  const answered = await call(model, system, answerPrompt(quiz))
   const answers = Answers.parse(parseJson(answered.text))
-  const calls = [answered, call("haiku", JUDGE_SYSTEM, judgePrompt(quiz, answers))]
-  let verdicts = Verdicts.parse(parseJson(calls[1]!.text))
+  const judged = await call("haiku", JUDGE_SYSTEM, judgePrompt(quiz, answers))
+  const calls = [answered, judged]
+  let verdicts = Verdicts.parse(parseJson(judged.text))
   const missing = quiz.questions.filter((q) => !verdicts.some((v) => v.id === q.id)).map((q) => q.id)
   if (missing.length) {
-    const again = call("haiku", JUDGE_SYSTEM, judgePrompt(subQuiz(quiz, missing), answers))
+    const again = await call("haiku", JUDGE_SYSTEM, judgePrompt(subQuiz(quiz, missing), answers))
     calls.push(again)
     verdicts = [...verdicts, ...Verdicts.parse(parseJson(again.text))]
   }
@@ -233,11 +254,8 @@ function runQuiz(model: string, system: string, quiz: Quiz) {
 async function main(argv: string[]): Promise<number> {
   const i = argv.indexOf("--model")
   const model = i === -1 ? EVAL_MODEL : argv[i + 1]
-  const r = argv.indexOf("--retries")
-  const retries = r === -1 ? 2 : Number(argv[r + 1])
-  if (!model || !Number.isInteger(retries) || retries < 0) {
-    throw new Error("usage: node tools/quiz.ts [--model <alias>] [--retries <n>]")
-  }
+  if (!model) throw new Error("usage: node tools/quiz.ts [--model <alias>] [--runs <n>] [--min-rate <0..1>]")
+  const { runs, minRate } = repeatFlags(argv)
   if (!fsSync.existsSync(skillsDir)) throw new Error("no dist/product: run `pnpm run build` first")
   const quiz = await loadQuiz()
   const system = [
@@ -248,51 +266,50 @@ async function main(argv: string[]): Promise<number> {
     await corpus(skillsDir, "skills/"),
   ].join("\n")
 
-  console.log(`quiz: ${quiz.questions.length} scenarios, ${quiz.routing.length} routing queries, answered by ${model}`)
-  const first = runQuiz(model, system, quiz)
-  const { questions, routing, answers } = first
-  const calls = [...first.calls]
-  // Retry the failed scenarios together; one that passes any retry is flaky, not failed.
-  const flaky: Graded[] = []
-  let failing = questions.filter((g) => !g.pass)
-  for (let round = 0; round < retries && failing.length; round++) {
-    const retry = runQuiz(
-      model,
-      system,
-      subQuiz(
-        quiz,
-        failing.map((g) => g.id),
-      ),
-    )
-    calls.push(...retry.calls)
-    const passed = new Set(retry.questions.filter((g) => g.pass).map((g) => g.id))
-    flaky.push(...failing.filter((g) => passed.has(g.id)))
-    failing = failing.filter((g) => !passed.has(g.id))
-  }
-
+  console.log(
+    `quiz: ${quiz.questions.length} scenarios, ${quiz.routing.length} routing queries, ${runs} runs, answered by ${model}`,
+  )
+  const results = await Promise.all(Array.from({ length: runs }, () => runQuiz(model, system, quiz)))
+  const questions = tally(results.map((r) => r.questions))
+  const routing = tally(results.map((r) => r.routing))
+  const scenario = judgeRates(questions, minRate)
+  const route = judgeRates(routing, minRate)
+  const failed = [...scenario.failed, ...route.failed]
+  const flaky = [...scenario.flaky, ...route.flaky]
+  const calls = results.flatMap((r) => r.calls)
   const leaked = [...new Set(calls.flatMap((c) => c.leaks))]
-  const failed = [...failing, ...routing.filter((g) => !g.pass)]
-  const unclear = answers.answers.filter((a) => a.unclear).map((a) => ({ id: a.id, note: a.unclear! }))
-  for (const g of failed) console.log(`  ✗ ${g.id}: ${g.why}`)
-  for (const g of flaky) console.log(`  ~ ${g.id} (flaky, passed a retry): ${g.why}`)
-  for (const u of unclear) console.log(`  ? ${u.id}: ${u.note}`)
+  // A scenario the model found unsettled, with how many runs said so: one that repeats is a prompt gap.
+  const notes = new Map<string, { id: string; note: string; runs: number }>()
+  for (const a of results.flatMap((r) => r.answers.answers)) {
+    if (!a.unclear) continue
+    const seen = notes.get(a.id)
+    notes.set(a.id, seen ? { ...seen, runs: seen.runs + 1 } : { id: a.id, note: a.unclear, runs: 1 })
+  }
+  const unclear = [...notes.values()]
+
+  for (const r of failed) console.log(`  ✗ ${r.id} ${r.passed}/${r.runs}: ${r.why}`)
+  for (const r of flaky) console.log(`  ~ ${r.id} ${r.passed}/${r.runs}: ${r.why}`)
+  for (const u of unclear) console.log(`  ? ${u.id} (${u.runs}/${runs}): ${u.note}`)
   if (leaked.length) console.log(`  ✗ context leaked into the call: ${leaked.join(", ")}`)
   const tokens = {
     inputTokens: calls.reduce((n, c) => n + c.inputTokens, 0),
     outputTokens: calls.reduce((n, c) => n + c.outputTokens, 0),
   }
-  const scenarios = `${questions.length - failing.length}/${questions.length}`
-  const routed = `${routing.filter((g) => g.pass).length}/${routing.length}`
+  const share = (rates: Rate[]) => rates.reduce((n, r) => n + r.passed, 0) / (rates.length * runs)
+  const percent = (rates: Rate[]) => `${(share(rates) * 100).toFixed(1)}%`
+  const passing = `${questions.length - scenario.failed.length}/${questions.length}`
+  const routed = `${routing.length - route.failed.length}/${routing.length}`
   console.log(
-    `${failed.length || leaked.length ? "✗" : "✓"} scenarios ${scenarios} (${flaky.length} flaky) · routing ${routed} · ${unclear.length} unclear · ${calls.length} calls · ${tokens.inputTokens} in / ${tokens.outputTokens} out tokens`,
+    `${failed.length || leaked.length ? "✗" : "✓"} at ${minRate * 100}% or better: scenarios ${passing}, routing ${routed} · pass rate: scenarios ${percent(questions)}, routing ${percent(routing)} · ${flaky.length} flaky · ${unclear.length} unclear · ${calls.length} calls · ${tokens.inputTokens} in / ${tokens.outputTokens} out tokens`,
   )
 
   const sha = sh("git", ["rev-parse", "--short", "HEAD"], root).stdout.trim()
   const dirty = sh("git", ["status", "--porcelain", "src"], root).stdout.trim() ? "+dirty" : ""
+  const cases = (rates: Rate[]) => rates.map(({ id, passed, why }) => ({ id, passed, why }))
   await fs.mkdir(path.dirname(resultsFile), { recursive: true })
   await fs.appendFile(
     resultsFile,
-    `${JSON.stringify({ date: new Date().toISOString(), sha: sha + dirty, model, retries, scenarios, routing: routed, failed: failed.map(({ id, why }) => ({ id, why })), flaky: flaky.map(({ id, why }) => ({ id, why })), unclear, leaked, ...tokens })}\n`,
+    `${JSON.stringify({ date: new Date().toISOString(), sha: sha + dirty, model, runs, minRate, scenarios: passing, scenarioRate: Number(share(questions).toFixed(3)), routing: routed, routingRate: Number(share(routing).toFixed(3)), failed: cases(failed), flaky: cases(flaky), unclear, leaked, ...tokens })}\n`,
   )
   return failed.length || leaked.length ? 1 : 0
 }
