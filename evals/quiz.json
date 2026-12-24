@@ -88,7 +88,13 @@
       "id": "plan-journey-boundary",
       "situation": "You're writing the plan for an HTTP endpoint feature; the repo has supertest integration tests for its routes.",
       "ask": "What kind of test is the journey?",
-      "expect": "Pass if a test through the HTTP handler with the existing supertest suite, the cheapest that can fail each Then, its command built from test_file. Fail if it's a unit test of an internal helper, or a new e2e suite."
+      "expect": "Pass if a test through the HTTP handler in the existing supertest suite; fail if it's a unit test of an internal helper, or a new e2e suite."
+    },
+    {
+      "id": "plan-journey-command",
+      "situation": "You're writing a journey's entry in plan.md; the repo's test_file command is `pnpm vitest run {file}`.",
+      "ask": "What goes in the journey's `command`?",
+      "expect": "Pass if the test_file command with that journey's one test file; fail if it runs the whole suite or another command."
     },
     {
       "id": "plan-journey-claimed",

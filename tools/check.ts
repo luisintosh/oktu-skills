@@ -208,12 +208,7 @@ if (catalog) {
       "No test got looser",
       "The gate held",
     ],
-    "oktu-plan/references/gate.md": [
-      "never approves it",
-      "a skill can't",
-      "Needed from you before I start",
-      "The ending",
-    ],
+    "oktu-plan/references/gate.md": ["never approves it", "a skill can't", "**Needed from you**", "The ending"],
     "oktu-explain/references/change.md": ["no question at the end", "Group the diff by purpose", "change no file"],
     "oktu-ship/references/checklist.md": ["The tree is clean", "The review is current and settled", "QA is settled"],
   }

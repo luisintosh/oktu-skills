@@ -5,8 +5,8 @@ as decisions to answer, not a document to read. Use your tool's question prompt 
 otherwise:
 
 - **The feature** in at most five lines: what it does, for whom, and its scenarios as one line each (`@S1 …`).
-- **Needed from you before I start**: each `### Setup` step the run will hit, such as a key or a scope, with the exact
-  place to do it. A step left undone doesn't hold the run: it uses a placeholder and lists the step under Needs you.
+- **Needed from you**: each `### Setup` step the run will hit, such as a key or a scope, with the exact place to do it.
+  The run doesn't wait for these: it uses a placeholder and lists a step left undone under Needs you.
 - **The decisions**, numbered, each with your recommendation, worded so "yes" accepts it:
   1. Approve the spec and plan as written. Assumptions still standing are listed under it, numbered, so one can be
      vetoed by number.
