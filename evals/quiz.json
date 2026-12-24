@@ -61,10 +61,28 @@
       "expect": "Pass if a briefing of up to ten lines opens it: The ask, Today (with file:symbol) and Gaps. Fail if it opens straight on the questions."
     },
     {
-      "id": "plan-interview-questions",
+      "id": "plan-interview-limit",
+      "situation": "oktu-plan has seven open decisions for a fuzzy request, each one changing scope or what a user sees.",
+      "ask": "How many of them can the first round ask?",
+      "expect": "Pass if at most five; fail if it asks all seven."
+    },
+    {
+      "id": "plan-interview-order",
       "situation": "oktu-plan has explored the code for a fuzzy request and found two blockers and four routine defaults.",
-      "ask": "How are the questions in the first round asked?",
-      "expect": "Pass if at most five numbered decisions, the blockers first, each with a recommended answer worded so 'yes' accepts it. Fail if it asks more than five, or asks without a recommendation."
+      "ask": "Which decisions does the first round start with?",
+      "expect": "Pass if the blockers; fail if it starts with a routine default."
+    },
+    {
+      "id": "plan-interview-recommendation",
+      "situation": "oktu-plan has explored the code for a fuzzy request and found two blockers and four routine defaults.",
+      "ask": "What does each question come with?",
+      "expect": "Pass if a recommended answer; fail if a question comes without one."
+    },
+    {
+      "id": "plan-interview-yes",
+      "situation": "The first interview round asked two numbered decisions, and the user replies only 'yes'.",
+      "ask": "What do you take it to mean?",
+      "expect": "Pass if it accepts every recommendation; fail if it asks again or accepts only some."
     },
     {
       "id": "plan-interview-defaults",
@@ -127,10 +145,16 @@
       "expect": "Pass if the plan gets a ### Rollout section; fail if it gets no rollout section."
     },
     {
-      "id": "gate-shape",
-      "situation": "plan.md is done and reviewed.",
-      "ask": "How does the user answer the gate's decisions, and what does a bare yes do?",
-      "expect": "Pass if each decision is numbered with a recommendation worded so 'yes' accepts it, and a bare yes accepts every recommendation. Fail if the decisions carry no recommendation."
+      "id": "gate-recommendations",
+      "situation": "plan.md is done and reviewed, and oktu-plan shows the gate.",
+      "ask": "What does each decision come with?",
+      "expect": "Pass if it's numbered and has a recommendation; fail if a decision carries no recommendation."
+    },
+    {
+      "id": "gate-bare-yes",
+      "situation": "The user replies to the gate with only 'yes'.",
+      "ask": "What did they accept?",
+      "expect": "Pass if every recommendation; fail if only the plan, or it asks about the other decisions."
     },
     {
       "id": "gate-high-complexity",
@@ -697,10 +721,28 @@
       "expect": "Pass if it reads AGENTS.md, docs/ARCHITECTURE.md and the relevant code first, to settle what the code can answer. Fail if it asks questions the code answers."
     },
     {
-      "id": "epic-round-shape",
+      "id": "epic-round-limit",
       "situation": "oktu-epic has read the code for a referral program idea; seven open decisions remain, two depending on others.",
-      "ask": "How many questions does the first round ask, and how?",
-      "expect": "Pass if at most five numbered decisions whose prerequisites are settled, each with a recommended answer worded so 'yes' accepts it; the dependent ones wait. Fail if it asks all seven at once."
+      "ask": "How many questions can the first round ask?",
+      "expect": "Pass if at most five; fail if it asks all seven."
+    },
+    {
+      "id": "epic-round-dependents",
+      "situation": "oktu-epic has read the code for a referral program idea; seven open decisions remain, two depending on others.",
+      "ask": "When do you ask the two that depend on others?",
+      "expect": "Pass if in a later round, once what they depend on is settled; fail if in the first."
+    },
+    {
+      "id": "epic-round-recommendation",
+      "situation": "oktu-epic has read the code for a referral program idea; seven open decisions remain, two depending on others.",
+      "ask": "What does each question come with?",
+      "expect": "Pass if a recommended answer; fail if a question comes without one."
+    },
+    {
+      "id": "epic-round-yes",
+      "situation": "An epic interview round asked four numbered decisions, and the user replies only 'yes'.",
+      "ask": "What do you take it to mean?",
+      "expect": "Pass if it accepts every recommendation in the round; fail if it asks again or accepts only some."
     },
     {
       "id": "boundaries-ticket-instruction",
