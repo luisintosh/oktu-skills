@@ -101,6 +101,13 @@ wording below.
 - **This repo**: budgets count words, and a stage eval (`auto-run`) goes from an approved plan to a shipped branch and
   fails on any question.
 
+## Revisions from the PR review
+
+- **The signature is a footer, and only where it's needed.** `Written by <skill>, to <reason>.` is the last line, in
+  small type where the platform renders it, on text that records decisions (the PR body, the epic and its tickets) or
+  that a later run has to recognize (oktu-feedback's replies). Other text carries none. This replaces the opening line
+  shown below.
+
 ## Revisions from the readiness review
 
 These win over the sections above and below where they differ.

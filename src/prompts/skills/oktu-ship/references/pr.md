@@ -4,8 +4,6 @@ Written for the user, to know the feature as if they wrote it, and for a reviewe
 out a section with nothing in it, except Acceptance.
 
 ```markdown
-Written by oktu-ship:
-
 **Reports can be exported as CSV; above 10,000 rows the file streams.** Closes LIN-142.
 
 ## Why
@@ -59,7 +57,7 @@ Start: `pnpm dev`, open http://localhost:3000/reports and sign in as `staff@exam
 
 lint passed · typecheck passed · 142 tests passed
 
-Written by oktu-review: 3 reviewers (evidence, correctness, security); 2 findings fixed, none open.
+Review: 3 reviewers (evidence, correctness, security); 2 findings fixed, none open.
 
 | scenario | verdict | evidence                                    | repro                             |
 | -------- | ------- | ------------------------------------------- | --------------------------------- |
@@ -67,6 +65,8 @@ Written by oktu-review: 3 reviewers (evidence, correctness, security); 2 finding
 | @S7      | manual  | Excel on Windows: accents and columns hold  | open the file in Excel on Windows |
 
 </details>
+
+<sub>Written by oktu-ship, to record the decisions made.</sub>
 ```
 
 - **First line:** `Closes <ticket>`, or `Part of <ticket>` when `### Blocked` holds a scenario, so the merge doesn't
@@ -79,5 +79,6 @@ Written by oktu-review: 3 reviewers (evidence, correctness, security); 2 finding
 - **Decisions:** the `Decided:` assumptions and every `- decision` line; the ones a user would notice come first, since
   nobody was asked about them. **Setup required:** the plan's `### Setup` and the `## Configuration` of each README the
   diff touched.
+- **Signature:** the last line, only when the body has Decisions.
 - **Checks, review and QA:** the last check runs, the review summary and the `## QA` table. Evidence files outside the
   repo are described, not linked. Leave out dropped findings.

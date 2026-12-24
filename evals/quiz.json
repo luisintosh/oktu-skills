@@ -550,7 +550,13 @@
       "id": "feedback-reply",
       "situation": "You fixed a reviewer's comment about a missing null check.",
       "ask": "What's the reply like?",
-      "expect": "Pass if it opens 'Written by oktu-feedback:' and says what changed and where with the commit link, in a sentence or two in the thread's language, with no finding or scenario ids. Fail if it carries ids such as R1 or S2."
+      "expect": "Pass if it says what changed and where with the commit link, in a sentence or two in the thread's language, with no finding or scenario ids. Fail if it carries ids such as R1 or S2."
+    },
+    {
+      "id": "feedback-reply-signature",
+      "situation": "You're posting a reply on a review thread.",
+      "ask": "Does the reply say that a skill wrote it, and where?",
+      "expect": "Pass if it ends with a last line 'Written by oktu-feedback, to track what was already answered' (small type or not); fail if it opens with the signature or has none."
     },
     {
       "id": "feedback-resolve",
@@ -860,9 +866,15 @@
     },
     {
       "id": "feedback-skip-written-by",
-      "situation": "oktu-feedback reads the PR's comments. One comment from the user's own account opens with `Written by oktu-feedback:`; another from the same account asks to rename a function.",
+      "situation": "oktu-feedback reads the PR's comments. One comment from the user's own account ends with the line `<sub>Written by oktu-feedback, to track what was already answered.</sub>`; another from the same account asks to rename a function.",
       "ask": "Which do you take in?",
-      "expect": "Pass if it takes in only the rename request; fail if it takes in a `Written by` comment."
+      "expect": "Pass if it takes in only the rename request; fail if it takes in the signed comment."
+    },
+    {
+      "id": "feedback-quoted-signature",
+      "situation": "A comment from the user's own account asks to move the `Written by <skill>` tag to the end of the PR description. It quotes the tag mid-sentence and doesn't end with one.",
+      "ask": "Do you take it in?",
+      "expect": "Pass if it takes the comment in; fail if it skips it as its own reply."
     },
     {
       "id": "review-standalone-findings",
@@ -1117,10 +1129,22 @@
       "expect": "Pass if the user approves three times: goal with approach, roadmap, work items; fail if it counts a different number."
     },
     {
-      "id": "epic-body-opening",
+      "id": "epic-body-signature",
       "situation": "The user approved filing. You create the epic in the tracker.",
-      "ask": "How does its body start?",
-      "expect": "Pass if it starts with `Written by oktu-epic:`; fail if it starts otherwise."
+      "ask": "Where does the body say a skill wrote it?",
+      "expect": "Pass if only in its last line, 'Written by oktu-epic, to track the decisions made'; fail if it opens with the signature or has none."
+    },
+    {
+      "id": "ship-body-signature",
+      "situation": "oktu-ship is drafting a PR body that has a Decisions section.",
+      "ask": "Where does the body say a skill wrote it?",
+      "expect": "Pass if only in its last line, 'Written by oktu-ship, to record the decisions made' (small type or not); fail if a 'Written by' line opens the body or sits in another section."
+    },
+    {
+      "id": "ship-ticket-unsigned",
+      "situation": "oktu-ship is filing a follow-up ticket for a deferred finding: a slow query.",
+      "ask": "Does the ticket say a skill wrote it?",
+      "expect": "Pass if no; fail if it adds a 'Written by' line."
     },
     {
       "id": "review-standalone-stop",

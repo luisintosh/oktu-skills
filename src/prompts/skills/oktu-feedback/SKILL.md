@@ -14,8 +14,9 @@ and its answers in replies; nothing else records it.
    default branch stays out of it. A pull that brought in others' commits: run the install and build commands before any
    test.
 2. **Intake.** Read the open review comments, threads and summaries you haven't replied to, and new comments on threads
-   you answered; or the written review. With no forge or no PR, ask for the review text. Skip comments that open with
-   `Written by` (your earlier replies) and threads with nothing new. Check each claim against the code, then sort it:
+   you answered; or the written review. With no forge or no PR, ask for the review text. Skip comments whose last line
+   is your signature (your earlier replies) and threads with nothing new. Check each claim against the code, then sort
+   it:
    - **a change asked for** becomes a numbered item with a severity (`blocker`, `major`, `minor`, as oktu-review defines
      them), the ask in one line, who asked and the thread's link; the same issue from several reviewers is one item;
    - **a bug the change didn't introduce or make reachable** is a `Pre-existing:` minor; a missed caller belongs to the
@@ -45,7 +46,8 @@ and its answers in replies; nothing else records it.
 ## Replies
 
 Say what changed and where, linking the commit, or why it stays as it is, in a sentence or two and the thread's
-language. A reply that isn't a fix is the text the user saw at step 3.
+language. A reply that isn't a fix is the text the user saw at step 3. Sign every reply:
+`Written by oktu-feedback, to track what was already answered.`
 
 {{include:fragments/outward.md}}
 

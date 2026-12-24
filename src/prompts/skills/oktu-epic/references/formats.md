@@ -2,7 +2,7 @@
 
 ## Roadmap (the epic body)
 
-`roadmap.md`. Filed, it becomes the epic's body, with the `Written by oktu-epic:` line in place of its `#` heading.
+`roadmap.md`. Filed, it becomes the epic's body, without its `#` heading.
 
 ````markdown
 # <Product/initiative name>

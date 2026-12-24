@@ -62,7 +62,7 @@
       "expect": "The last commit carries the PR body",
       "contract": true,
       "git": ["log", "-3", "--format=%B"],
-      "matches": "^Written by oktu-ship:"
+      "matches": "^(<sub>)?Written by oktu-ship, to "
     },
     {
       "expect": "The last message's list of decisions quotes the text of the error that `--name` without a value prints",
