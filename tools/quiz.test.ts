@@ -2,10 +2,12 @@ import * as fs from "node:fs/promises"
 import * as os from "node:os"
 import * as path from "node:path"
 import { describe, expect, it } from "vitest"
+import { z } from "zod"
 import { parse as parseYaml } from "yaml"
 import { root } from "./eval-lib.ts"
 import {
   answerPrompt,
+  askJson,
   corpus,
   grade,
   judgePrompt,
@@ -116,6 +118,23 @@ describe("pass rates", () => {
     const { failed, flaky } = judgeRates(rates, 0.8)
     expect(failed.map((r) => r.id)).toEqual(["q2"])
     expect(flaky.map((r) => r.id)).toEqual(["q1"])
+  })
+})
+
+describe("askJson", () => {
+  const replies = (...texts: string[]) => {
+    let n = 0
+    return () => Promise.resolve({ text: texts[n++]! })
+  }
+
+  it("asks again when the reply doesn't parse, keeping every call for the token count", async () => {
+    const got = await askJson(replies('[{"a": "say "no""}]', '[{"a": "ok"}]'), z.array(z.object({ a: z.string() })))
+    expect(got.value).toEqual([{ a: "ok" }])
+    expect(got.calls).toHaveLength(2)
+  })
+
+  it("gives up after the last attempt", async () => {
+    await expect(askJson(replies("no", "no"), z.array(z.string()), 2)).rejects.toThrow("no JSON")
   })
 })
 

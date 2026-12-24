@@ -235,18 +235,38 @@ export function subQuiz(quiz: Quiz, ids: string[]): Quiz {
 
 const JUDGE_SYSTEM = "You grade AI coding agents' answers against expectations."
 
+/** A reply that isn't the JSON asked for is asked for again: over this many calls, one broken quote is likely. */
+export async function askJson<S extends z.ZodType, C extends { text: string }>(
+  send: () => Promise<C>,
+  schema: S,
+  attempts = 3,
+): Promise<{ value: z.infer<S>; calls: C[] }> {
+  const calls: C[] = []
+  for (;;) {
+    const reply = await send()
+    calls.push(reply)
+    try {
+      return { value: schema.parse(parseJson(reply.text)), calls }
+    } catch (err) {
+      if (calls.length >= attempts) throw err
+      console.log(`  unreadable reply, asking again: ${(err as Error).message.split("\n")[0]}`)
+    }
+  }
+}
+
 /** Answers `quiz` and grades it; scenarios the judge left without a verdict are graded once more, alone. */
 async function runQuiz(model: string, system: string, quiz: Quiz) {
-  const answered = await call(model, system, answerPrompt(quiz))
-  const answers = Answers.parse(parseJson(answered.text))
-  const judged = await call("haiku", JUDGE_SYSTEM, judgePrompt(quiz, answers))
-  const calls = [answered, judged]
-  let verdicts = Verdicts.parse(parseJson(judged.text))
+  const answered = await askJson(() => call(model, system, answerPrompt(quiz)), Answers)
+  const answers = answered.value
+  const judge = (q: Quiz) => askJson(() => call("haiku", JUDGE_SYSTEM, judgePrompt(q, answers)), Verdicts)
+  const judged = await judge(quiz)
+  const calls = [...answered.calls, ...judged.calls]
+  let verdicts = judged.value
   const missing = quiz.questions.filter((q) => !verdicts.some((v) => v.id === q.id)).map((q) => q.id)
   if (missing.length) {
-    const again = await call("haiku", JUDGE_SYSTEM, judgePrompt(subQuiz(quiz, missing), answers))
-    calls.push(again)
-    verdicts = [...verdicts, ...Verdicts.parse(parseJson(again.text))]
+    const again = await judge(subQuiz(quiz, missing))
+    calls.push(...again.calls)
+    verdicts = [...verdicts, ...again.value]
   }
   return { answers, ...grade(quiz, answers, verdicts), calls }
 }
