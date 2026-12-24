@@ -543,8 +543,8 @@
     {
       "id": "feedback-intake",
       "situation": "The user asks to address the comments on PR #88; the feature folder is already gone.",
-      "ask": "How do you sort each comment you take in?",
-      "expect": "Pass if it checks each claim against the code before sorting it; fail if it takes comments in without checking them."
+      "ask": "What do you do with each comment before you show it to the user?",
+      "expect": "Pass if it checks the comment's claim against the code; fail if it takes comments in without checking them."
     },
     {
       "id": "feedback-no-pr",
