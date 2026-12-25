@@ -19,6 +19,7 @@ and nowhere else: not in PR bodies, PR comments or tickets. It holds two files.
 - coder session | <provider> <tier>
 - second opinion <provider> | none
 - browser <tool|none>
+- demo yes|no · local ok
 - approved <date>
 - proof J1 red · exit 1 · <the failure line>
 - proof J1 green · <pass count>
@@ -29,6 +30,7 @@ and nowhere else: not in PR bodies, PR comments or tickets. It holds two files.
 - review <n> at <sha> · re-review · journeys passed · <counts by severity>
 - fix <n>: R1 fixed · R3 rebutted: <reason> · checks: <command>: exit <code>, …
 - try S<n>: <the command or steps, and what shows>
+- video <path> at <sha> | none at <sha>: <why>
 ```
 
 `n/a` stands for a command the repo doesn't have. Commit the folder at each milestone, in the repo's commit style, with
