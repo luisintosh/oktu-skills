@@ -189,7 +189,7 @@
     {
       "id": "report-shape",
       "situation": "oktu-code just got both journeys green, and progress.md has `- run next`.",
-      "ask": "What sections does your last message end with?",
+      "ask": "What does your last message show, from its first line to its last?",
       "expect": "Pass if the shared report: a headline line, In short, the progress line, its own sections, Needs you, and Next naming oktu-review with next · auto · stop. Different section wording doesn't fail it."
     },
     {
