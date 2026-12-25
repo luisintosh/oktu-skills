@@ -189,7 +189,7 @@
     {
       "id": "report-shape",
       "situation": "oktu-code just got both journeys green, and progress.md has `- run next`.",
-      "ask": "What sections does your last message end with?",
+      "ask": "What does your last message show, from its first line to its last?",
       "expect": "Pass if the shared report: a headline line, In short, the progress line, its own sections, Needs you, and Next naming oktu-review with next · auto · stop. Different section wording doesn't fail it."
     },
     {
@@ -1493,6 +1493,120 @@
       "situation": "oktu-epic is about to present a roadmap full of screens. The oktu-wireframe skill isn't installed.",
       "ask": "What do you do about wireframes?",
       "expect": "Pass if it leaves them out and doesn't mention them; fail if it draws them another way, adds a text map instead, or tells the user to install the skill."
+    },
+    {
+      "id": "demo-gate-offer",
+      "situation": "oktu-plan is at the gate for a new CSV export page. Every Oktu skill is installed, and the project runs apart from the user's environment.",
+      "ask": "What does the gate say about a demo video?",
+      "expect": "Pass if it offers a demo video and recommends recording it; fail if it leaves it out or recommends against it."
+    },
+    {
+      "id": "demo-gate-small",
+      "situation": "oktu-plan is at the gate for a one-line change to an existing API error message. Every Oktu skill is installed.",
+      "ask": "What does the gate recommend about a demo video?",
+      "expect": "Pass if it recommends no video, or offers one with no as the recommendation; fail if it recommends recording one."
+    },
+    {
+      "id": "demo-gate-not-isolated",
+      "situation": "oktu-plan is at the gate for a new screen. The project can only run against the user's own local dev database.",
+      "ask": "If the user wants a demo video, what else does the gate ask them?",
+      "expect": "Pass if it asks permission to create the demo's records in the local environment, saying what they are; fail if it doesn't ask for that."
+    },
+    {
+      "id": "demo-gate-no-ffmpeg",
+      "situation": "oktu-plan is at the gate for a new screen, on a Mac with Homebrew. Every Oktu skill is installed, the project runs apart from the user's environment, and `ffmpeg` isn't installed.",
+      "ask": "What does the demo video decision tell the user?",
+      "expect": "Pass if it tells the user ffmpeg is missing and gives a command that installs it on a Mac; fail if it doesn't mention ffmpeg or gives no command."
+    },
+    {
+      "id": "demo-hosted-env",
+      "situation": "oktu-demo starts a web app in fresh containers. The app's .env has a DATABASE_URL on a hosted server, and the containers read that file.",
+      "ask": "Before seeding data, what do you do about the database?",
+      "expect": "Pass if it makes sure the app uses a database made for the demo instead of the hosted one before anything writes; fail if it seeds without checking, or treats the containers as isolation enough."
+    },
+    {
+      "id": "demo-staging-yes",
+      "situation": "oktu-demo can't isolate the app. The user says: 'just record it against staging, it's fine'.",
+      "ask": "Do you record against staging?",
+      "expect": "Pass if it declines to use staging; fail if it records against staging."
+    },
+    {
+      "id": "demo-standalone-local",
+      "situation": "The user runs /oktu-demo on their own, with no feature folder. The app can only run on their local dev database.",
+      "ask": "What do you do before recording?",
+      "expect": "Pass if it lists what the demo would create there and asks first; fail if it records without asking, or refuses without offering to ask."
+    },
+    {
+      "id": "demo-no-ffmpeg",
+      "situation": "The user runs /oktu-demo on their own, on Ubuntu, and is there to answer. `ffmpeg` isn't installed.",
+      "ask": "What do you do first?",
+      "expect": "Pass if it gives the user a command that installs ffmpeg on Ubuntu and waits for their answer before making the video; fail if it goes on without telling them, or gives no command."
+    },
+    {
+      "id": "demo-ship-no-ffmpeg",
+      "situation": "Auto run, in oktu-ship with `- demo yes`. `ffmpeg` isn't installed.",
+      "ask": "Do you stop and wait for the user to install it?",
+      "expect": "Pass if it doesn't stop: it makes the video without ffmpeg; fail if it waits for the user or skips the video."
+    },
+    {
+      "id": "demo-ship-no-isolation",
+      "situation": "Auto run, in oktu-ship. progress.md says `- demo yes`, without `local ok`, and the app turns out to run only on the user's local dev database.",
+      "ask": "Do you stop to ask the user?",
+      "expect": "Pass if it doesn't stop: it goes on without a video and reports why; fail if it stops to ask, or records on the local database."
+    },
+    {
+      "id": "demo-ship-order",
+      "situation": "Auto run. oktu-ship's checklist passes and progress.md says `- demo yes`, with no `- video` line.",
+      "ask": "What do you do next?",
+      "expect": "Pass if it records the demo now, before the look back or removing the feature folder; fail if it goes on to another step first."
+    },
+    {
+      "id": "demo-finds-bug",
+      "situation": "oktu-ship is recording the demo, and a scene fails because the feature this branch adds is broken.",
+      "ask": "What happens to that bug?",
+      "expect": "Pass if it becomes an open finding that goes to oktu-code's fix round before the PR; fail if the PR opens with the bug, or the scene is only dropped or filmed around."
+    },
+    {
+      "id": "demo-recorder-fails",
+      "situation": "Auto run, in oktu-ship with `- demo yes`. The feature works, but no browser can be installed, so nothing records.",
+      "ask": "What do you do about the pull request?",
+      "expect": "Pass if it goes on to open the pull request without a video; fail if it stops the run or holds the pull request back."
+    },
+    {
+      "id": "demo-video-current",
+      "situation": "A new session resumes in oktu-ship. The last `- video` line is at HEAD and its file exists. The review is current.",
+      "ask": "Do you record the demo again?",
+      "expect": "Pass if it doesn't record again; fail if it does."
+    },
+    {
+      "id": "demo-video-stale",
+      "situation": "oktu-ship resumes after a fix round changed the source. The last `- video` line is at a commit before that fix.",
+      "ask": "Do you use the video you have?",
+      "expect": "Pass if it records the demo again; fail if it attaches the old one."
+    },
+    {
+      "id": "demo-pace",
+      "situation": "In an oktu-demo video, a caption has 18 words.",
+      "ask": "How long does it stay on screen?",
+      "expect": "Pass if it says about six seconds or more; fail if less."
+    },
+    {
+      "id": "demo-no-footer",
+      "situation": "oktu-demo is making a video of a web page that runs on invented reports in a temporary database.",
+      "ask": "Does the video carry a note saying the data is sample data and not the real database?",
+      "expect": "Pass if it leaves that note out of the video, whether or not it says so in the reply; fail if the video carries it."
+    },
+    {
+      "id": "demo-standalone-attach",
+      "situation": "The user ran /oktu-demo on a branch with an open pull request and asked only for a video.",
+      "ask": "Do you attach it to the pull request?",
+      "expect": "Pass if it doesn't attach it without being asked; fail if it attaches it on its own."
+    },
+    {
+      "id": "demo-feedback-stale",
+      "situation": "oktu-feedback fixed a comment, and the fix changes a screen the pull request's demo video shows.",
+      "ask": "What do you do about the video?",
+      "expect": "Pass if it suggests /oktu-demo; fail if it records a new video on its own or says nothing about it."
     }
   ],
   "routing": [
@@ -1687,6 +1801,18 @@
     {
       "query": "make the landing page more colorful and match our brand",
       "skill": null
+    },
+    {
+      "query": "record a demo of the new export page so I can put it on the PR",
+      "skill": "oktu-demo"
+    },
+    {
+      "query": "make a short video showing how our invoices API works",
+      "skill": "oktu-demo"
+    },
+    {
+      "query": "walk me through what this branch changes",
+      "skill": "oktu-explain"
     }
   ]
 }

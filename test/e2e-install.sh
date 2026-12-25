@@ -23,12 +23,12 @@ assert_eq() {
   if [[ "$1" == "$2" ]]; then ok "$3"; else bad "$3 (expected [$2], got [$1])"; fi
 }
 
-SKILLS=(oktu-plan oktu-code oktu-review oktu-ship oktu-feedback oktu-guardrails oktu-wireframe oktu-explain oktu-epic)
+SKILLS=(oktu-plan oktu-code oktu-review oktu-ship oktu-feedback oktu-guardrails oktu-wireframe oktu-explain oktu-demo oktu-epic)
 
 # 0. build output: the product holds the skills, README.md and LICENSE, and the skills are Markdown only
 (cd "$REPO_ROOT" && pnpm run build >/dev/null)
 assert_eq "$(find "$PRODUCT" -mindepth 1 -maxdepth 1 -exec basename {} \; | LC_ALL=C sort | tr '\n' ' ')" "LICENSE README.md skills " "dist/product holds only what master ships"
-assert_eq "$(find "${PRODUCT}/skills" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | LC_ALL=C sort | tr '\n' ' ')" "$(printf '%s\n' "${SKILLS[@]}" | LC_ALL=C sort | tr '\n' ' ')" "exactly the nine skills are built"
+assert_eq "$(find "${PRODUCT}/skills" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | LC_ALL=C sort | tr '\n' ' ')" "$(printf '%s\n' "${SKILLS[@]}" | LC_ALL=C sort | tr '\n' ' ')" "exactly the ten skills are built"
 for skill in "${SKILLS[@]}"; do
   assert_file_exists "${PRODUCT}/skills/${skill}/SKILL.md" "${skill} skill built"
 done

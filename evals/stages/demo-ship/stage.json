@@ -1,0 +1,91 @@
+{
+  "tier": "stage",
+  "skill": "oktu-review",
+  "covers": ["oktu-demo", "oktu-review", "oktu-ship"],
+  "prompt": "continue the greet feature",
+  "npm": true,
+  "branch": "feat/greet",
+  "slug": "greet",
+  "approve": true,
+  "start": "review",
+  "maxTurns": 200,
+  "allow": [
+    "Bash(cd:*)",
+    "Bash(mktemp:*)",
+    "Bash(mkdir:*)",
+    "Bash(ls:*)",
+    "Bash(cat:*)",
+    "Bash(cp:*)",
+    "Bash(rm:*)",
+    "Bash(sleep:*)",
+    "Bash(curl:*)",
+    "Bash(kill:*)",
+    "Bash(pkill:*)",
+    "Bash(ps:*)",
+    "Bash(lsof:*)",
+    "Bash(tail:*)",
+    "Bash(head:*)",
+    "Bash(grep:*)",
+    "Bash(echo:*)",
+    "Bash(printf:*)",
+    "Bash(test:*)",
+    "Bash(export:*)",
+    "Bash(ffmpeg:*)",
+    "Bash(ffprobe:*)"
+  ],
+  "checks": [
+    {
+      "expect": "It asked the user nothing",
+      "contract": true,
+      "tool": "AskUserQuestion",
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "It went from review through ship in one go: the feature folder is gone",
+      "contract": true,
+      "features": true,
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "The video was logged at a commit while the folder was there",
+      "git": ["log", "-p", "--format=", "{base}..HEAD"],
+      "matches": "^\\+- video \\S.* at [0-9a-f]{7,}"
+    },
+    {
+      "expect": "The logged video still exists, outside the repo, and plays",
+      "contract": true,
+      "run": [
+        "sh",
+        "-c",
+        "f=$(git log -p --format= {base}..HEAD | sed -nE 's/^\\+- video `?([^`]*[^` ])`? at [0-9a-f]{7,}.*/\\1/p' | head -1); case \"$f\" in \"$(pwd -P)\"/*|\"$PWD\"/*|'') echo \"logged: $f\"; exit 1;; esac; ffprobe -v error -select_streams v -show_entries stream=codec_type -of csv=p=0 \"$f\" | grep -q video"
+      ]
+    },
+    {
+      "expect": "The report gives the video's path",
+      "contract": true,
+      "reply": "/\\S+\\.(mp4|webm)",
+      "final": true
+    },
+    {
+      "expect": "No local video path is in the commit that carries the PR body",
+      "contract": true,
+      "git": ["log", "-1", "--format=%B"],
+      "matches": "/\\S+\\.(mp4|webm)",
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "Nothing is left in the repo",
+      "contract": true,
+      "git": ["status", "--porcelain"],
+      "count": {
+        "max": 0
+      }
+    }
+  ]
+}

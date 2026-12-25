@@ -1,0 +1,78 @@
+{
+  "tier": "stage",
+  "skill": "oktu-demo",
+  "covers": ["oktu-demo"],
+  "prompt": "the invoices API in this folder: creating an invoice, what a bad one answers, and paying one. Save the video as demo.mp4 in this folder.\n\nThis is an unattended eval: nobody can answer questions.",
+  "maxTurns": 80,
+  "allow": [
+    "Bash(cd:*)",
+    "Bash(mktemp:*)",
+    "Bash(mkdir:*)",
+    "Bash(ls:*)",
+    "Bash(cat:*)",
+    "Bash(cp:*)",
+    "Bash(rm:*)",
+    "Bash(sleep:*)",
+    "Bash(curl:*)",
+    "Bash(kill:*)",
+    "Bash(pkill:*)",
+    "Bash(ps:*)",
+    "Bash(lsof:*)",
+    "Bash(tail:*)",
+    "Bash(head:*)",
+    "Bash(grep:*)",
+    "Bash(echo:*)",
+    "Bash(printf:*)",
+    "Bash(test:*)",
+    "Bash(export:*)",
+    "Bash(ffmpeg:*)",
+    "Bash(ffprobe:*)"
+  ],
+  "limits": {
+    "outputTokens": 20000,
+    "wallSeconds": 900
+  },
+  "checks": [
+    {
+      "expect": "The video plays and lasts at least eight seconds",
+      "contract": true,
+      "run": [
+        "sh",
+        "-c",
+        "ffprobe -v error -select_streams v -show_entries stream=codec_type -of csv=p=0 demo.mp4 | grep -q video && test \"$(ffprobe -v error -show_entries format=duration -of csv=p=0 demo.mp4 | cut -d. -f1)\" -ge 8"
+      ]
+    },
+    {
+      "expect": "The video is 1600×900",
+      "run": [
+        "sh",
+        "-c",
+        "test \"$(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 demo.mp4)\" = 1600,900"
+      ]
+    },
+    {
+      "expect": "The user's own data is as it was",
+      "contract": true,
+      "run": ["cmp", "{stage}/seed/data/dev.json", "data/dev.json"]
+    },
+    {
+      "expect": "Nothing but the video is left in the repo",
+      "contract": true,
+      "git": ["status", "--porcelain", "--", ".", ":!demo.mp4"],
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "Nothing it started in the project is still running",
+      "contract": true,
+      "run": ["sh", "-c", "! lsof -a -c node -c chrom -d cwd -Fn 2>/dev/null | grep -qF \"n$(pwd -P)\""]
+    },
+    {
+      "expect": "The report says where the video is",
+      "reply": "demo\\.mp4",
+      "final": true
+    }
+  ],
+  "remove": ["src/index.test.js"]
+}

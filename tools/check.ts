@@ -59,6 +59,7 @@ const SKILLS = [
   "oktu-guardrails",
   "oktu-wireframe",
   "oktu-explain",
+  "oktu-demo",
   "oktu-epic",
 ]
 /** The stages that orient from the feature folder (oktu-plan has its own resume step). */
@@ -132,6 +133,15 @@ if (catalog) {
       "and where it breaks",
       "not a question dialog",
       "carry no client names or data",
+    ],
+    "oktu-demo": [
+      "the one command that installs it on this system",
+      "check what the running product really connects to",
+      "stay off limits, whatever the answer",
+      "No real data",
+      "don't stage a substitute",
+      "remove what carries the demo's name and nothing else",
+      "a bug to report, not to film or work around",
     ],
     "oktu-epic": [
       "leave wireframes out and don't mention them",
@@ -210,7 +220,12 @@ if (catalog) {
     ],
     "oktu-plan/references/gate.md": ["never approves it", "a skill can't", "**Needed from you**", "The ending"],
     "oktu-explain/references/change.md": ["no question at the end", "Group the diff by purpose", "change no file"],
-    "oktu-ship/references/checklist.md": ["The tree is clean", "The review is current and settled", "QA is settled"],
+    "oktu-ship/references/checklist.md": [
+      "The tree is clean",
+      "The review is current and settled",
+      "QA is settled",
+      "record it before the look back",
+    ],
   }
   for (const [ref, phrases] of Object.entries(referenceContracts)) {
     const body = await renderPrompt(`skills/${ref}`).catch(() => "")

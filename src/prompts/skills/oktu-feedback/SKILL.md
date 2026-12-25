@@ -39,9 +39,9 @@ and its answers in replies; nothing else records it.
    `references/file.md` in oktu-guardrails, next to this skill), and commit it with the fixes. No such file → name the
    tool in your report instead.
 6. **Close.** Push when there's a remote. With a PR, reply in each thread taken in, and leave resolving threads to the
-   reviewer. Edit the PR description only where a fix made it untrue. A ticket the user approved at step 3 is filed and
-   gets a line under the description's `## Follow-ups`, when it has one; a follow-up found since goes in your report,
-   not filed.
+   reviewer. Edit the PR description only where a fix made it untrue. A fix outdates its demo video → suggest
+   `/oktu-demo`. A ticket the user approved at step 3 is filed and gets a line under the description's `## Follow-ups`,
+   when it has one; a follow-up found since goes in your report, not filed.
 
 ## Replies
 

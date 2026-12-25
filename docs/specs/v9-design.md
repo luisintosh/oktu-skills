@@ -221,6 +221,39 @@ chat. The user works across many clients' domains and kept having the same long 
   conclusion, `file:line`, and reasons marked as guesses. One small, unblinded comparison, so judge it again in use.
 - **Evals.** Two stage evals (`explain-topic`, `explain-change`), a check in `auto-run`, and quiz scenarios.
 
+## oktu-demo
+
+A tenth skill, a step inside oktu-ship and usable on its own: it records a short video of finished work, so the user and
+the reviewers see a feature working without checking out the branch. Designed on 2026-12-24.
+
+- **A step, not a stage.** The gate offers it for a change that shows in a UI, an API or a CLI, recommending it only for
+  a new screen or flow, and logs `- demo yes|no`. oktu-ship records once its checklist passes, before the look back, and
+  logs `- video <path> at <sha>`, current by the same rule as a review. Orient's table doesn't change.
+- **Isolated, and checked.** A fresh container still reads the project's env file, so the skill looks at what the
+  running product connects to before anything writes. Nothing isolated → the user's local environment only with their
+  yes, given at the gate in a feature's run. Shared, staging and production environments never.
+- **It never holds the pull request back.** A bug it finds is a review finding for oktu-code. Any other failure is a
+  line under Needs you and in the description.
+- **Not evidence.** The session that wrote the code records it, so it replaces no journey and no outside check.
+- **No bundled script.** The agent writes one for each demo and throws it away. Playwright is the one tool named; work
+  without a screen is shown on a drawn terminal, from exactly the commands that ran and what they printed.
+- **Assembled, not recorded live.** The first version recorded every reading pause in real time and saw its flaws only
+  in the finished take, so most runs recorded two or three. Now the scenes run once without pauses and are checked on
+  stills, and the reading time is added when `ffmpeg` joins clips and stills. Captions sit beside the action, where the
+  cards they replace covered it, and are the only text added: a note on sample data tells the viewer nothing.
+- **ffmpeg is suggested, not required.** Without it a video is recorded live: 115 to 207 s over four runs against 50 to
+  127 s, just as clear but a larger file. So the gate, or the skill called on its own, gives the user the command that
+  installs it on their system; a run past the gate goes on without it. The skill installs nothing itself.
+- **MP4.** The same 55-second recording was 17.9 MB as WebM and 3.0 MB as MP4, and GitHub takes 10 MB on a free plan.
+- **What it adds, measured.** The first version took 124 to 428 s a video on Sonnet, against 49 to 73 s with no skill,
+  and its videos were harder to follow. This one takes 50 to 127 s over fifteen runs. What it keeps over no skill: the
+  handoff (the gate's choice, bugs sent back, a video that never blocks), the isolation rules, the size and the reading
+  pace. The no-skill videos were already clear, and in one of the three API runs the terminal drew `curl` commands that
+  were never sent.
+- **Evals.** `demo-web`, `demo-api`, and `demo-ship` for the handoff from review to a finished branch; the quiz covers
+  the gate, isolation, hosted databases, bugs and failed recordings. Uploading to a pull request, Windows, Linux and
+  phone simulators are untested.
+
 ## Why
 
 v8 runs a feature through one commander skill (`solo-task`) that briefs a separate coder shadow on its own model, keeps

@@ -2,8 +2,8 @@
 
 **A toolset for developers who ship with AI agents.** Describe a feature, approve one plan, and get back a reviewed,
 tested, documented pull request, the way a careful team would work, on [Claude Code](https://code.claude.com),
-[Codex](https://developers.openai.com/codex) or [Cursor](https://cursor.com). It starts with nine skills, each owning
-one job: use one when you need it, or let them hand off to each other and run the whole workflow.
+[Codex](https://developers.openai.com/codex) or [Cursor](https://cursor.com). It starts with ten skills, each owning one
+job: use one when you need it, or let them hand off to each other and run the whole workflow.
 
 [![Claude Code](https://img.shields.io/badge/Claude_Code-supported-d97757)](https://code.claude.com)
 [![Codex](https://img.shields.io/badge/Codex-supported-10a37f)](https://developers.openai.com/codex)
@@ -52,7 +52,8 @@ how it ends, and whether it runs on its own (**auto**) or stops after each stage
 itself, logs each choice and shows them with a draft PR. It stops only when a scenario can't hold or the scope has to
 change, before anything irreversible or outside the repo you didn't approve, over a test it believes is wrong, or when
 its budget is spent. Once the PR is up, `oktu-ship`'s report explains the change to you: what's different, the ideas in
-it, why it's built that way and what could break.
+it, why it's built that way and what could break. If you said yes at the gate, `oktu-demo` also records a short video of
+the feature working, attached to the PR.
 
 | Skill             | Use it when you…                                    | It leaves                                                 |
 | ----------------- | --------------------------------------------------- | --------------------------------------------------------- |
@@ -64,6 +65,7 @@ it, why it's built that way and what could break.
 | `oktu-guardrails` | ask about linters, tests, CI or AI-tool rules       | a few guardrails, picked by you, in `docs/GUARDRAILS.md`  |
 | `oktu-wireframe`  | want to see a screen or a flow before building it   | gray wireframes to compare, on one page in your browser   |
 | `oktu-explain`    | want to understand a domain, a codebase or a change | a guided explanation in the chat; no files                |
+| `oktu-demo`       | want to show finished work: a page, an API, a CLI   | a short video, recorded on sample data in isolation       |
 | `oktu-epic`       | plan an epic or roadmap, or change its direction    | an epic with one ready-to-assign ticket per feature       |
 
 ### The feature folder
@@ -110,7 +112,7 @@ new code first and tightens step by step, and records everything in `docs/GUARDR
 ```mermaid
 flowchart LR
   src["catalog.yaml + prompts<br/>one source"] --> build["build"]
-  build --> skills["9 skills, Markdown only<br/>npx skills add"]
+  build --> skills["10 skills, Markdown only<br/>npx skills add"]
   evals["prompt quiz + stage evals"] -.->|every prompt change| src
 ```
 
@@ -154,4 +156,6 @@ before upgrading, or copy its `spec.md` into `.oktu/tasks/<slug>/plan.md` and st
 
 **Requirements:** Git and one coding tool you're logged in to. Optional: a browser tool for UI checks, such as your
 coding tool's built-in browser, Chrome DevTools MCP or [agent-browser](https://github.com/vercel-labs/agent-browser);
-[rtk](https://github.com/rtk-ai/rtk) for quieter command output.
+[rtk](https://github.com/rtk-ai/rtk) for quieter command output. `oktu-demo` records with
+[Playwright](https://playwright.dev), which it installs in a temporary folder outside your repo when needed, and is
+quicker and makes smaller files when [ffmpeg](https://ffmpeg.org) is installed.

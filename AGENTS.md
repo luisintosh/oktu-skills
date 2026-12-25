@@ -5,10 +5,10 @@ file. Keep it under about 100 lines: link CONTRIBUTING.md or the README instead 
 
 ## What this is
 
-Oktu ships no runtime app and no script. It ships nine Markdown skills that `npx skills add luisintosh/oktu-skills`
+Oktu ships no runtime app and no script. It ships ten Markdown skills that `npx skills add luisintosh/oktu-skills`
 installs into a _consuming_ repo or `$HOME`: `oktu-plan`, `oktu-code`, `oktu-review`, `oktu-ship`, `oktu-feedback`,
-`oktu-guardrails`, `oktu-wireframe`, `oktu-explain` and `oktu-epic`. Each owns one stage of a feature's workflow, runs
-on its own, and hands off to the next. Nothing here runs against this repo's own code. The design is in
+`oktu-guardrails`, `oktu-wireframe`, `oktu-explain`, `oktu-demo` and `oktu-epic`. Each owns one stage of a feature's
+workflow, runs on its own, and hands off to the next. Nothing here runs against this repo's own code. The design is in
 [docs/specs/v9-design.md](docs/specs/v9-design.md).
 
 One branch, `master`: branch from it and PR into it. `skills/` at the root is what `npx skills add` installs, and only
