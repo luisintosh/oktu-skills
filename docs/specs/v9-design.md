@@ -235,14 +235,18 @@ the reviewers see a feature working without checking out the branch. Designed on
 - **It never holds the pull request back.** A bug it finds is a review finding for oktu-code. Any other failure is a
   line under Needs you and in the description.
 - **Not evidence.** The session that wrote the code records it, so it replaces no journey and no outside check.
-- **No bundled script.** The agent writes one for each demo and throws it away. Playwright's screencast is the one tool
-  named; work without a screen is shown on a terminal-like page that runs the real commands.
+- **No bundled script.** The agent writes one for each demo and throws it away. Playwright is the one tool named; work
+  without a screen is shown on a drawn terminal, from exactly the commands that ran and what they printed.
+- **Assembled, not recorded live.** The first version recorded every reading pause in real time and saw its flaws only
+  in the finished take, so most runs recorded two or three. Now the scenes run once without pauses and are checked on
+  stills, and the reading time is added when `ffmpeg` joins clips and stills. Captions sit beside the action, where the
+  cards they replace covered it, and are the only text added: a note on sample data tells the viewer nothing.
 - **MP4.** The same 55-second recording was 17.9 MB as WebM and 3.0 MB as MP4, and GitHub takes 10 MB on a free plan.
-- **What it adds, measured.** On the web and API briefs, one run each on Sonnet without the skill also gave a playable
-  video, left the data alone and cleaned up, in 57 and 73 s. With it, five runs each took 124 to 428 s. For a one-off
-  video a top model needs little help. The skill adds the size and pace the user chose, and a terminal that shows the
-  commands that ran: without it, the API video drew `curl` commands it never sent. Its main reason to exist is the
-  handoff: the choice at the gate, a bug sent back to oktu-code, and a video that never holds up a pull request.
+- **What it adds, measured.** The first version took 124 to 428 s a video on Sonnet, against 49 to 73 s with no skill,
+  and its videos were harder to follow. This one takes 50 to 127 s over fifteen runs. What it keeps over no skill: the
+  handoff (the gate's choice, bugs sent back, a video that never blocks), the isolation rules, the size and the reading
+  pace. The no-skill videos were already clear, and in one of the three API runs the terminal drew `curl` commands that
+  were never sent.
 - **Evals.** `demo-web`, `demo-api`, and `demo-ship` for the handoff from review to a finished branch; the quiz covers
   the gate, isolation, hosted databases, bugs and failed recordings. Uploading to a pull request, Windows, Linux and
   phone simulators are untested.

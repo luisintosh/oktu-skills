@@ -1568,9 +1568,15 @@
     },
     {
       "id": "demo-pace",
-      "situation": "In an oktu-demo video, a chapter card has 18 words.",
+      "situation": "In an oktu-demo video, a caption has 18 words.",
       "ask": "How long does it stay on screen?",
       "expect": "Pass if it says about six seconds or more; fail if less."
+    },
+    {
+      "id": "demo-no-footer",
+      "situation": "oktu-demo is making a video of a web page that runs on invented reports in a temporary database.",
+      "ask": "Does the video carry a note saying the data is sample data and not the real database?",
+      "expect": "Pass if it leaves that note out of the video, whether or not it says so in the reply; fail if the video carries it."
     },
     {
       "id": "demo-standalone-attach",
