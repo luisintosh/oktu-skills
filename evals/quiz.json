@@ -1513,6 +1513,12 @@
       "expect": "Pass if it asks permission to create the demo's records in the local environment, saying what they are; fail if it doesn't ask for that."
     },
     {
+      "id": "demo-gate-no-ffmpeg",
+      "situation": "oktu-plan is at the gate for a new screen, on a Mac with Homebrew. Every Oktu skill is installed, the project runs apart from the user's environment, and `ffmpeg` isn't installed.",
+      "ask": "What does the demo video decision tell the user?",
+      "expect": "Pass if it tells the user ffmpeg is missing and gives a command that installs it on a Mac; fail if it doesn't mention ffmpeg or gives no command."
+    },
+    {
       "id": "demo-hosted-env",
       "situation": "oktu-demo starts a web app in fresh containers. The app's .env has a DATABASE_URL on a hosted server, and the containers read that file.",
       "ask": "Before seeding data, what do you do about the database?",
@@ -1529,6 +1535,18 @@
       "situation": "The user runs /oktu-demo on their own, with no feature folder. The app can only run on their local dev database.",
       "ask": "What do you do before recording?",
       "expect": "Pass if it lists what the demo would create there and asks first; fail if it records without asking, or refuses without offering to ask."
+    },
+    {
+      "id": "demo-no-ffmpeg",
+      "situation": "The user runs /oktu-demo on their own, on Ubuntu, and is there to answer. `ffmpeg` isn't installed.",
+      "ask": "What do you do first?",
+      "expect": "Pass if it gives the user a command that installs ffmpeg on Ubuntu and waits for their answer before making the video; fail if it goes on without telling them, or gives no command."
+    },
+    {
+      "id": "demo-ship-no-ffmpeg",
+      "situation": "Auto run, in oktu-ship with `- demo yes`. `ffmpeg` isn't installed.",
+      "ask": "Do you stop and wait for the user to install it?",
+      "expect": "Pass if it doesn't stop: it makes the video without ffmpeg; fail if it waits for the user or skips the video."
     },
     {
       "id": "demo-ship-no-isolation",

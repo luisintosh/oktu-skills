@@ -157,4 +157,5 @@ before upgrading, or copy its `spec.md` into `.oktu/tasks/<slug>/plan.md` and st
 **Requirements:** Git and one coding tool you're logged in to. Optional: a browser tool for UI checks, such as your
 coding tool's built-in browser, Chrome DevTools MCP or [agent-browser](https://github.com/vercel-labs/agent-browser);
 [rtk](https://github.com/rtk-ai/rtk) for quieter command output. `oktu-demo` records with
-[Playwright](https://playwright.dev), which it installs in a temporary folder outside your repo when needed.
+[Playwright](https://playwright.dev), which it installs in a temporary folder outside your repo when needed, and is
+quicker and makes smaller files when [ffmpeg](https://ffmpeg.org) is installed.

@@ -135,6 +135,7 @@ if (catalog) {
       "carry no client names or data",
     ],
     "oktu-demo": [
+      "the one command that installs it on this system",
       "check what the running product really connects to",
       "stay off limits, whatever the answer",
       "No real data",

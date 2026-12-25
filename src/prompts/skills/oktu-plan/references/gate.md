@@ -29,7 +29,9 @@ otherwise:
   9. Only when the change shows in a UI, an API or a CLI and oktu-demo sits next to this skill: a demo video, recorded
      before the pull request and attached to it, or left on this machine when there's none. Recommend it for a new
      screen or flow, else recommend no. When the project can't run apart from the user's own environment, list what the
-     demo would create there and ask for that too (`local ok`); a no to that means no video.
+     demo would create there and ask for that too (`local ok`); a no to that means no video. No `ffmpeg` on this machine
+     → say the video is quicker to make and a smaller file with it, and give the one command that installs it on this
+     system, to run before the demo is recorded.
 - **Below them**, one line each: the approach and the rejected alternatives, the journeys (id, scenarios, test path),
   what the plan review changed and what it left, or why it was skipped.
 

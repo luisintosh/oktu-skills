@@ -241,6 +241,9 @@ the reviewers see a feature working without checking out the branch. Designed on
   in the finished take, so most runs recorded two or three. Now the scenes run once without pauses and are checked on
   stills, and the reading time is added when `ffmpeg` joins clips and stills. Captions sit beside the action, where the
   cards they replace covered it, and are the only text added: a note on sample data tells the viewer nothing.
+- **ffmpeg is suggested, not required.** Without it a video is recorded live: 115 to 207 s over four runs against 50 to
+  127 s, just as clear but a larger file. So the gate, or the skill called on its own, gives the user the command that
+  installs it on their system; a run past the gate goes on without it. The skill installs nothing itself.
 - **MP4.** The same 55-second recording was 17.9 MB as WebM and 3.0 MB as MP4, and GitHub takes 10 MB on a free plan.
 - **What it adds, measured.** The first version took 124 to 428 s a video on Sonnet, against 49 to 73 s with no skill,
   and its videos were harder to follow. This one takes 50 to 127 s over fifteen runs. What it keeps over no skill: the

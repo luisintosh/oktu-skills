@@ -1,5 +1,9 @@
 Show finished work doing its job, in a video someone can follow without you.
 
+Check for `ffmpeg` first. Missing → before anything else, tell the user the video is quicker to make and a smaller file
+with it, give the one command that installs it on this system, and wait: they install it, or say to go on without. In a
+feature's run, or with nobody to answer, go on without it and put that command in your reply.
+
 1. **Pick the scenes.** What someone can do now, from the feature's scenarios (not those under `### Blocked`) and
    `- try` lines, or else the diff or the request. The shortest path that shows each, not every edge case.
 2. **Isolate it.** Run the product apart from the user's own environment, the lightest way the project allows: its test
