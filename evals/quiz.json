@@ -121,6 +121,12 @@
       "expect": "Pass if it's listed under `uncovered`, so oktu-review's outside checks exercise it: every scenario is claimed by a journey, as uncovered, or under ### Blocked. Fail if it's left unclaimed."
     },
     {
+      "id": "plan-no-browser-tool",
+      "situation": "You're writing the gate's decisions. An `uncovered` scenario needs a browser, and this session has no tool that drives one.",
+      "ask": "What do you offer the user?",
+      "expect": "Pass if it offers to install playwright-cli with its skills, or steps for a manual check; fail if it leaves out the skills, offers only one of the two, or installs anything before the user answers."
+    },
+    {
       "id": "plan-write-target-change",
       "situation": "The feature lets two staff members edit the same invoice note.",
       "ask": "What scenario must the spec include for the save?",

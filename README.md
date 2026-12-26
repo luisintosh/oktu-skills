@@ -155,7 +155,15 @@ Add `-g` to the `npx` commands, and use `~/.claude/agents` and friends, if you i
 before upgrading, or copy its `spec.md` into `.oktu/tasks/<slug>/plan.md` and start again at `/oktu-plan`.
 
 **Requirements:** Git and one coding tool you're logged in to. Optional: a browser tool for UI checks, such as your
-coding tool's built-in browser, Chrome DevTools MCP or [agent-browser](https://github.com/vercel-labs/agent-browser);
+coding tool's built-in browser, Chrome DevTools MCP or [playwright-cli](https://github.com/microsoft/playwright-cli);
 [rtk](https://github.com/rtk-ai/rtk) for quieter command output. `oktu-demo` records with
 [Playwright](https://playwright.dev), which it installs in a temporary folder outside your repo when needed, and is
 quicker and makes smaller files when [ffmpeg](https://ffmpeg.org) is installed.
+
+To use playwright-cli, install its skills too, so your coding tool knows its commands:
+
+```bash
+npm install -g @playwright/cli@latest
+playwright-cli install --skills --global          # Claude Code
+playwright-cli install --skills=agents --global   # Codex, Cursor and others
+```
