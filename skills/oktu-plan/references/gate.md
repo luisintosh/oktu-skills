@@ -57,5 +57,6 @@ Delete the `## QA` rows of the scenarios it changed or settled, so they're check
 ## Browser
 
 Check which tools this session has to drive one: a built-in browser, an MCP server, or a skill or CLI. One → name it in
-the decision. Several → ask which. None → offer to install one (agent-browser, say) or steps for a manual check. Log the
-answer as `- browser <tool|none>`.
+the decision. Several → ask which. None → offer to install playwright-cli with its skills
+(`npm install -g @playwright/cli@latest`, then `playwright-cli install --skills --global`, with `--skills=agents`
+outside Claude Code) or steps for a manual check. Log the answer as `- browser <tool|none>`.
