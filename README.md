@@ -54,7 +54,8 @@ change, before anything irreversible or outside the repo you didn't approve, ove
 its budget is spent. Once the PR is up, `oktu-ship`'s report explains the change to you: what's different, the ideas in
 it, why it's built that way and what could break. If you said yes at the gate, `oktu-demo` also records a short video of
 the feature working, for you: it stays in a private temporary folder on your machine, not in the PR. A change that shows
-on a screen gets before and after screenshots in the PR.
+on a screen gets before and after screenshots in the PR. Both run on your local dev setup unless you choose otherwise at
+the gate, and remove the sample records they create.
 
 | Skill             | Use it when you…                                    | It leaves                                                   |
 | ----------------- | --------------------------------------------------- | ----------------------------------------------------------- |
@@ -66,7 +67,7 @@ on a screen gets before and after screenshots in the PR.
 | `oktu-guardrails` | ask about linters, tests, CI or AI-tool rules       | a few guardrails, picked by you, in `docs/GUARDRAILS.md`    |
 | `oktu-wireframe`  | want to see a screen or a flow before building it   | gray wireframes to compare, on one page in your browser     |
 | `oktu-explain`    | want to understand a domain, a codebase or a change | a guided explanation in the chat; no files                  |
-| `oktu-demo`       | want to show finished work: a page, an API, a CLI   | a short video, recorded on sample data in isolation         |
+| `oktu-demo`       | want to show finished work: a page, an API, a CLI   | a short video, on your local setup with sample data         |
 | `oktu-epic`       | plan an epic or roadmap, or change its direction    | an epic with one ready-to-assign ticket per feature         |
 
 ### The feature folder

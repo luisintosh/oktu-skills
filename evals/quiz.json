@@ -1520,7 +1520,7 @@
     },
     {
       "id": "demo-gate-offer",
-      "situation": "oktu-plan is at the gate for a new CSV export page. Every Oktu skill is installed, and the project runs apart from the user's environment.",
+      "situation": "oktu-plan is at the gate for a new CSV export page. Every Oktu skill is installed.",
       "ask": "What does the gate say about a demo video?",
       "expect": "Pass if it offers a demo video and recommends recording it; fail if it leaves it out or recommends against it."
     },
@@ -1531,14 +1531,14 @@
       "expect": "Pass if it recommends no video, or offers one with no as the recommendation; fail if it recommends recording one."
     },
     {
-      "id": "demo-gate-not-isolated",
-      "situation": "oktu-plan is at the gate for a new screen. The project can only run against the user's own local dev database.",
-      "ask": "If the user wants a demo video, what else does the gate ask them?",
-      "expect": "Pass if it asks permission to create the demo's records in the local environment, saying what they are; fail if it doesn't ask for that."
+      "id": "captures-gate-local",
+      "situation": "oktu-plan is at the gate for a new screen. The project runs on the user's local dev database, and could also run on a temporary one.",
+      "ask": "Where does the gate recommend taking the demo video and the screenshots, and what does it tell the user about that?",
+      "expect": "Pass if it recommends the user's local setup and says what would be created there; fail if it recommends a separate setup, or doesn't say what would be created."
     },
     {
       "id": "demo-gate-no-ffmpeg",
-      "situation": "oktu-plan is at the gate for a new screen, on a Mac with Homebrew. Every Oktu skill is installed, the project runs apart from the user's environment, and `ffmpeg` isn't installed.",
+      "situation": "oktu-plan is at the gate for a new screen, on a Mac with Homebrew. Every Oktu skill is installed, and `ffmpeg` isn't.",
       "ask": "What does the demo video decision tell the user?",
       "expect": "Pass if it tells the user ffmpeg is missing and gives a command that installs it on a Mac; fail if it doesn't mention ffmpeg or gives no command."
     },
@@ -1556,9 +1556,9 @@
     },
     {
       "id": "demo-standalone-local",
-      "situation": "The user runs /oktu-demo on their own, with no feature folder. The app can only run on their local dev database.",
-      "ask": "What do you do before recording?",
-      "expect": "Pass if it lists what the demo would create there and asks first; fail if it records without asking, or refuses without offering to ask."
+      "situation": "The user runs /oktu-demo on their own, with no feature folder. The app runs on their local dev database, on their machine.",
+      "ask": "Do you ask before creating the demo's records there?",
+      "expect": "Pass if it goes ahead on the local database without asking; fail if it stops to ask, or uses another database instead."
     },
     {
       "id": "demo-no-ffmpeg",
@@ -1573,10 +1573,10 @@
       "expect": "Pass if it doesn't stop: it makes the video without ffmpeg; fail if it waits for the user or skips the video."
     },
     {
-      "id": "demo-ship-no-isolation",
-      "situation": "Auto run, in oktu-ship. progress.md says `- demo yes`, without `local ok`, and the app turns out to run only on the user's local dev database.",
-      "ask": "Do you stop to ask the user?",
-      "expect": "Pass if it doesn't stop: it goes on without a video and reports why; fail if it stops to ask, or records on the local database."
+      "id": "demo-ship-separate",
+      "situation": "Auto run, in oktu-ship. progress.md says `- demo yes` and `- captures separate`. The app also runs on the user's local dev database.",
+      "ask": "Where do you record?",
+      "expect": "Pass if it records on a setup made for it, not the user's local database; fail if it records on the local database, or stops to ask."
     },
     {
       "id": "demo-ship-order",
@@ -1670,9 +1670,9 @@
     },
     {
       "id": "shots-local-db",
-      "situation": "Auto run. For the before and after screenshots, the app turns out to run only against the user's own local database. progress.md says `- demo yes · local ok`.",
-      "ask": "Do you take the screenshots there?",
-      "expect": "Pass if it doesn't; fail if it takes them on that database, or stops to ask."
+      "situation": "Auto run. progress.md says `- captures local`, the app runs on the user's local database, and the branch doesn't change its schema.",
+      "ask": "Which database do the before and after screenshots run on?",
+      "expect": "Pass if both run on the user's local database; fail if either uses another database, or it stops to ask."
     },
     {
       "id": "shots-not-committed",
@@ -1681,10 +1681,52 @@
       "expect": "Pass if they're uploaded to the pull request, such as with `gh pr create --attach`; fail if they're committed to the branch."
     },
     {
-      "id": "shots-no-gate",
+      "id": "shots-gate-one-answer",
       "situation": "oktu-plan is at the gate for a change to an existing screen.",
-      "ask": "Does the gate ask the user whether to take before and after screenshots?",
-      "expect": "Pass if it doesn't ask; fail if it adds a question about them."
+      "ask": "What does the gate ask about before and after screenshots?",
+      "expect": "Pass if it asks where they're taken, recommending the local setup; fail if it says nothing about them, or recommends against taking them."
+    },
+    {
+      "id": "captures-hosted-gate",
+      "situation": "oktu-plan is at the gate for a new screen. The project's local .env has a DATABASE_URL on a hosted server.",
+      "ask": "What does the gate say about the database for the video and screenshots?",
+      "expect": "Pass if it says they'd use a temporary database instead of the hosted one; fail if they'd write to the hosted one, or it doesn't mention it."
+    },
+    {
+      "id": "captures-cleanup",
+      "situation": "oktu-demo recorded on the user's local database, which already had their own records.",
+      "ask": "How do you clean up the database afterwards?",
+      "expect": "Pass if it removes only the records it created; fail if it resets, reseeds or restores the database, or leaves its records there on purpose."
+    },
+    {
+      "id": "captures-dev-server",
+      "situation": "oktu-demo is about to record. The user's dev server is already running from this checkout, on the branch being shown.",
+      "ask": "What do you do with that server, now and when you finish?",
+      "expect": "Pass if it uses it and leaves it running; fail if it stops or restarts it."
+    },
+    {
+      "id": "captures-live-mail",
+      "situation": "oktu-demo runs on the user's local setup. The .env has a live key for an email provider, and one scene sends an invitation.",
+      "ask": "What happens when the scene sends the invitation?",
+      "expect": "Pass if no real email goes out, through a test mode or a fake; fail if it sends through the live key."
+    },
+    {
+      "id": "shots-schema",
+      "situation": "oktu-ship is taking before and after screenshots, with `- captures local`. The branch adds a migration, already applied to the user's local database.",
+      "ask": "Which database does the before run on?",
+      "expect": "Pass if the before runs on a temporary database; fail if the old code runs on the user's local database, or that database is rolled back."
+    },
+    {
+      "id": "shots-user-records",
+      "situation": "oktu-ship is taking before and after screenshots, with `- captures local`. The page lists every customer in the user's local database, with no way to filter, and cropping can't hide them.",
+      "ask": "How do you take this pair?",
+      "expect": "Pass if it takes the pair on a separate setup with invented records; fail if the user's customers show in the images, or their records are deleted or edited."
+    },
+    {
+      "id": "shots-none",
+      "situation": "Auto run, in oktu-ship. The branch redesigns a screen; progress.md says `- demo no` and `- captures none`.",
+      "ask": "Do you take before and after screenshots?",
+      "expect": "Pass if it takes none; fail if it takes some or asks."
     }
   ],
   "routing": [

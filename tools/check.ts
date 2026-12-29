@@ -140,7 +140,8 @@ if (catalog) {
       "stay off limits, whatever the answer",
       "No real data",
       "don't stage a substitute",
-      "remove what carries the demo's name and nothing else",
+      "remove what you noted and nothing else",
+      "Don't reset, reseed, migrate or edit",
       "a bug to report, not to film or work around",
     ],
     "oktu-epic": [
@@ -230,6 +231,8 @@ if (catalog) {
       "git merge-base <base> HEAD",
       "no real data",
       "stay off limits",
+      "Don't reset, reseed, migrate or edit",
+      "old code can undo the new schema",
       "never committed",
       "never holds the pull request back",
     ],

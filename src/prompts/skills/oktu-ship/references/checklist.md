@@ -25,7 +25,7 @@ if it names one, still exists.
   asking. The next ship records again. A bug that was there before is a `Pre-existing:` minor, and its scene is left
   out.
 - **A scenario that can't hold as written** → a `fail (spec)` row in `## QA`; oktu-plan reopens the gate.
-- **No video for any other reason** (oktu-demo isn't installed, nothing isolated to run it in, the recording failed) →
-  log `- video none at <sha>: <why>`, put it under Needs you and go on.
+- **No video for any other reason** (oktu-demo isn't installed, nowhere it may run, the recording failed) → log
+  `- video none at <sha>: <why>`, put it under Needs you and go on.
 
 Commit `progress.md` each time, so the tree is clean again.

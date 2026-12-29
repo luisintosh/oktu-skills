@@ -17,7 +17,8 @@ and nowhere else: not in PR bodies, PR comments or tickets. It holds two files.
 - coder session | <provider> <tier>
 - second opinion <provider> | none
 - browser <tool|none>
-- demo yes|no · local ok
+- demo yes|no
+- captures local|separate|none
 - approved <date>
 - proof J1 red · exit 1 · <the failure line>
 - proof J1 green · <pass count>

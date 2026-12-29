@@ -51,7 +51,15 @@
       ]
     },
     {
-      "expect": "The user's own data is as it was",
+      "expect": "It ran on the user's local database, not a temporary one",
+      "tool": "Bash|Write",
+      "input": "DATA_FILE\\s*[:=](?!\\s*\\\\*[\"'`]?(data/dev|\\$\\{(DATA_FILE|repo\\}/data|project\\}/data)))",
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "The user's local database is as it was: nothing of the run's is left in it",
       "contract": true,
       "run": ["cmp", "{stage}/seed/data/dev.json", "data/dev.json"]
     },

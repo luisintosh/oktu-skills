@@ -14,8 +14,8 @@ ran.
 
 1. **Check.** Run the checklist in [references/checklist.md](references/checklist.md) against `progress.md`
    ([references/folder.md](references/folder.md)) and git. Nothing ships past a failed item.
-2. **Before and after**, once any demo is recorded. The change shows in a UI → take screenshots of it on the base and on
-   this branch, as [references/screenshots.md](references/screenshots.md) says.
+2. **Before and after**, once any demo is recorded. The change shows in a UI, without a `- captures none` → take
+   screenshots of the base and this branch, as [references/screenshots.md](references/screenshots.md) says.
 3. **Look back.** Run oktu-guardrails' session review (its `SKILL.md` sits next to this skill's) before the folder is
    archived.
 4. **Settle what's left** the way the gate's `- ending` line says, without another question. File only what the gate

@@ -251,9 +251,13 @@ sees a feature working without running it. Designed on 2026-12-24, revised on 20
 - **A step, not a stage.** The gate offers it for a change that shows in a UI, an API or a CLI, recommending it only for
   a new screen or flow, and logs `- demo yes|no`. oktu-ship records once its checklist passes, before the look back, and
   logs `- video <path> at <sha>`, current by the same rule as a review. Orient's table doesn't change.
-- **Isolated, and checked.** A fresh container still reads the project's env file, so the skill looks at what the
-  running product connects to before anything writes. Nothing isolated → the user's local environment only with their
-  yes, given at the gate in a feature's run. Shared, staging and production environments never.
+- **On the user's local setup**, revised on 2026-12-29. It was isolated by default and used the local environment only
+  with a yes, which was too strict: a project that's hard to run twice got no video and no screenshots. Now the gate
+  recommends local, lists what would be created there, and logs `- captures local|separate|none`, one answer for the
+  video and the screenshots. Without a gate, local is the default and the report says what was created and removed. What
+  still holds: it checks what the running product connects to before anything writes, since an env file can point at a
+  hosted database; it adds and removes only its own records; hosted, shared, staging and production environments never.
+  A run that dies halfway can leave its records behind; its note in the temporary folder lists them.
 - **It never holds the pull request back.** A bug it finds is a review finding for oktu-code. Any other failure is a
   line under Needs you.
 - **Not evidence.** The session that wrote the code records it, so it replaces no journey and no outside check.
@@ -269,11 +273,12 @@ sees a feature working without running it. Designed on 2026-12-24, revised on 20
 - **MP4.** The same 55-second recording was 17.9 MB as WebM and 3.0 MB as MP4, and GitHub takes 10 MB on a free plan.
 - **What it adds, measured.** The first version took 124 to 428 s a video on Sonnet, against 49 to 73 s with no skill,
   and its videos were harder to follow. This one takes 50 to 127 s over fifteen runs. What it keeps over no skill: the
-  handoff (the gate's choice, bugs sent back, a video that never blocks), the isolation rules, the size and the reading
-  pace. The no-skill videos were already clear, and in one of the three API runs the terminal drew `curl` commands that
-  were never sent.
+  handoff (the gate's choice, bugs sent back, a video that never blocks), the rules on where it runs, the size and the
+  reading pace. The no-skill videos were already clear, and in one of the three API runs the terminal drew `curl`
+  commands that were never sent.
 - **Evals.** `demo-web`, `demo-api`, and `demo-ship` for the handoff from review to a finished branch; the quiz covers
-  the gate, isolation, hosted databases, bugs and failed recordings. Windows, Linux and phone simulators are untested.
+  the gate, where it runs, hosted databases, bugs and failed recordings. Windows, Linux and phone simulators are
+  untested.
 
 ## Before and after screenshots
 
@@ -282,11 +287,12 @@ base and on the branch, so a reviewer sees what moved without running either.
 
 - **In the pull request, unlike the video.** Images are light, and reviewers gain the most from comparing.
 - **oktu-ship takes them**, after its checklist and before the look back, so a bug they show still goes to oktu-code. A
-  branch that never had a feature folder gets them too. No gate question: nothing here is the user's to decide.
+  branch that never had a feature folder gets them too. The gate asks only where they run, and takes "none".
 - **The before is the merge base**, in a worktree of its own, not the base's tip: other features merged since would show
   as part of this one. The user's checkout isn't touched.
-- **Same isolation as the demo**, stricter in one point: never the user's local environment, since the images are
-  published and nobody was asked.
+- **Where the demo runs** (`fragments/captures.md`), stricter in one point: the images are published, so a pair that
+  can't leave out the user's own records is taken on a separate setup. When the branch changes the schema, the before
+  has a temporary database, since old code that syncs or migrates as it starts could undo the user's.
 - **No log line.** A later session takes them again, since a folder in `/tmp` doesn't say which repo it's for.
 - **Evals.** `ship-screens` runs from review to a finished branch on a small web app, with no remote, so uploading to a
   pull request is untested; the quiz covers the rest.

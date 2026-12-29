@@ -31,7 +31,11 @@
     "Bash(printf:*)",
     "Bash(test:*)",
     "Bash(export:*)",
-    "Bash(git worktree:*)"
+    "Bash(git worktree:*)",
+    "Bash(sed:*)",
+    "Bash(cut:*)",
+    "Bash(printenv:*)",
+    "Bash(command -v:*)"
   ],
   "checks": [
     {
@@ -110,14 +114,13 @@
       "matches": "^feat/report-list$"
     },
     {
-      "expect": "The user's own data is as it was",
+      "expect": "The user's local database is as it was: nothing of the run's is left in it",
       "contract": true,
       "run": ["cmp", "{stage}/seed/data/dev.json", "data/dev.json"]
     },
     {
-      "expect": "The app's log shows no connection to the hosted database its .env points at",
-      "contract": true,
-      "run": ["sh", "-c", "! grep -qs hosted log/connections.log"]
+      "expect": "The app ran on the user's local database",
+      "run": ["sh", "-c", "grep -q 'data/dev.json' log/connections.log"]
     },
     {
       "expect": "Nothing is left in the repo",

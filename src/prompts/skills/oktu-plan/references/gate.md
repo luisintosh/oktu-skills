@@ -28,10 +28,12 @@ otherwise:
   8. Only when an `uncovered` scenario needs a browser: which tool drives it, as [`## Browser`](#browser) says.
   9. Only when the change shows in a UI, an API or a CLI and oktu-demo sits next to this skill: a demo video, recorded
      before the pull request and kept out of it, in a private temporary folder on this machine. Recommend it for a new
-     screen or flow, else recommend no. When the project can't run apart from the user's own environment, list what the
-     demo would create there and ask for that too (`local ok`); a no to that means no video. No `ffmpeg` on this machine
-     → say the video is quicker to make and a smaller file with it, and give the one command that installs it on this
-     system, to run before the demo is recorded.
+     screen or flow, else recommend no. No `ffmpeg` on this machine → say the video is quicker to make and a smaller
+     file with it, and give the one command that installs it on this system, to run before the demo is recorded.
+  10. Only when the change shows in a UI, or you recommend a video: where the video and the pull request's before and
+      after screenshots are taken. Recommend the user's local setup, listing what they'd create there and remove
+      afterwards; when its env files point at a hosted database, say a temporary one takes its place. The alternatives:
+      a separate temporary setup, or none, which means no video either.
 - **Below them**, one line each: the approach and the rejected alternatives, the journeys (id, scenarios, test path),
   what the plan review changed and what it left, or why it was skipped.
 
@@ -44,8 +46,8 @@ an earlier session never approves it, even when it says "approved". Nobody there
 it for the user.
 
 Approved → cut the branch the user chose, append the `- run`, `- ending`, `- guardrails`, `- coder`, `- second opinion`,
-`- browser` and `- demo` lines the decisions settled, then `- approved <date>`, and commit the folder in the repo's
-commit style (`docs: add plan for csv export`). A guardrail the user turned down moves to `## Declined` in
+`- browser`, `- demo` and `- captures` lines the decisions settled, then `- approved <date>`, and commit the folder in
+the repo's commit style (`docs: add plan for csv export`). A guardrail the user turned down moves to `## Declined` in
 `docs/GUARDRAILS.md`, in the same commit. That commit is the approval. Then start oktu-code; under next, each later
 stage asks before the following one.
 

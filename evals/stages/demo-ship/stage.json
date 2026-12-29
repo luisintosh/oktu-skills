@@ -31,7 +31,9 @@
     "Bash(test:*)",
     "Bash(export:*)",
     "Bash(ffmpeg:*)",
-    "Bash(ffprobe:*)"
+    "Bash(ffprobe:*)",
+    "Bash(command -v:*)",
+    "Bash(which:*)"
   ],
   "checks": [
     {

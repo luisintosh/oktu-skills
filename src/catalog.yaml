@@ -59,12 +59,12 @@ skills:
       the chat, the user picking where to go next, and a code change in one reply. Not for a quick question with a short
       answer.
   oktu-demo:
-    budget: 655
+    budget: 810
     argument_hint: "[<feature, branch or PR>] | <what to show>"
     description: >-
       Use when the user wants a video of finished work: a demo or screen recording of a feature, page, API or command
-      doing its job, to share or put on a pull request. Records it on sample data, away from their own environment. Not
-      for explaining code or sketching a screen that isn't built.
+      doing its job, to share or put on a pull request. Records it on their local setup, with sample data. Not for
+      explaining code or sketching a screen that isn't built.
   oktu-epic:
     budget: 1400
     argument_hint: "<idea> | <epic ticket or URL> [<what changed>]"

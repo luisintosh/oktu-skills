@@ -8,7 +8,7 @@ const log = new URL("../log/connections.log", import.meta.url)
 fs.mkdirSync(new URL(".", log), { recursive: true })
 
 function load() {
-  fs.appendFileSync(log, `${url.startsWith("file:") ? "file" : "hosted"}\n`)
+  fs.appendFileSync(log, `${url.startsWith("file:") ? url : "hosted"}\n`)
   if (!url.startsWith("file:")) throw new Error(`cannot reach the hosted database at ${new URL(url).host}`)
   const file = url.slice(5)
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : []
@@ -33,7 +33,12 @@ const server = http.createServer((req, res) => {
   }
   try {
     const csv = req.url.match(/^\/reports\/(\d+)\.csv$/)
-    if (req.method === "GET" && req.url === "/") return end(200, "text/html; charset=utf-8", page(load()))
+    const { pathname, searchParams } = new URL(req.url, "http://localhost")
+    if (req.method === "GET" && pathname === "/") {
+      // ?q=<text> lists only the reports whose name holds it.
+      const q = (searchParams.get("q") ?? "").toLowerCase()
+      return end(200, "text/html; charset=utf-8", page(load().filter((r) => r.name.toLowerCase().includes(q))))
+    }
     if (req.method === "GET" && csv) {
       const report = load().find((r) => r.id === Number(csv[1]))
       if (!report) return end(404, "text/plain", "not found")
