@@ -45,8 +45,8 @@ Oktu targets top-tier models on Claude Code, Codex and Cursor. Keep it that way:
 - **Plain prompts.** "Do X when Y", no capitalized MUST/NEVER/CRITICAL/ALWAYS, no step-by-step for what a top model
   already knows.
 - **The repo is the single source of state.** A feature's state lives in its consuming repo's `.oktu/tasks/<slug>/`
-  (`plan.md`, `progress.md`), committed at milestones and deleted by oktu-ship in the feature's last commit. PR bodies,
-  PR comments and tickets carry communication, never state.
+  (`plan.md`, `progress.md`), committed at milestones and moved by oktu-ship to `.oktu/done/<date>-<ticket id>-<slug>/`,
+  as history, in the feature's last commit. PR bodies, PR comments and tickets carry communication, never state.
 - **Skills hand off.** Each stage skill orients from the feature folder (`fragments/orient.md`) and ends on the shared
   report (`fragments/report.md`) with next, auto or stop.
 - **Capability, not product.** A prompt names the tracker, forge or provider generically, with one example at most.

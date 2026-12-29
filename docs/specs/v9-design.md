@@ -4,6 +4,24 @@ Status: approved design, implemented on `feat/v9`. Written 2026-12-18, revised t
 (feature folder in the repo, no-remote mode, guardrails by phase) and several reviews, whose changes are listed below,
 the latest winning, and win over any older wording in this document.
 
+## Revisions from the plan archive
+
+Decided on 2026-12-28. These win over the sections below where they differ, above all where one says the folder is
+deleted, removed or temporary.
+
+- **Shipped plans are kept.** oktu-ship's last commit moves `.oktu/tasks/<slug>/` to
+  `.oktu/done/<date>-<ticket id>-<slug>/` instead of deleting it, since a squash merge lost it. The ticket id is left
+  out when there's none; the date keeps the archive in order and lets a slug be used again.
+- **Moved, not left in place**, so `.oktu/tasks/` holds only what's being built and Orient can't pick a shipped feature.
+  No index: the folder names are one, and parallel branches would conflict on it.
+- **It stays out of the way.** On GitHub, oktu-ship adds a `.gitattributes` line that collapses `.oktu/done/` in a diff,
+  and it formats the files when the repo's checks cover Markdown, since they now reach its CI.
+- **History, never state.** No skill continues or edits an archived folder. oktu-feedback reads it to judge comments.
+- **The commit still carries the PR body**, so a lost session resumes at Publish as before, and an unpushed one is
+  dropped the same way when others' commits come in.
+- **It reaches the default branch**, with the request word for word. The rule for a private ticket in a public repo (a
+  link and a summary) matters more for it.
+
 ## Revisions from the prose review
 
 - **A current review.** A review is current when its `- review` line is at HEAD or at a commit after which only the

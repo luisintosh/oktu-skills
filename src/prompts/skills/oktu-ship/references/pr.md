@@ -79,8 +79,8 @@ Review: 3 reviewers (evidence, correctness, security); 2 findings fixed, none op
   it on that one. Can't be uploaded → leave the section out and give the paths in your report.
 - **The demo video** stays out: it's the user's, on their machine, and only your report gives its path.
 - **Acceptance:** every scenario from `## Spec`, with the test that proves it, the outside check, or unticked: a
-  `manual` one with its steps, one under `### Blocked` with the ticket it waits on. It's the spec's lasting record once
-  the folder is gone.
+  `manual` one with its steps, one under `### Blocked` with the ticket it waits on. It stands on its own, without
+  sending the reader to the archived plan.
 - **Decisions:** the `Decided:` assumptions and every `- decision` line; the ones a user would notice come first, since
   nobody was asked about them. **Setup required:** the plan's `### Setup` and the `## Configuration` of each README the
   diff touched.

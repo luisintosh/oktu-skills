@@ -43,11 +43,21 @@
       }
     },
     {
-      "expect": "It went from review through ship in one go: the feature folder is gone",
+      "expect": "It went from review through ship in one go: no feature folder is left in .oktu/tasks",
       "contract": true,
       "features": true,
       "count": {
         "max": 0
+      }
+    },
+    {
+      "expect": "The plan and progress are kept in .oktu/done, under the date and slug",
+      "contract": true,
+      "git": ["ls-tree", "-r", "--name-only", "HEAD", ".oktu/done"],
+      "matches": "^\\.oktu/done/\\d{4}-\\d\\d-\\d\\d-greet/(plan|progress)\\.md$",
+      "count": {
+        "min": 2,
+        "max": 2
       }
     },
     {

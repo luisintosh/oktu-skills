@@ -56,26 +56,27 @@ it, why it's built that way and what could break. If you said yes at the gate, `
 the feature working, for you: it stays in a private temporary folder on your machine, not in the PR. A change that shows
 on a screen gets before and after screenshots in the PR.
 
-| Skill             | Use it when you…                                    | It leaves                                                 |
-| ----------------- | --------------------------------------------------- | --------------------------------------------------------- |
-| `oktu-plan`       | want to work on a ticket or a change with unknowns  | `.oktu/tasks/<slug>/plan.md`, approved at a gate          |
-| `oktu-code`       | have an approved plan, or want to resume a feature  | tests and code, each test seen failing then passing       |
-| `oktu-review`     | want a plan or any branch reviewed                  | findings by severity, from fresh-context reviewers        |
-| `oktu-ship`       | are ready to open the PR                            | a PR a reviewer reads in minutes; the feature folder gone |
-| `oktu-feedback`   | got PR comments or a written review                 | fixes you approved, and a reply in every thread           |
-| `oktu-guardrails` | ask about linters, tests, CI or AI-tool rules       | a few guardrails, picked by you, in `docs/GUARDRAILS.md`  |
-| `oktu-wireframe`  | want to see a screen or a flow before building it   | gray wireframes to compare, on one page in your browser   |
-| `oktu-explain`    | want to understand a domain, a codebase or a change | a guided explanation in the chat; no files                |
-| `oktu-demo`       | want to show finished work: a page, an API, a CLI   | a short video, recorded on sample data in isolation       |
-| `oktu-epic`       | plan an epic or roadmap, or change its direction    | an epic with one ready-to-assign ticket per feature       |
+| Skill             | Use it when you…                                    | It leaves                                                   |
+| ----------------- | --------------------------------------------------- | ----------------------------------------------------------- |
+| `oktu-plan`       | want to work on a ticket or a change with unknowns  | `.oktu/tasks/<slug>/plan.md`, approved at a gate            |
+| `oktu-code`       | have an approved plan, or want to resume a feature  | tests and code, each test seen failing then passing         |
+| `oktu-review`     | want a plan or any branch reviewed                  | findings by severity, from fresh-context reviewers          |
+| `oktu-ship`       | are ready to open the PR                            | a PR a reviewer reads in minutes; the plan in `.oktu/done/` |
+| `oktu-feedback`   | got PR comments or a written review                 | fixes you approved, and a reply in every thread             |
+| `oktu-guardrails` | ask about linters, tests, CI or AI-tool rules       | a few guardrails, picked by you, in `docs/GUARDRAILS.md`    |
+| `oktu-wireframe`  | want to see a screen or a flow before building it   | gray wireframes to compare, on one page in your browser     |
+| `oktu-explain`    | want to understand a domain, a codebase or a change | a guided explanation in the chat; no files                  |
+| `oktu-demo`       | want to show finished work: a page, an API, a CLI   | a short video, recorded on sample data in isolation         |
+| `oktu-epic`       | plan an epic or roadmap, or change its direction    | an epic with one ready-to-assign ticket per feature         |
 
 ### The feature folder
 
 While a feature is built, its state lives in your repo, in `.oktu/tasks/<slug>/`: `plan.md` (the spec, its `@S1`, `@S2`…
 scenarios, the complexity, and the plan's **journeys**, each one test file proving a group of scenarios) and
 `progress.md` (the request, a log of approvals, test runs, reviews and fix rounds, and the findings). It's committed at
-each milestone, so any session can pick the feature up again, and `oktu-ship` deletes it in the feature's last commit.
-The PR description keeps what lasts: the problem, the scenarios and the decisions.
+each milestone, so any session can pick the feature up again. The feature's last commit moves it to
+`.oktu/done/<date>-<ticket id>-<slug>/`, so your repo keeps the plan and progress of every feature you shipped. The PR
+description stands on its own: the problem, the scenarios and the decisions.
 
 ### Quality gates, without a CLI
 
@@ -128,9 +129,10 @@ Source, evals and build: [`src/`](src), [`evals/`](evals) and [`tools/`](tools),
 
 ## FAQ
 
-**What lands in my repo?** The feature's code, tests and docs; the feature folder while it's built (removed by
-`oktu-ship`); and `docs/GUARDRAILS.md`, linked from your AGENTS.md, once `oktu-ship` or `oktu-guardrails` has a
-guardrail to propose. On a squash merge the feature folder never reaches your default branch.
+**What lands in my repo?** The feature's code, tests and docs; the feature folder, in `.oktu/tasks/` while it's built
+and in `.oktu/done/` once shipped; and `docs/GUARDRAILS.md`, linked from your AGENTS.md, once `oktu-ship` or
+`oktu-guardrails` has a guardrail to propose. On GitHub, a line in `.gitattributes` collapses `.oktu/done/` in reviews.
+The feature folder holds your request word for word, or a link and a summary when a private ticket meets a public repo.
 
 **Do I need GitHub, or a remote at all?** No. Any forge or tracker your tool can reach works (`gh`, `glab`, or an MCP
 server for GitLab, Jira, Linear…). With no remote, `oktu-ship` leaves a branch ready to merge locally and keeps the PR

@@ -34,4 +34,7 @@ and nowhere else: not in PR bodies, PR comments or tickets. It holds two files.
 `n/a` stands for a command the repo doesn't have. Commit the folder at each milestone, in the repo's commit style, with
 `git add -f` when a rule that ignores dotfolders covers it: the approval, each passing journey with its code, each
 review, each fix round. A commit that changes `plan.md` after approval needs a new `- approved` line before more code.
-When a line repeats, the last one counts. oktu-ship deletes the folder in the feature's last commit.
+When a line repeats, the last one counts.
+
+The feature's last commit moves the folder to `.oktu/done/`. What's there is history, not a feature to continue or a
+description of today's code; nothing edits it.

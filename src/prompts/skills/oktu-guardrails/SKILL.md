@@ -10,7 +10,7 @@ guardrail's verdict, and the signals that justify them. Its format: [references/
 - **Picked rows waiting**: `## Next` has rows marked `picked <date>` (picked at oktu-plan's gate), or the user says yes
   to a row there. Apply those, as the last section says, except one that an open guardrails branch or PR already holds,
   and skip the audit unless the user asked for one.
-- **Session review**: oktu-ship runs it before it removes the feature's folder, or the user asks "what should we add
+- **Session review**: oktu-ship runs it before it archives the feature's folder, or the user asks "what should we add
   after this?". Look back at this feature only.
 - **Full audit**: when the user asks about linters, test setup or coverage, CI, code quality or conventions, or runs
   `/oktu-guardrails` with no feature behind it. Follow [references/audit.md](references/audit.md).

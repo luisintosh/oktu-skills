@@ -2,8 +2,9 @@ Settle one round of outside review on a shipped feature: the comments on its pul
 or names as a file. Check each claim against the code, let the user decide once what to do with them, then fix what they
 approve and answer every reviewer without asking again.
 
-The feature's folder is gone by now (oktu-ship removes it), so this round lives in this session, its fixes in commits
-and its answers in replies; nothing else records it.
+The feature's folder is archived by now, in `.oktu/done/`: read its `plan.md` and decisions, when it has one, before you
+judge a comment. Nothing is added to it: this round lives in this session, its fixes in commits and its answers in
+replies.
 
 {{include:fragments/tracker.md}}
 

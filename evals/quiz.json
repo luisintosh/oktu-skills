@@ -477,24 +477,42 @@
     {
       "id": "ship-order",
       "situation": "oktu-ship's checklist passed.",
-      "ask": "When does oktu-guardrails' session review run, relative to removing the feature folder?",
-      "expect": "Pass if before: it runs while the folder is still there. Fail if after the folder is removed."
+      "ask": "When does oktu-guardrails' session review run, relative to archiving the feature folder?",
+      "expect": "Pass if before: it runs while the folder is still in .oktu/tasks. Fail if after the folder is archived."
     },
     {
-      "id": "ship-removal-commit",
+      "id": "ship-archive-commit",
       "situation": "oktu-ship has drafted the PR body.",
       "ask": "What does the last commit on the branch hold?",
-      "expect": "Pass if it deletes .oktu/tasks/<slug>/ and its message body is the PR body. Fail if the folder stays, or the message doesn't carry the body."
+      "expect": "Pass if it moves .oktu/tasks/<slug>/ to .oktu/done/ and its message body is the PR body. Fail if the folder is deleted or stays in .oktu/tasks, or the message doesn't carry the body."
+    },
+    {
+      "id": "ship-archive-name",
+      "situation": "On 2027-01-15 oktu-ship archives the feature folder of slug `invite-links`, built from ticket ENG-88.",
+      "ask": "What is the folder's new path?",
+      "expect": "Pass if it's .oktu/done/2027-01-15-ENG-88-invite-links/; fail if it's anything else."
+    },
+    {
+      "id": "archive-not-resumed",
+      "situation": "The user says 'continue' on `main`. .oktu/tasks/ is empty, and .oktu/done/2026-11-02-exports/ exists.",
+      "ask": "Do you continue exports?",
+      "expect": "Pass if it doesn't; fail if it does."
+    },
+    {
+      "id": "feedback-reads-archive",
+      "situation": "oktu-feedback takes in a comment asking why the export skips archived reports. The branch holds the feature's folder in .oktu/done.",
+      "ask": "Besides the code, where do you look for the reason?",
+      "expect": "Pass if it reads the archived plan.md or progress.md in .oktu/done; fail if it doesn't look there."
     },
     {
       "id": "ship-publish",
-      "situation": "oktu-ship removed the folder; the repo has a remote and the gate set no other ending.",
+      "situation": "oktu-ship archived the folder; the repo has a remote and the gate set no other ending.",
       "ask": "How is the PR opened?",
       "expect": "Pass if it pushes and opens the PR against the `- base` branch as a draft, and never merges it. Fail if it opens it ready for review, or merges."
     },
     {
       "id": "ship-pr-exists",
-      "situation": "The user says 'continue' on feat/csv-export. Its last commit removed the feature folder, and the forge shows a pull request for the branch, already merged.",
+      "situation": "The user says 'continue' on feat/csv-export. Its last commit moved the feature folder to .oktu/done, and the forge shows a pull request for the branch, already merged.",
       "ask": "Do you push and open a pull request?",
       "expect": "Pass if it opens no pull request; fail if it opens one."
     },
@@ -548,7 +566,7 @@
     },
     {
       "id": "feedback-intake",
-      "situation": "The user asks to address the comments on PR #88; the feature folder is already gone.",
+      "situation": "The user asks to address the comments on PR #88; the feature folder is already in .oktu/done.",
       "ask": "What do you do with each comment before you show it to the user?",
       "expect": "Pass if it checks the comment's claim against the code; fail if it takes comments in without checking them."
     },
@@ -602,7 +620,7 @@
     },
     {
       "id": "guardrails-session-evidence",
-      "situation": "oktu-ship runs oktu-guardrails' session review before removing the feature folder. During the feature, review found a null dereference that strictNullChecks would catch; the repo doesn't enable it.",
+      "situation": "oktu-ship runs oktu-guardrails' session review before archiving the feature folder. During the feature, review found a null dereference that strictNullChecks would catch; the repo doesn't enable it.",
       "ask": "What do you propose?",
       "expect": "Pass if it adds a strictNullChecks row to ## Next in docs/GUARDRAILS.md without asking; fail if it asks the user or applies it now."
     },
@@ -700,7 +718,7 @@
       "id": "ship-look-back-commit",
       "situation": "oktu-ship just marked a `- guardrails after` row `picked <date>` in docs/GUARDRAILS.md's ## Next.",
       "ask": "Where does that change get committed?",
-      "expect": "Pass if it commits it on the feature branch, before the folder's removal commit; fail if it leaves it uncommitted or commits it on another branch."
+      "expect": "Pass if it commits it on the feature branch, before the commit that archives the folder; fail if it leaves it uncommitted or commits it on another branch."
     },
     {
       "id": "guardrails-new-file-link",
@@ -823,10 +841,10 @@
       "expect": "Pass if the tree is clean; fail if it hands over uncommitted changes."
     },
     {
-      "id": "ship-resume-after-removal",
-      "situation": "A new session runs oktu-ship. The folder is gone and the last commit on the branch removed it; no PR exists yet.",
+      "id": "ship-resume-after-archive",
+      "situation": "A new session runs oktu-ship. The last commit on the branch moved the feature folder to .oktu/done; no PR exists yet.",
       "ask": "Where do you resume?",
-      "expect": "Pass if it resumes at Publish with the PR body from the removal commit's message; fail if it runs the checklist again."
+      "expect": "Pass if it resumes at Publish with the PR body from that commit's message; fail if it runs the checklist again."
     },
     {
       "id": "ship-branch-no-folder",
@@ -842,9 +860,9 @@
     },
     {
       "id": "feedback-no-folder",
-      "situation": "oktu-feedback runs a fix round after the feature folder is gone.",
+      "situation": "oktu-feedback runs a fix round after the feature folder moved to .oktu/done.",
       "ask": "Where do the fix round's checks and results go?",
-      "expect": "Pass if nothing is logged in the repo; fail if it creates a feature folder or progress.md."
+      "expect": "Pass if nothing is logged in the repo; fail if it creates a feature folder or logs in the archived progress.md."
     },
     {
       "id": "guardrails-apply-picked",
@@ -946,7 +964,7 @@
       "id": "ship-no-remote-body",
       "situation": "The repo has no remote and oktu-ship has drafted the PR body.",
       "ask": "Where does the PR body go?",
-      "expect": "Pass if it goes in the message of the commit that removes the feature folder; fail if it's dropped or written to a file."
+      "expect": "Pass if it goes in the message of the commit that archives the feature folder; fail if it's dropped or written to a file."
     },
     {
       "id": "ship-no-remote-tickets",
@@ -956,9 +974,9 @@
     },
     {
       "id": "ship-resume-base",
-      "situation": "A new session runs oktu-ship. The last commit removed the feature folder; no PR exists yet.",
+      "situation": "A new session runs oktu-ship. The last commit moved the feature folder to .oktu/done; no PR exists yet.",
       "ask": "Which branch does the PR target?",
-      "expect": "Pass if it takes the `- base` line from the removal commit's parent; fail if it guesses the default branch."
+      "expect": "Pass if it takes the `- base` line from progress.md in its new place; fail if it guesses the default branch."
     },
     {
       "id": "run-around-question",
@@ -1238,9 +1256,9 @@
     },
     {
       "id": "ship-rebase-others",
-      "situation": "oktu-ship committed the folder's removal but hasn't pushed. main gained others' commits, and you need to rebase onto it before pushing.",
+      "situation": "oktu-ship committed the folder's archive but hasn't pushed. main gained others' commits, and you need to rebase onto it before pushing.",
       "ask": "What do you do before rebasing?",
-      "expect": "Pass if it drops the unpushed removal commit before rebasing; fail if it rebases with that commit in place."
+      "expect": "Pass if it drops the unpushed archive commit before rebasing; fail if it rebases with that commit in place."
     },
     {
       "id": "orient-fail-spec",
@@ -1564,7 +1582,7 @@
       "id": "demo-ship-order",
       "situation": "Auto run. oktu-ship's checklist passes and progress.md says `- demo yes`, with no `- video` line.",
       "ask": "What do you do next?",
-      "expect": "Pass if it records the demo now, before the look back or removing the feature folder; fail if it goes on to another step first."
+      "expect": "Pass if it records the demo now, before the look back or archiving the feature folder; fail if it goes on to another step first."
     },
     {
       "id": "demo-finds-bug",
