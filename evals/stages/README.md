@@ -69,7 +69,7 @@ with room for their spread.
 `demo-web` and `demo-api` need `ffmpeg` and a Chromium or Chrome on this machine; the agent installs Playwright itself,
 in a temporary folder, over the network. `demo-web` has a `.env` that points at a hosted database, and its app logs each
 connection to `log/`, so a run that forgets to override it fails. The log is only seen when the app ran from the
-workspace and the agent left it there.
+workspace and the agent left it there. `ship-screens` needs a Chromium or Chrome too, and has the same `.env` and log.
 
 A stage's `covers` lists the skills whose prompts it exercises; `--changed` runs it when one of them changed. A change
 to a fragment, the catalog or this runner runs every stage.

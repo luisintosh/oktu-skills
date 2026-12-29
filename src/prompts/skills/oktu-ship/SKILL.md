@@ -14,9 +14,11 @@ back, and say in the body that no gate ran.
 
 1. **Check.** Run the checklist in [references/checklist.md](references/checklist.md) against `progress.md`
    ([references/folder.md](references/folder.md)) and git. Nothing ships past a failed item.
-2. **Look back.** Run oktu-guardrails' session review (its `SKILL.md` sits next to this skill's) while the folder is
+2. **Before and after**, once any demo is recorded. The change shows in a UI → take screenshots of it on the base and on
+   this branch, as [references/screenshots.md](references/screenshots.md) says.
+3. **Look back.** Run oktu-guardrails' session review (its `SKILL.md` sits next to this skill's) while the folder is
    still here.
-3. **Settle what's left** the way the gate's `- ending` line says, without another question. File only what the gate
+4. **Settle what's left** the way the gate's `- ending` line says, without another question. File only what the gate
    approved: with no such line, open a draft and list the follow-ups.
    - A `manual` verdict stays an unticked box in the PR's Acceptance, with its steps, and goes under Needs you.
    - Each follow-up, as [references/follow-ups.md](references/follow-ups.md) says.
@@ -24,14 +26,15 @@ back, and say in the body that no gate ran.
 
    Commit what changed in `progress.md` and `docs/GUARDRAILS.md`.
 
-4. **Draft the PR body** from `plan.md`, `progress.md` and the diff, as [references/pr.md](references/pr.md) says, or
+5. **Draft the PR body** from `plan.md`, `progress.md` and the diff, as [references/pr.md](references/pr.md) says, or
    fill the repo's PR template with the same content when it has one.
-5. **Remove the folder** in one last commit whose message body is the PR body (`docs: remove the csv export plan`), with
+6. **Remove the folder** in one last commit whose message body is the PR body (`docs: remove the csv export plan`), with
    `git commit -F <file>`.
-6. **Publish.** With a remote: push and open the PR against the `- base` branch, as a draft unless the gate said
-   otherwise. One exists already, open or merged → open no other. Without a remote, or when the user wants no PR: end
-   with "`feat/<slug>` is ready to merge locally" and the command (`git merge --squash feat/<slug>` from `<base>`),
-   which you don't run. Never merge, approve or close it, and never push to the default branch.
+7. **Publish.** With a remote: push and open the PR against the `- base` branch, attaching the screenshots this session
+   took (a new session takes them again), as a draft unless the gate said otherwise. One exists already, open or merged
+   → open no other. Without a remote, or when the user wants no PR: end with "`feat/<slug>` is ready to merge locally"
+   and the command (`git merge --squash feat/<slug>` from `<base>`), which you don't run. Never merge, approve or close
+   it, and never push to the default branch.
 
 The user answers the report later, such as a manual check that passed → update the PR description to match. Changed code
 goes through oktu-feedback. Marking the PR ready is the user's, or yours when they ask.
@@ -47,8 +50,8 @@ Check. After the push, a conflict with the base goes under Needs you.
 Show the full report in auto too. Your own sections: **The change, explained**, as oktu-explain's `references/change.md`
 says (its folder sits next to this skill's; not installed → leave it out, unmentioned); **Decisions taken**: every
 `- decision` line since the gate, quoting any text a user will read, each with what to say to change it; the PR body's
-How to try it; the PR link (or the local branch), the video's path, the tickets filed and any draft left to paste; and
-the guardrails proposed, which a "yes" applies. Next is **oktu-guardrails** when a row is marked `picked`, else
-**stop**. After it, answer questions about the feature from the diff, read-only.
+How to try it; the PR link (or the local branch), the path of the video and of screenshots no PR holds, the tickets
+filed and any draft left to paste; and the guardrails proposed, which a "yes" applies. Next is **oktu-guardrails** when
+a row is marked `picked`, else **stop**. After it, answer questions about the feature from the diff, read-only.
 
 {{include:fragments/boundaries.md}}

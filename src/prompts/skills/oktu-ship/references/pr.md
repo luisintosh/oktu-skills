@@ -73,6 +73,10 @@ Review: 3 reviewers (evidence, correctness, security); 2 findings fixed, none op
   close it. **Why:** from `## Spec`. **How it works:** the path one request takes, as numbered `file:symbol` steps.
 - **How to try it:** from the `- try` lines and the `## QA` repro column. Leave out the blocked scenarios. Any other
   with no steps logged gets steps worked out from the diff, marked as not run; never a guess shown as tested.
+- **Before and after:** with screenshots, the posted description, not the commit's message, gets a `## Before and after`
+  section after How to try it: a `| Before | After |` table per area, each image uploaded by the forge
+  (`gh pr create --attach`) with alt text that says what it shows. An upload fails once the pull request is open → retry
+  it on that one. Can't be uploaded → leave the section out and give the paths in your report.
 - **The demo video** stays out: it's the user's, on their machine, and only your report gives its path.
 - **Acceptance:** every scenario from `## Spec`, with the test that proves it, the outside check, or unticked: a
   `manual` one with its steps, one under `### Blocked` with the ticket it waits on. It's the spec's lasting record once

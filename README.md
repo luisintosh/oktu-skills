@@ -53,7 +53,8 @@ itself, logs each choice and shows them with a draft PR. It stops only when a sc
 change, before anything irreversible or outside the repo you didn't approve, over a test it believes is wrong, or when
 its budget is spent. Once the PR is up, `oktu-ship`'s report explains the change to you: what's different, the ideas in
 it, why it's built that way and what could break. If you said yes at the gate, `oktu-demo` also records a short video of
-the feature working, for you: it stays in a private temporary folder on your machine, not in the PR.
+the feature working, for you: it stays in a private temporary folder on your machine, not in the PR. A change that shows
+on a screen gets before and after screenshots in the PR.
 
 | Skill             | Use it when you…                                    | It leaves                                                 |
 | ----------------- | --------------------------------------------------- | --------------------------------------------------------- |

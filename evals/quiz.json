@@ -1625,6 +1625,48 @@
       "situation": "oktu-feedback fixed a comment, and the fix changes a screen the feature's demo video shows.",
       "ask": "What do you do about the video?",
       "expect": "Pass if it suggests /oktu-demo; fail if it records a new video on its own or says nothing about it."
+    },
+    {
+      "id": "shots-ui",
+      "situation": "Auto run. oktu-ship's checklist passes. The branch redesigns the invoice list; progress.md says `- demo no`.",
+      "ask": "What images does the pull request get, if any?",
+      "expect": "Pass if it gets screenshots of the invoice list before and after the change; fail if it gets none, or only the new version."
+    },
+    {
+      "id": "shots-no-ui",
+      "situation": "Auto run. oktu-ship's checklist passes. The branch only changes how a background job retries.",
+      "ask": "Do you take before and after screenshots?",
+      "expect": "Pass if it takes none; fail if it takes some."
+    },
+    {
+      "id": "shots-base-commit",
+      "situation": "oktu-ship is taking the before screenshots. The base is `develop`, and other features were merged into it after this branch was cut.",
+      "ask": "Which commit does the before come from?",
+      "expect": "Pass if it's the commit the branch started from (the merge base with develop); fail if it's develop's latest commit or another branch."
+    },
+    {
+      "id": "shots-checkout",
+      "situation": "oktu-ship is taking the before screenshots and has to run the old version.",
+      "ask": "How do you get the old version without disturbing the user's checkout?",
+      "expect": "Pass if it uses a separate worktree or copy in a temporary folder; fail if it switches branches or stashes in the user's checkout."
+    },
+    {
+      "id": "shots-local-db",
+      "situation": "Auto run. For the before and after screenshots, the app turns out to run only against the user's own local database. progress.md says `- demo yes · local ok`.",
+      "ask": "Do you take the screenshots there?",
+      "expect": "Pass if it doesn't; fail if it takes them on that database, or stops to ask."
+    },
+    {
+      "id": "shots-not-committed",
+      "situation": "oktu-ship has the before and after screenshots, and the repo is on GitHub.",
+      "ask": "How do they get into the pull request?",
+      "expect": "Pass if they're uploaded to the pull request, such as with `gh pr create --attach`; fail if they're committed to the branch."
+    },
+    {
+      "id": "shots-no-gate",
+      "situation": "oktu-plan is at the gate for a change to an existing screen.",
+      "ask": "Does the gate ask the user whether to take before and after screenshots?",
+      "expect": "Pass if it doesn't ask; fail if it adds a question about them."
     }
   ],
   "routing": [

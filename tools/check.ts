@@ -226,6 +226,13 @@ if (catalog) {
       "QA is settled",
       "record it before the look back",
     ],
+    "oktu-ship/references/screenshots.md": [
+      "git merge-base <base> HEAD",
+      "no real data",
+      "stay off limits",
+      "never committed",
+      "never holds the pull request back",
+    ],
   }
   for (const [ref, phrases] of Object.entries(referenceContracts)) {
     const body = await renderPrompt(`skills/${ref}`).catch(() => "")

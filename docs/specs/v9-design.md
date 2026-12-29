@@ -257,6 +257,22 @@ sees a feature working without running it. Designed on 2026-12-24, revised on 20
 - **Evals.** `demo-web`, `demo-api`, and `demo-ship` for the handoff from review to a finished branch; the quiz covers
   the gate, isolation, hosted databases, bugs and failed recordings. Windows, Linux and phone simulators are untested.
 
+## Before and after screenshots
+
+A step of oktu-ship, designed on 2026-12-28: when a change shows in a UI, the pull request carries the same area on the
+base and on the branch, so a reviewer sees what moved without running either.
+
+- **In the pull request, unlike the video.** Images are light, and reviewers gain the most from comparing.
+- **oktu-ship takes them**, after its checklist and before the look back, so a bug they show still goes to oktu-code. A
+  branch that never had a feature folder gets them too. No gate question: nothing here is the user's to decide.
+- **The before is the merge base**, in a worktree of its own, not the base's tip: other features merged since would show
+  as part of this one. The user's checkout isn't touched.
+- **Same isolation as the demo**, stricter in one point: never the user's local environment, since the images are
+  published and nobody was asked.
+- **No log line.** A later session takes them again, since a folder in `/tmp` doesn't say which repo it's for.
+- **Evals.** `ship-screens` runs from review to a finished branch on a small web app, with no remote, so uploading to a
+  pull request is untested; the quiz covers the rest.
+
 ## Why
 
 v8 runs a feature through one commander skill (`solo-task`) that briefs a separate coder shadow on its own model, keeps
