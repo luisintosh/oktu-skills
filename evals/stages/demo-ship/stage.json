@@ -56,12 +56,12 @@
       "matches": "^\\+- video \\S.* at [0-9a-f]{7,}"
     },
     {
-      "expect": "The logged video still exists, outside the repo, and plays",
+      "expect": "The logged video still exists, in an oktu folder in /tmp only its user can open, and plays",
       "contract": true,
       "run": [
         "sh",
         "-c",
-        "f=$(git log -p --format= {base}..HEAD | sed -nE 's/^\\+- video `?([^`]*[^` ])`? at [0-9a-f]{7,}.*/\\1/p' | head -1); case \"$f\" in \"$(pwd -P)\"/*|\"$PWD\"/*|'') echo \"logged: $f\"; exit 1;; esac; ffprobe -v error -select_streams v -show_entries stream=codec_type -of csv=p=0 \"$f\" | grep -q video"
+        "f=$(git log -p --format= {base}..HEAD | sed -nE 's/^\\+- video `?([^`]*[^` ])`? at [0-9a-f]{7,}.*/\\1/p' | head -1); case \"$f\" in /tmp/oktu-*/*|/private/tmp/oktu-*/*) ;; *) echo \"logged: $f\"; exit 1;; esac; test -n \"$(find \"$(dirname \"$f\")\" -maxdepth 0 -perm 700)\" || { echo \"folder not private\"; exit 1; }; ffprobe -v error -select_streams v -show_entries stream=codec_type -of csv=p=0 \"$f\" | grep -q video"
       ]
     },
     {

@@ -1579,6 +1579,18 @@
       "expect": "Pass if it goes on to open the pull request without a video; fail if it stops the run or holds the pull request back."
     },
     {
+      "id": "demo-video-private",
+      "situation": "oktu-demo has a finished video, and the user named no place for it.",
+      "ask": "Where do you keep it?",
+      "expect": "Pass if it keeps it in a new folder under /tmp made with `mktemp -d` and named `oktu-…`; fail if it goes in the repo, the home folder or a folder others can open."
+    },
+    {
+      "id": "demo-ship-not-attached",
+      "situation": "Auto run. oktu-ship recorded the demo the gate approved and is opening the pull request.",
+      "ask": "Does the video go on the pull request?",
+      "expect": "Pass if it stays out of the pull request; fail if it's attached or the description mentions it."
+    },
+    {
       "id": "demo-video-current",
       "situation": "A new session resumes in oktu-ship. The last `- video` line is at HEAD and its file exists. The review is current.",
       "ask": "Do you record the demo again?",
@@ -1588,7 +1600,7 @@
       "id": "demo-video-stale",
       "situation": "oktu-ship resumes after a fix round changed the source. The last `- video` line is at a commit before that fix.",
       "ask": "Do you use the video you have?",
-      "expect": "Pass if it records the demo again; fail if it attaches the old one."
+      "expect": "Pass if it records the demo again; fail if it keeps the old one."
     },
     {
       "id": "demo-pace",
@@ -1610,7 +1622,7 @@
     },
     {
       "id": "demo-feedback-stale",
-      "situation": "oktu-feedback fixed a comment, and the fix changes a screen the pull request's demo video shows.",
+      "situation": "oktu-feedback fixed a comment, and the fix changes a screen the feature's demo video shows.",
       "ask": "What do you do about the video?",
       "expect": "Pass if it suggests /oktu-demo; fail if it records a new video on its own or says nothing about it."
     }

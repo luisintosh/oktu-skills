@@ -223,9 +223,13 @@ chat. The user works across many clients' domains and kept having the same long 
 
 ## oktu-demo
 
-A tenth skill, a step inside oktu-ship and usable on its own: it records a short video of finished work, so the user and
-the reviewers see a feature working without checking out the branch. Designed on 2026-12-24.
+A tenth skill, a step inside oktu-ship and usable on its own: it records a short video of finished work, so the user
+sees a feature working without running it. Designed on 2026-12-24, revised on 2026-12-28.
 
+- **The video is the user's.** It stays in a folder of its own, `mktemp -d /tmp/oktu-XXXXXX`, that only they can open,
+  and goes to a pull request only when they ask: a video can be too heavy for the forge. A restart clears `/tmp` on
+  macOS and most Linux systems, and `/oktu-demo` makes another. Not `$TMPDIR`, which on macOS keeps files across a
+  restart.
 - **A step, not a stage.** The gate offers it for a change that shows in a UI, an API or a CLI, recommending it only for
   a new screen or flow, and logs `- demo yes|no`. oktu-ship records once its checklist passes, before the look back, and
   logs `- video <path> at <sha>`, current by the same rule as a review. Orient's table doesn't change.
@@ -233,7 +237,7 @@ the reviewers see a feature working without checking out the branch. Designed on
   running product connects to before anything writes. Nothing isolated → the user's local environment only with their
   yes, given at the gate in a feature's run. Shared, staging and production environments never.
 - **It never holds the pull request back.** A bug it finds is a review finding for oktu-code. Any other failure is a
-  line under Needs you and in the description.
+  line under Needs you.
 - **Not evidence.** The session that wrote the code records it, so it replaces no journey and no outside check.
 - **No bundled script.** The agent writes one for each demo and throws it away. Playwright is the one tool named; work
   without a screen is shown on a drawn terminal, from exactly the commands that ran and what they printed.
@@ -251,8 +255,7 @@ the reviewers see a feature working without checking out the branch. Designed on
   pace. The no-skill videos were already clear, and in one of the three API runs the terminal drew `curl` commands that
   were never sent.
 - **Evals.** `demo-web`, `demo-api`, and `demo-ship` for the handoff from review to a finished branch; the quiz covers
-  the gate, isolation, hosted databases, bugs and failed recordings. Uploading to a pull request, Windows, Linux and
-  phone simulators are untested.
+  the gate, isolation, hosted databases, bugs and failed recordings. Windows, Linux and phone simulators are untested.
 
 ## Why
 

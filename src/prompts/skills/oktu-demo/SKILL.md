@@ -31,9 +31,10 @@ feature's run, or with nobody to answer, go on without it and put that command i
    struggles → smaller, then captioned screenshots. Nothing here can make it → say what's missing; don't stage a
    substitute. Check that the file plays and a frame from each scene is readable.
 6. **Clean up**, also when the run fails: remove what carries the demo's name and nothing else, then the temporary
-   folder, unless the user wants the script. Keep the video outside the repo, where the user can open it.
-7. **Hand over** its path, its scenes, and what was faked, skipped or left behind. Called by oktu-ship → it attaches the
-   video. On your own, attach it to a pull request only when asked; too big → make it smaller, else give the path.
+   folder, unless the user wants the script. Keep the video in its own `mktemp -d /tmp/oktu-XXXXXX` unless told
+   otherwise.
+7. **Hand over** its path, which only this user can open and a restart may clear, its scenes, and what was faked,
+   skipped or left behind. Attach it to a pull request only when asked; too big → make it smaller, else give the path.
 
 A scene that fails because the product is broken is a bug to report, not to film or work around; in a feature's run,
 oktu-code fixes it.

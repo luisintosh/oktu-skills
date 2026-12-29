@@ -27,7 +27,7 @@ otherwise:
      can't), and a second-opinion reviewer when another provider is installed.
   8. Only when an `uncovered` scenario needs a browser: which tool drives it, as [`## Browser`](#browser) says.
   9. Only when the change shows in a UI, an API or a CLI and oktu-demo sits next to this skill: a demo video, recorded
-     before the pull request and attached to it, or left on this machine when there's none. Recommend it for a new
+     before the pull request and kept out of it, in a private temporary folder on this machine. Recommend it for a new
      screen or flow, else recommend no. When the project can't run apart from the user's own environment, list what the
      demo would create there and ask for that too (`local ok`); a no to that means no video. No `ffmpeg` on this machine
      → say the video is quicker to make and a smaller file with it, and give the one command that installs it on this
