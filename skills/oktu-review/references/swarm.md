@@ -6,9 +6,9 @@ nothing; every fix is oktu-code's.
 ## Orient
 
 Find the feature's folder: by the slug the user gave, else the current `feat/<slug>` branch, else the one under
-`.oktu/tasks/` (hidden; or the path AGENTS.md names) on this branch, committed or not. No folder, but the last commit
-removed one, on a branch other than the base: the stage is oktu-ship, at Publish. No folder at all: this skill's own
-steps say how to start.
+`.oktu/tasks/` (hidden; or the path AGENTS.md names) on this branch, committed or not. No folder, but the last commit,
+not yet on the base, moved this branch's own (not that of a branch it was cut from) to `.oktu/done/`: the stage is
+oktu-ship, at Publish. No folder at all: this skill's own steps say how to start.
 
 With a folder, read `progress.md` and take the first stage that matches. A green, `- try` or `- review` line above the
 last `- approved` line no longer counts: the plan changed after it. A review is current when it's at HEAD, or at a

@@ -4,15 +4,15 @@ description: Use when a reviewed feature is ready for its pull request, or the u
 argument-hint: "[<slug>]"
 ---
 
-Ship a reviewed feature: check it's ready, settle what's left as the gate decided, leave the repo without the feature's
-folder, and open a draft pull request a reviewer can read in a few minutes.
+Ship a reviewed feature: check it's ready, settle what's left as the gate decided, archive the feature's folder, and
+open a draft pull request a reviewer can read in a few minutes.
 
 ## Orient
 
 Find the feature's folder: by the slug the user gave, else the current `feat/<slug>` branch, else the one under
-`.oktu/tasks/` (hidden; or the path AGENTS.md names) on this branch, committed or not. No folder, but the last commit
-removed one, on a branch other than the base: the stage is oktu-ship, at Publish. No folder at all: this skill's own
-steps say how to start.
+`.oktu/tasks/` (hidden; or the path AGENTS.md names) on this branch, committed or not. No folder, but the last commit,
+not yet on the base, moved this branch's own (not that of a branch it was cut from) to `.oktu/done/`: the stage is
+oktu-ship, at Publish. No folder at all: this skill's own steps say how to start.
 
 With a folder, read `progress.md` and take the first stage that matches. A green, `- try` or `- review` line above the
 last `- approved` line no longer counts: the plan changed after it. A review is current when it's at HEAD, or at a
@@ -32,10 +32,10 @@ A request aimed at this skill goes ahead whatever the stage, such as a plan revi
 the folder next to this skill's. Commands come from `progress.md`'s `- tools:` line, else the repo's AGENTS.md, else its
 manifests. The base is the `- base` line's branch, or its remote copy when that's ahead, never a guess.
 
-At Publish with the folder already removed: the last commit's message holds the PR body, and its parent still holds
-`progress.md` (`git show HEAD~1:<folder>/progress.md`). A branch that never had a folder ("open a PR for this branch"):
-commit the work the user wants in it, draft the body from the diff and the commits, skip the checklist and the look
-back, and say in the body that no gate ran.
+At Publish with the folder already archived: the last commit's message holds the PR body, and `progress.md` is in the
+folder's new place. A branch that never had a folder ("open a PR for this branch"): commit the work the user wants in
+it, draft the body from the diff and the commits, skip the checklist and the look back, and say in the body that no gate
+ran.
 
 **Forge and tracker.** Reach pull requests and tickets with whatever CLI, MCP server or skill this session has (`gh`,
 say). For a feature, the `- tools:` line in its `progress.md` names the ones settled on. Otherwise pick one tool per job
@@ -45,9 +45,11 @@ and name it once. A repo with no remote has no forge: say so once and work local
 
 1. **Check.** Run the checklist in [references/checklist.md](references/checklist.md) against `progress.md`
    ([references/folder.md](references/folder.md)) and git. Nothing ships past a failed item.
-2. **Look back.** Run oktu-guardrails' session review (its `SKILL.md` sits next to this skill's) while the folder is
-   still here.
-3. **Settle what's left** the way the gate's `- ending` line says, without another question. File only what the gate
+2. **Before and after**, once any demo is recorded. The change shows in a UI → take screenshots of it on the base and on
+   this branch, as [references/screenshots.md](references/screenshots.md) says.
+3. **Look back.** Run oktu-guardrails' session review (its `SKILL.md` sits next to this skill's) before the folder is
+   archived.
+4. **Settle what's left** the way the gate's `- ending` line says, without another question. File only what the gate
    approved: with no such line, open a draft and list the follow-ups.
    - A `manual` verdict stays an unticked box in the PR's Acceptance, with its steps, and goes under Needs you.
    - Each follow-up, as [references/follow-ups.md](references/follow-ups.md) says.
@@ -55,20 +57,23 @@ and name it once. A repo with no remote has no forge: say so once and work local
 
    Commit what changed in `progress.md` and `docs/GUARDRAILS.md`.
 
-4. **Draft the PR body** from `plan.md`, `progress.md` and the diff, as [references/pr.md](references/pr.md) says, or
+5. **Draft the PR body** from `plan.md`, `progress.md` and the diff, as [references/pr.md](references/pr.md) says, or
    fill the repo's PR template with the same content when it has one.
-5. **Remove the folder** in one last commit whose message body is the PR body (`docs: remove the csv export plan`), with
-   `git commit -F <file>`.
-6. **Publish.** With a remote: push and open the PR against the `- base` branch, attaching the `- video` file, as a
-   draft unless the gate said otherwise. One exists already, open or merged → open no other. Without a remote, or when
-   the user wants no PR: end with "`feat/<slug>` is ready to merge locally" and the command
-   (`git merge --squash feat/<slug>` from `<base>`), which you don't run. Never merge, approve or close it, and never
-   push to the default branch.
+6. **Archive the folder** in one last commit: `git mv` it to `.oktu/done/<date>-<ticket id>-<slug>/` (create
+   `.oktu/done/` first), such as `2026-12-28-LIN-142-csv-export`, `42` for issue #42, or no id when there's no ticket.
+   Format it when the repo's checks cover Markdown. On GitHub, add `.oktu/done/** linguist-generated` to
+   `.gitattributes` when it's missing, so reviewers see it collapsed. The message body is the PR body
+   (`docs: archive the csv export plan`), with `git commit -F <file>`.
+7. **Publish.** With a remote: push and open the PR against the `- base` branch, attaching the screenshots this session
+   took (a new session takes them again), as a draft unless the gate said otherwise. One exists already, open or merged
+   → open no other. Without a remote, or when the user wants no PR: end with "`feat/<slug>` is ready to merge locally"
+   and the command (`git merge --squash feat/<slug>` from `<base>`), which you don't run. Never merge, approve or close
+   it, and never push to the default branch.
 
 The user answers the report later, such as a manual check that passed → update the PR description to match. Changed code
 goes through oktu-feedback. Marking the PR ready is the user's, or yours when they ask.
 
-Others' commits pulled, merged or rebased in before you push make the review stale. When your last commit removed the
+Others' commits pulled, merged or rebased in before you push make the review stale. When your last commit archived the
 folder and isn't pushed, drop it first (`git reset --keep HEAD~1`). Then run `install` and `build`, and start again at
 Check. After the push, a conflict with the base goes under Needs you.
 
@@ -120,9 +125,9 @@ ask. Log a change of mind as a new line. A fix round and its re-review always ha
 Show the full report in auto too. Your own sections: **The change, explained**, as oktu-explain's `references/change.md`
 says (its folder sits next to this skill's; not installed → leave it out, unmentioned); **Decisions taken**: every
 `- decision` line since the gate, quoting any text a user will read, each with what to say to change it; the PR body's
-How to try it; the PR link (or the local branch) and video, the tickets filed and any draft left to paste; and the
-guardrails proposed, which a "yes" applies. Next is **oktu-guardrails** when a row is marked `picked`, else **stop**.
-After it, answer questions about the feature from the diff, read-only.
+How to try it; the PR link (or the local branch), the path of the video and of screenshots no PR holds, the tickets
+filed and any draft left to paste; and the guardrails proposed, which a "yes" applies. Next is **oktu-guardrails** when
+a row is marked `picked`, else **stop**. After it, answer questions about the feature from the diff, read-only.
 
 **Who does what.** This session plans, codes, commits and pushes; a reviewer is a fresh subagent that only reports and
 changes no file; every fix is oktu-code's, in this session or a coder subagent, one writer at a time. Merging, approving

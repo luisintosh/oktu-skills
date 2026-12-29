@@ -8,8 +8,9 @@ Settle one round of outside review on a shipped feature: the comments on its pul
 or names as a file. Check each claim against the code, let the user decide once what to do with them, then fix what they
 approve and answer every reviewer without asking again.
 
-The feature's folder is gone by now (oktu-ship removes it), so this round lives in this session, its fixes in commits
-and its answers in replies; nothing else records it.
+The feature's folder is archived by now, in `.oktu/done/`: read its `plan.md` and decisions, when it has one, before you
+judge a comment. Nothing is added to it: this round lives in this session, its fixes in commits and its answers in
+replies.
 
 **Forge and tracker.** Reach pull requests and tickets with whatever CLI, MCP server or skill this session has (`gh`,
 say). For a feature, the `- tools:` line in its `progress.md` names the ones settled on. Otherwise pick one tool per job
@@ -47,9 +48,10 @@ and name it once. A repo with no remote has no forge: say so once and work local
    `references/file.md` in oktu-guardrails, next to this skill), and commit it with the fixes. No such file → name the
    tool in your report instead.
 6. **Close.** Push when there's a remote. With a PR, reply in each thread taken in, and leave resolving threads to the
-   reviewer. Edit the PR description only where a fix made it untrue. A fix outdates its demo video → suggest
-   `/oktu-demo`. A ticket the user approved at step 3 is filed and gets a line under the description's `## Follow-ups`,
-   when it has one; a follow-up found since goes in your report, not filed.
+   reviewer. Edit the PR description only where a fix made it untrue; an outdated screenshot is taken again as
+   oktu-ship's `references/screenshots.md` says. A fix outdates the feature's demo video → suggest `/oktu-demo`. A
+   ticket the user approved at step 3 is filed and gets a line under the description's `## Follow-ups`, when it has one;
+   a follow-up found since goes in your report, not filed.
 
 ## Replies
 
