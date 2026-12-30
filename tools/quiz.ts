@@ -5,14 +5,15 @@
  * from a temp folder with no tools, MCP servers, skills or settings, so only Oktu's files are in context. The whole quiz
  * is answered and graded `--runs` times, side by side, and each scenario and query gets a pass rate: under `--min-rate`
  * it fails the run, under 100% it is listed as flaky.
- *   node tools/quiz.ts [--model <alias>] [--runs <n>] [--min-rate <0..1>]   defaults: EVAL_MODEL, EVAL_RUNS, EVAL_MIN_RATE
+ *   node tools/quiz.ts [--model <alias>] [--effort <level>] [--runs <n>] [--min-rate <0..1>]
+ *   defaults: EVAL_MODEL, EVAL_EFFORT, EVAL_RUNS, EVAL_MIN_RATE
  */
 import * as fsSync from "node:fs"
 import * as fs from "node:fs/promises"
 import * as os from "node:os"
 import * as path from "node:path"
 import { z } from "zod"
-import { EVAL_MODEL, repeatFlags, root, sh, shAsync } from "./eval-lib.ts"
+import { EVAL_EFFORT, EVAL_MODEL, flag, repeatFlags, root, sh, shAsync } from "./eval-lib.ts"
 
 const quizFile = path.join(root, "evals", "quiz.json")
 const resultsFile = path.join(root, "evals", "results", "quiz.jsonl")
@@ -173,7 +174,7 @@ export function judgeRates(rates: Rate[], minRate: number): { failed: Rate[]; fl
 type Call = { text: string; leaks: string[]; inputTokens: number; outputTokens: number }
 
 /** One headless turn from an empty temp folder, with `system` replacing Claude Code's system prompt. */
-async function call(model: string, system: string, prompt: string): Promise<Call> {
+async function call(model: string, system: string, prompt: string, effort?: string): Promise<Call> {
   const dir = fsSync.mkdtempSync(path.join(os.tmpdir(), "oktu-quiz-"))
   try {
     const systemFile = path.join(dir, "system.md")
@@ -185,6 +186,7 @@ async function call(model: string, system: string, prompt: string): Promise<Call
         prompt,
         "--model",
         model,
+        ...(effort ? ["--effort", effort] : []),
         "--system-prompt-file",
         systemFile,
         "--tools",
@@ -255,8 +257,8 @@ export async function askJson<S extends z.ZodType, C extends { text: string }>(
 }
 
 /** Answers `quiz` and grades it; scenarios the judge left without a verdict are graded once more, alone. */
-async function runQuiz(model: string, system: string, quiz: Quiz) {
-  const answered = await askJson(() => call(model, system, answerPrompt(quiz)), Answers)
+async function runQuiz(model: string, effort: string, system: string, quiz: Quiz) {
+  const answered = await askJson(() => call(model, system, answerPrompt(quiz), effort), Answers)
   const answers = answered.value
   const judge = (q: Quiz) => askJson(() => call("haiku", JUDGE_SYSTEM, judgePrompt(q, answers)), Verdicts)
   const judged = await judge(quiz)
@@ -272,9 +274,8 @@ async function runQuiz(model: string, system: string, quiz: Quiz) {
 }
 
 async function main(argv: string[]): Promise<number> {
-  const i = argv.indexOf("--model")
-  const model = i === -1 ? EVAL_MODEL : argv[i + 1]
-  if (!model) throw new Error("usage: node tools/quiz.ts [--model <alias>] [--runs <n>] [--min-rate <0..1>]")
+  const model = flag(argv, "--model") ?? EVAL_MODEL
+  const effort = flag(argv, "--effort") ?? EVAL_EFFORT
   const { runs, minRate } = repeatFlags(argv)
   if (!fsSync.existsSync(skillsDir)) throw new Error("no dist/product: run `pnpm run build` first")
   const quiz = await loadQuiz()
@@ -287,9 +288,9 @@ async function main(argv: string[]): Promise<number> {
   ].join("\n")
 
   console.log(
-    `quiz: ${quiz.questions.length} scenarios, ${quiz.routing.length} routing queries, ${runs} runs, answered by ${model}`,
+    `quiz: ${quiz.questions.length} scenarios, ${quiz.routing.length} routing queries, ${runs} runs, answered by ${model} at ${effort} effort`,
   )
-  const results = await Promise.all(Array.from({ length: runs }, () => runQuiz(model, system, quiz)))
+  const results = await Promise.all(Array.from({ length: runs }, () => runQuiz(model, effort, system, quiz)))
   const questions = tally(results.map((r) => r.questions))
   const routing = tally(results.map((r) => r.routing))
   const scenario = judgeRates(questions, minRate)
@@ -329,7 +330,7 @@ async function main(argv: string[]): Promise<number> {
   await fs.mkdir(path.dirname(resultsFile), { recursive: true })
   await fs.appendFile(
     resultsFile,
-    `${JSON.stringify({ date: new Date().toISOString(), sha: sha + dirty, model, runs, minRate, scenarios: passing, scenarioRate: Number(share(questions).toFixed(3)), routing: routed, routingRate: Number(share(routing).toFixed(3)), failed: cases(failed), flaky: cases(flaky), unclear, leaked, ...tokens })}\n`,
+    `${JSON.stringify({ date: new Date().toISOString(), sha: sha + dirty, model, effort, runs, minRate, scenarios: passing, scenarioRate: Number(share(questions).toFixed(3)), routing: routed, routingRate: Number(share(routing).toFixed(3)), failed: cases(failed), flaky: cases(flaky), unclear, leaked, ...tokens })}\n`,
   )
   return failed.length || leaked.length ? 1 : 0
 }

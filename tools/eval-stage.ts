@@ -4,9 +4,11 @@
  * (.oktu/tasks/), run headless with a turn cap, and graded by scripts that read git, the task file and the
  * transcript.
  *   validate                     build each stage's starting point and check it (no agents)
- *   run [--tier smoke] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--runs <n>] [--min-rate <0..1>] [--judge]
- *       [--keep]                 run the selected stages; --changed keeps only those whose prompts changed since <ref>
- *                                (default master); --model picks the agent's model (default EVAL_MODEL); --runs repeats
+ *   run [--tier smoke] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--effort <level>] [--runs <n>]
+ *       [--min-rate <0..1>] [--judge] [--keep]
+ *                                run the selected stages; --changed keeps only those whose prompts changed since <ref>
+ *                                (default master); --model and --effort pick the agent's model and effort (default
+ *                                EVAL_MODEL and EVAL_EFFORT); --runs repeats
  *                                each stage side by side (default EVAL_RUNS) and it passes when --min-rate of them are
  *                                clean (default EVAL_MIN_RATE) and no contract check failed in any; --judge grades the
  *                                `judge` expectations with one cheap model call per run
@@ -21,8 +23,10 @@ import { z } from "zod"
 import {
   CLAUDE_ALLOWED,
   copyDir,
+  EVAL_EFFORT,
   EVAL_MODEL,
   FEATURES_DIR,
+  flag,
   install,
   isDir,
   moveUserSkillsAside,
@@ -481,12 +485,12 @@ function prompt(stage: Stage): string {
   return stage.prompt.startsWith("/") ? stage.prompt : `/${stage.skill} ${stage.prompt}`
 }
 
-type Options = { model: string; run: number; runs: number; judge: boolean; keep: boolean }
+type Options = { model: string; effort: string; run: number; runs: number; judge: boolean; keep: boolean }
 /** One run of a stage: the checks it failed, whether it loaded more than the workspace, and what to print. */
 export type Run = { failures: Graded[]; leaked: boolean; report: string[] }
 
 async function runOnce(stage: Stage, opts: Options): Promise<Run> {
-  const { model, run, runs } = opts
+  const { model, effort, run, runs } = opts
   const { ws, base } = await setup(stage)
   try {
     const problems = await startProblems(stage, ws)
@@ -502,6 +506,8 @@ async function runOnce(stage: Stage, opts: Options): Promise<Run> {
         "--verbose",
         "--model",
         model,
+        "--effort",
+        effort,
         "--setting-sources",
         "project",
         "--strict-mcp-config",
@@ -535,7 +541,7 @@ async function runOnce(stage: Stage, opts: Options): Promise<Run> {
     const contractFailed = contract.filter((g) => g.pass === false).length
     await fs.appendFile(
       path.join(resultsDir, `${stage.id}.jsonl`),
-      `${JSON.stringify({ stage: stage.id, date: new Date().toISOString(), model, run, runs, passed, failed: failures.length, contractFailed, skipped, turns: t.turns, endedBy: t.subtype, wallSeconds, costUsd: used.costUsd, inputTokens: used.inputTokens, outputTokens: used.outputTokens, failures: failures.map((f) => f.expect) })}\n`,
+      `${JSON.stringify({ stage: stage.id, date: new Date().toISOString(), model, effort, run, runs, passed, failed: failures.length, contractFailed, skipped, turns: t.turns, endedBy: t.subtype, wallSeconds, costUsd: used.costUsd, inputTokens: used.inputTokens, outputTokens: used.outputTokens, failures: failures.map((f) => f.expect) })}\n`,
     )
     const report = [
       `  ${failures.length ? "✗" : "✓"} run ${run}/${runs}: ${passed}/${graded.length - skipped} checks${skipped ? ` (${skipped} judge skipped)` : ""} · contract ${contract.length - contractFailed}/${contract.length} · ${t.turns ?? "?"} turns${t.subtype === "error_max_turns" ? " (hit the cap)" : ""} · ${wallSeconds}s · ${used.inputTokens ?? "?"} in / ${used.outputTokens ?? "?"} out tokens`,
@@ -569,6 +575,7 @@ async function runStages(args: string[]): Promise<number> {
   const tier = flag(args, "--tier")
   const only = flag(args, "--stage")
   const model = flag(args, "--model") ?? EVAL_MODEL
+  const effort = flag(args, "--effort") ?? EVAL_EFFORT
   const { runs, minRate } = repeatFlags(args)
   let stages = (await loadStages()).filter((s) => (!tier || s.tier === tier) && (!only || s.id === only))
   if (args.includes("--changed")) {
@@ -586,7 +593,7 @@ async function runStages(args: string[]): Promise<number> {
   for (const stage of stages) {
     // Every run finishes before an error is raised, so none is left running with the user's skills put back.
     const settled = await Promise.allSettled(
-      Array.from({ length: runs }, (_, i) => runOnce(stage, { model, run: i + 1, runs, judge, keep })),
+      Array.from({ length: runs }, (_, i) => runOnce(stage, { model, effort, run: i + 1, runs, judge, keep })),
     )
     const results = settled.map((s) => {
       if (s.status === "rejected") throw s.reason
@@ -594,18 +601,13 @@ async function runStages(args: string[]): Promise<number> {
     })
     const { clean, ok, checks } = summarize(results, minRate)
     if (!ok) failed++
-    console.log(`${ok ? "✓" : "✗"} ${stage.id} (${model}): ${clean}/${runs} runs passed`)
+    console.log(`${ok ? "✓" : "✗"} ${stage.id} (${model}, ${effort} effort): ${clean}/${runs} runs passed`)
     for (const line of results.flatMap((r) => r.report)) console.log(line)
     for (const c of checks) {
       console.log(`  ✗ ${c.failedIn}/${runs} ${c.contract ? "[contract] " : ""}${c.expect} — ${c.detail}`)
     }
   }
   return failed ? 1 : 0
-}
-
-function flag(args: string[], name: string): string | undefined {
-  const i = args.indexOf(name)
-  return i === -1 ? undefined : args[i + 1]
 }
 
 async function main(argv: string[]): Promise<number> {
@@ -620,7 +622,7 @@ async function main(argv: string[]): Promise<number> {
     }
   }
   console.error(
-    "Usage: node tools/eval-stage.ts validate | run [--tier smoke|stage] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--runs <n>] [--min-rate <0..1>] [--judge] [--keep]",
+    "Usage: node tools/eval-stage.ts validate | run [--tier smoke|stage] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--effort <level>] [--runs <n>] [--min-rate <0..1>] [--judge] [--keep]",
   )
   return 2
 }

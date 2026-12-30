@@ -72,7 +72,7 @@ Two tiers, cheapest first:
 
 | Tier  | Command               | When                                              | Usage                                                                          |
 | ----- | --------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------ |
-| quiz  | `pnpm run eval:quiz`  | after changing a prompt or a description          | one Sonnet and one Haiku call per run, 5 runs                                  |
+| quiz  | `pnpm run eval:quiz`  | after changing a prompt or a description          | one Opus and one Haiku call per run, 5 runs                                    |
 | stage | `pnpm run eval:stage` | after changing the workflow, and before a release | 5 headless runs per stage, some with subagents; `auto-run` is a whole workflow |
 
 - `evals/quiz.json` holds the quiz: scenarios (`situation`, `ask`, `expect`) and routing queries (`query`, the `skill`
@@ -83,29 +83,29 @@ Two tiers, cheapest first:
   pass rate. One under `--min-rate` (default 0.8, so 4 of 5) fails the run; one under 100% that still passes is listed
   as flaky. A reply that isn't valid JSON is asked for again, twice at most. Both calls run headless on your Claude Code
   login from an empty temp folder, with no tools, MCP servers, skills or settings; the run fails if the init event shows
-  any. `--model <model>` picks the answering model (default Sonnet 5.6, `EVAL_MODEL` in `tools/eval-lib.ts`). It prints
-  each failure and flaky case with its passes and the judge's reason, each `unclear` note (where the model found the
-  files didn't settle a scenario) and the tokens spent, and appends a line to `evals/results/quiz.jsonl`. Write `expect`
-  as "Pass if …; fail if …". A question tests one decision: put the rest in another question, since a short answer that
-  skips a sub-point fails.
+  any. `--model <model>` and `--effort <level>` pick the answering model and its effort (default Opus 5.6 at medium
+  effort, `EVAL_MODEL` and `EVAL_EFFORT` in `tools/eval-lib.ts`). It prints each failure and flaky case with its passes
+  and the judge's reason, each `unclear` note (where the model found the files didn't settle a scenario) and the tokens
+  spent, and appends a line to `evals/results/quiz.jsonl`. Write `expect` as "Pass if …; fail if …". A question tests
+  one decision: put the rest in another question, since a short answer that skips a sub-point fails.
 - `evals/stages/` holds stage evals: one step of a skill, started from a prepared repo and task file, capped in turns
   and graded by scripts. They see what the quiz can't: the tools the agent really calls and what reaches git. Each runs
-  on the same default (`--model` to change it) with project settings only and no MCP server, so your CLAUDE.md, hooks,
-  skills and plugins stay out; a run whose init event shows otherwise fails. `pnpm run eval:validate` (also in CI)
-  checks each stage's starting point holds (it needs a prior `pnpm run build`). A stage runs `--runs` times and passes
-  when `--min-rate` of them are clean and no contract check failed in any. See
+  on the same default (`--model` and `--effort` to change it) with project settings only and no MCP server, so your
+  CLAUDE.md, hooks, skills and plugins stay out; a run whose init event shows otherwise fails. `pnpm run eval:validate`
+  (also in CI) checks each stage's starting point holds (it needs a prior `pnpm run build`). A stage runs `--runs` times
+  and passes when `--min-rate` of them are clean and no contract check failed in any. See
   [evals/stages/README.md](evals/stages/README.md).
 
 ## Tooling (TypeScript on Node)
 
-| Script                     | Purpose                                                                      |
-| -------------------------- | ---------------------------------------------------------------------------- |
-| `node tools/transpile.ts`  | `src/` → `dist/product` (skills, README, LICENSE)                            |
-| `node tools/check.ts`      | hygiene                                                                      |
-| `node tools/quiz.ts`       | prompt quiz: `[--model] [--runs] [--min-rate]`                               |
-| `node tools/eval-stage.ts` | stage evals: `validate`, `run [--stage <id>] [--changed] [--runs] [--judge]` |
-| `node tools/wireframe.ts`  | checks on an `oktu-wireframe` page, used by its tests and stage evals        |
-| `pnpm run release`         | copy `dist/product/skills` to `skills/` in a release commit, tag it          |
+| Script                     | Purpose                                                                                 |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| `node tools/transpile.ts`  | `src/` → `dist/product` (skills, README, LICENSE)                                       |
+| `node tools/check.ts`      | hygiene                                                                                 |
+| `node tools/quiz.ts`       | prompt quiz: `[--model] [--effort] [--runs] [--min-rate]`                               |
+| `node tools/eval-stage.ts` | stage evals: `validate`, `run [--stage <id>] [--changed] [--effort] [--runs] [--judge]` |
+| `node tools/wireframe.ts`  | checks on an `oktu-wireframe` page, used by its tests and stage evals                   |
+| `pnpm run release`         | copy `dist/product/skills` to `skills/` in a release commit, tag it                     |
 
 `pnpm run build` runs transpile.
 

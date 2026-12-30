@@ -11,18 +11,23 @@ export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 export const fixture = path.join(root, "test", "fixture-repo")
 
 /** The model the evals run on unless --model names another. A full id: the `sonnet` alias moves between versions. */
-export const EVAL_MODEL = "claude-sonnet-5-6"
+export const EVAL_MODEL = "claude-opus-5-6"
+/** The effort that model runs at unless --effort names another. */
+export const EVAL_EFFORT = "medium"
 
 /** How often an eval repeats each case, and the share of those runs a case has to pass, unless a flag says otherwise. */
 export const EVAL_RUNS = 5
 export const EVAL_MIN_RATE = 0.8
 
+/** The value after a flag, or undefined when the flag isn't there. */
+export function flag(args: string[], name: string): string | undefined {
+  const i = args.indexOf(name)
+  return i === -1 ? undefined : args[i + 1]
+}
+
 /** `--runs <n>` and `--min-rate <0..1>`. */
 export function repeatFlags(args: string[]): { runs: number; minRate: number } {
-  const value = (name: string, fallback: number) => {
-    const i = args.indexOf(name)
-    return i === -1 ? fallback : Number(args[i + 1])
-  }
+  const value = (name: string, fallback: number) => (args.includes(name) ? Number(flag(args, name)) : fallback)
   const runs = value("--runs", EVAL_RUNS)
   const minRate = value("--min-rate", EVAL_MIN_RATE)
   if (!Number.isInteger(runs) || runs < 1) throw new Error("--runs takes a whole number, 1 or more")
