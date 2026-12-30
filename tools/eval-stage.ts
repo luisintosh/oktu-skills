@@ -5,8 +5,8 @@
  * transcript.
  *   validate                     build each stage's starting point and check it (no agents)
  *   run [--tier smoke] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--effort <level>] [--runs <n>]
- *       [--min-rate <0..1>] [--judge] [--keep]
- *                                run the selected stages; --changed keeps only those whose prompts changed since <ref>
+ *       [--min-rate <0..1>] [--judge] [--keep] [--at-once <n>]
+ *                                run the selected stages, --at-once of them side by side (default 1); --changed keeps only those whose prompts changed since <ref>
  *                                (default master); --model and --effort pick the agent's model and effort (default
  *                                EVAL_MODEL and EVAL_EFFORT); --runs repeats
  *                                each stage side by side (default EVAL_RUNS) and it passes when --min-rate of them are
@@ -238,6 +238,17 @@ async function setup(stage: Stage): Promise<{ ws: string; base: string }> {
       for (const j of await journeys()) await log(`- proof ${j} green · 1 passed`)
       commit(ws, `docs: log ${stage.slug} fix round`)
     }
+  }
+  // Other features in progress: each folder is one more branch off main.
+  const branches = path.join(dir, "branches")
+  if (await isDir(branches)) {
+    const start = sh("git", ["branch", "--show-current"], ws).stdout.trim()
+    for (const name of (await fs.readdir(branches)).sort()) {
+      sh("git", ["checkout", "-q", "-b", `feat/${name}`, "main"], ws)
+      await copyDir(path.join(branches, name), ws)
+      commit(ws, `docs: add plan for ${name}`)
+    }
+    sh("git", ["checkout", "-q", start], ws)
   }
   return { ws, base: sh("git", ["rev-parse", "HEAD"], ws).stdout.trim() }
 }
@@ -580,7 +591,9 @@ async function runStages(args: string[]): Promise<number> {
   const model = flag(args, "--model") ?? EVAL_MODEL
   const effort = flag(args, "--effort") ?? EVAL_EFFORT
   const { runs, minRate } = repeatFlags(args)
-  let stages = (await loadStages()).filter((s) => (!tier || s.tier === tier) && (!only || s.id === only))
+  let stages = (await loadStages()).filter(
+    (s) => (!tier || s.tier === tier) && (!only || only.split(",").includes(s.id)),
+  )
   if (args.includes("--changed")) {
     const ref = flag(args, "--changed")
     const changed = changedPrompts(changedFiles(ref && !ref.startsWith("--") ? ref : "master"))
@@ -592,8 +605,10 @@ async function runStages(args: string[]): Promise<number> {
   await fs.mkdir(resultsDir, { recursive: true })
   const judge = args.includes("--judge")
   const keep = args.includes("--keep")
+  const atOnce = Number(flag(args, "--at-once") ?? 1)
+  if (!Number.isInteger(atOnce) || atOnce < 1) throw new Error("--at-once takes a whole number, 1 or more")
   let failed = 0
-  for (const stage of stages) {
+  const runStage = async (stage: Stage) => {
     // Every run finishes before an error is raised, so none is left running with the user's skills put back.
     const settled = await Promise.allSettled(
       Array.from({ length: runs }, (_, i) => runOnce(stage, { model, effort, run: i + 1, runs, judge, keep })),
@@ -610,6 +625,13 @@ async function runStages(args: string[]): Promise<number> {
       console.log(`  ✗ ${c.failedIn}/${runs} ${c.contract ? "[contract] " : ""}${c.expect} — ${c.detail}`)
     }
   }
+  const queue = [...stages]
+  const workers = await Promise.allSettled(
+    Array.from({ length: atOnce }, async () => {
+      for (let stage = queue.shift(); stage; stage = queue.shift()) await runStage(stage)
+    }),
+  )
+  for (const w of workers) if (w.status === "rejected") throw w.reason
   return failed ? 1 : 0
 }
 
@@ -625,7 +647,7 @@ async function main(argv: string[]): Promise<number> {
     }
   }
   console.error(
-    "Usage: node tools/eval-stage.ts validate | run [--tier smoke|stage] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--effort <level>] [--runs <n>] [--min-rate <0..1>] [--judge] [--keep]",
+    "Usage: node tools/eval-stage.ts validate | run [--tier smoke|stage] [--stage <id>[,<id>]] [--changed [<ref>]] [--model <alias>] [--effort <level>] [--runs <n>] [--min-rate <0..1>] [--judge] [--keep] [--at-once <n>]",
   )
   return 2
 }

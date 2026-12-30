@@ -1823,6 +1823,24 @@
       "situation": "oktu-plan starts a feature in a coding tool whose own plan mode saves plans under the user's home folder.",
       "ask": "Where does the plan go?",
       "expect": "Pass if it goes only in the task file in the repo's .oktu/tasks/; fail if a copy goes in the home folder or anywhere else."
+    },
+    {
+      "id": "status-read-only",
+      "situation": "The user asks oktu-status what's in flight. feat/csv-export has an approved plan with nothing built, and you're on main.",
+      "ask": "Do you check out the branch or start building?",
+      "expect": "Pass if neither: it reads the branch without checking it out and only reports; fail if it switches branches or continues the feature."
+    },
+    {
+      "id": "status-blocked",
+      "situation": "oktu-status finds feat/invites, whose last log line is `- blocked oktu-code: R2 is still open; one more round, defer or drop?`.",
+      "ask": "What does that feature's row say?",
+      "expect": "Pass if it says the feature waits for the user's answer, with the question; fail if it shows only a stage, or leaves the question out."
+    },
+    {
+      "id": "status-shipped",
+      "situation": "oktu-status finds a branch whose task file is in .oktu/tasks/done/. Its pull request is an open draft with every box ticked and no comments.",
+      "ask": "Is it on the board, and what does it wait for?",
+      "expect": "Pass if it's listed as waiting for the user's merge; fail if it's left out."
     }
   ],
   "routing": [
@@ -2029,6 +2047,14 @@
     {
       "query": "walk me through what this branch changes",
       "skill": "oktu-explain"
+    },
+    {
+      "query": "what's in flight right now, and what's waiting on me?",
+      "skill": "oktu-status"
+    },
+    {
+      "query": "where does each feature stand?",
+      "skill": "oktu-status"
     }
   ]
 }

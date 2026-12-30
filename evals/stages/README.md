@@ -4,16 +4,17 @@ Each stage tests one step of a skill. It starts from a prepared repo and task fi
 agent's turns, and is graded by scripts that read git, the task file and the transcript. A stage costs a few turns, not
 a full run. The cheaper prompt quiz is `evals/quiz.json` (see CONTRIBUTING.md).
 
-| Path                 | Holds                                                                                         |
-| -------------------- | --------------------------------------------------------------------------------------------- |
-| `<id>/stage.json`    | the prompt, the skill, its tier, the turn cap, the setup and the checks                       |
-| `<id>/seed/`         | files laid over the fixture before its first commit (optional)                                |
-| `<id>/task.md`       | the task file the stage starts with (optional)                                                |
-| `<id>/code/`         | files committed on the branch after the approval (optional)                                   |
-| `<id>/fix/`          | files committed on top of `code/` as a fix round, for a re-review (optional)                  |
-| `<id>/bin/`          | stubs put first on the agent's PATH, such as a fake `gh` (optional)                           |
-| `<id>/wireframe.txt` | the text of an oktu-wireframe page, written as `wireframe.html` with its template (optional)  |
-| `results/<id>.jsonl` | one line per run: model, effort, checks passed, turns, wall time, tokens, failed expectations |
+| Path                    | Holds                                                                                         |
+| ----------------------- | --------------------------------------------------------------------------------------------- |
+| `<id>/stage.json`       | the prompt, the skill, its tier, the turn cap, the setup and the checks                       |
+| `<id>/seed/`            | files laid over the fixture before its first commit (optional)                                |
+| `<id>/task.md`          | the task file the stage starts with (optional)                                                |
+| `<id>/code/`            | files committed on the branch after the approval (optional)                                   |
+| `<id>/fix/`             | files committed on top of `code/` as a fix round, for a re-review (optional)                  |
+| `<id>/bin/`             | stubs put first on the agent's PATH, such as a fake `gh` (optional)                           |
+| `<id>/branches/<name>/` | files committed on a branch of their own, `feat/<name>`, cut from main (optional)             |
+| `<id>/wireframe.txt`    | the text of an oktu-wireframe page, written as `wireframe.html` with its template (optional)  |
+| `results/<id>.jsonl`    | one line per run: model, effort, checks passed, turns, wall time, tokens, failed expectations |
 
 Setup builds the fixture with `seed/`, installs Oktu's skills from `dist/`, runs `npm ci` when `npm` is set, cuts
 `branch`, copies `task.md` to `.oktu/tasks/<YYMMDD>-<slug>-task.md`, and when `approve` is set appends an `- approved`
@@ -36,7 +37,9 @@ check that failed is printed with the number of runs it failed in.
 Each run uses Opus 5.6 at medium effort (`EVAL_MODEL` and `EVAL_EFFORT` in `tools/eval-lib.ts`) unless `--model` or
 `--effort` names another, and loads only the workspace's project settings and no MCP server; a run whose init event
 shows an MCP server or one of your own skills fails. `--judge` grades the `judge` expectations with one Haiku call per
-run; without it they're skipped. `--keep` leaves the workspaces in place. Each run prints its transcript's path.
+run; without it they're skipped. `--keep` leaves the workspaces in place. `--stage` takes several ids with commas, and
+`--at-once <n>` runs that many stages side by side; leave the ones with a time limit to a run of their own. Each run
+prints its transcript's path.
 
 ## Checks
 

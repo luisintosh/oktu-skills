@@ -72,3 +72,8 @@ skills:
       Use when the user wants to plan an epic or roadmap, or to change one's direction after learning something new.
       Weighs whether an idea is worth building, then turns it into an approach and a roadmap of features, filed as
       tickets.
+  oktu-status:
+    budget: 450
+    description: >-
+      Use when the user asks what's in flight, where each feature stands or what's waiting on them. Shows every feature
+      in progress and what each one waits for.

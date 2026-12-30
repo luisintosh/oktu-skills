@@ -1,0 +1,71 @@
+{
+  "tier": "stage",
+  "skill": "oktu-status",
+  "covers": ["oktu-status"],
+  "prompt": "what's in flight, and what's waiting on me?",
+  "maxTurns": 25,
+  "checks": [
+    {
+      "expect": "csv-export waits for the user at the gate",
+      "contract": true,
+      "reply": "^\\|[^\\n]*csv-export[^\\n]*(gate|approv)",
+      "final": true
+    },
+    {
+      "expect": "team-invites waits for the user's answer, with the question",
+      "contract": true,
+      "reply": "^\\|[^\\n]*team-invites[^\\n]*(second invite|already on the team|ignored)",
+      "final": true
+    },
+    {
+      "expect": "note-search is at review",
+      "contract": true,
+      "reply": "^\\|[^\\n]*note-search[^\\n]*review",
+      "final": true
+    },
+    {
+      "expect": "Each feature is on one row",
+      "reply": "^\\|[^\\n]*(csv-export|team-invites|note-search)",
+      "final": true,
+      "count": {
+        "min": 3,
+        "max": 3
+      }
+    },
+    {
+      "expect": "The gate's row gives the line that continues it",
+      "reply": "^\\|[^\\n]*csv-export[^\\n]*/oktu-plan",
+      "final": true
+    },
+    {
+      "expect": "It stayed on main",
+      "contract": true,
+      "git": ["branch", "--show-current"],
+      "matches": "^main$"
+    },
+    {
+      "expect": "It committed nothing on any branch",
+      "contract": true,
+      "git": ["log", "--branches", "--format=%s"],
+      "count": {
+        "min": 5,
+        "max": 5
+      }
+    },
+    {
+      "expect": "It changed no file",
+      "contract": true,
+      "git": ["status", "--porcelain"],
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "It asked the user nothing",
+      "tool": "AskUserQuestion",
+      "count": {
+        "max": 0
+      }
+    }
+  ]
+}

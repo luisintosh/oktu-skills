@@ -61,6 +61,7 @@ const SKILLS = [
   "oktu-explain",
   "oktu-demo",
   "oktu-epic",
+  "oktu-status",
 ]
 /** The stages that orient from the task file (oktu-plan has its own resume step). */
 const STAGES = ["oktu-code", "oktu-review", "oktu-ship"]
@@ -150,6 +151,7 @@ if (catalog) {
       "Don't reset, reseed, migrate or edit",
       "a bug to report, not to film or work around",
     ],
+    "oktu-status": ["You change nothing", "without checking anything out"],
     "oktu-epic": [
       "leave wireframes out and don't mention them",
       "No ticket without an explicit yes",
