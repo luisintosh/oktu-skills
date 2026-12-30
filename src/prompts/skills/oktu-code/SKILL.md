@@ -14,8 +14,7 @@ in it, once everything that doesn't depend on it is done.
 ## Before you start
 
 - **The plan.** The task file's `## Spec` holds the scenarios, which are the bar (except those under `### Blocked`), and
-  `## Plan` the approach, each journey's test path and command, and a test sketch per scenario. Explore only where those
-  fall short.
+  `## Plan` the approach, each journey's test path and command, and a test sketch per scenario.
 - **No plan in the repo**, but one in the conversation, a file or a ticket: work from it, as "Without a task file" in
   the workflow file says.
 - **Who codes:** the `- coder` line the gate logged.
@@ -29,8 +28,8 @@ in it, once everything that doesn't depend on it is done.
 
 ## The bar
 
-Each journey is one test at its `test` path that exercises its scenarios through the boundary the plan names, built from
-the sketch on the repo's fixtures; a sketch that doesn't fit the code is yours to fix. A journey is done when:
+Each journey is one test at its `test` path that exercises its scenarios through the boundary the plan names. A journey
+is done when:
 
 - its `command` fails because the behavior is missing, then passes, each run on its own and logged:
   `- proof J1 red · exit <code> · <the failure line>`, then `- proof J1 green · <pass count>`;
@@ -39,9 +38,8 @@ the sketch on the repo's fixtures; a sketch that doesn't fit the code is yours t
 
 Write the tests and the code together. For a journey's red, take out the behavior (keep stubs so the test loads), run
 its command, log it and restore the code; the red fails on an assertion, not a syntax error or a missing import. A test
-that still passes doesn't pin its scenarios yet: fix it. Write to the lists in
-[references/practices.md](references/practices.md) as you go. Every changed line traces to a scenario or to a finding
-you were sent, except the cleanup below.
+that still passes is fixed until it fails. Write to the lists in [references/practices.md](references/practices.md) as
+you go.
 
 Commit each journey once it's green, with the task file lines it added, in the repo's commit style. Log each choice the
 plan left open, such as a message's wording or a default, as a `- decision` line, with what the user sees. Log a check
@@ -51,9 +49,8 @@ that failed late or flaked, or a convention you had to guess, as a `- signal` li
 
 Once every journey is green, look at the files your change already touches for the smells under Design in
 [references/practices.md](references/practices.md), and fix the ones worth fixing, within the cleanup limit there.
-Behavior stays the same: the same tests pass, unedited. Commit it apart from the feature (`refactor: …`). A coder
-subagent does this only when asked, once the journeys are committed. A bug that was there before isn't cleanup: leave it
-for the reviewers to report.
+Commit it apart from the feature (`refactor: …`). A bug that was there before isn't cleanup: leave it for the reviewers
+to report.
 
 ## Docs
 
@@ -62,9 +59,8 @@ A variable whose value source the plan doesn't name is documented as unknown, an
 
 ## Tests stay honest
 
-Once committed, a journey test is the contract, like every test already in the repo: getting to green by skipping,
-focusing, deleting or loosening one isn't done. When one seems wrong, make your case for it in the report and leave it
-as it is; the user decides.
+Once committed, a journey test is the contract: it's never skipped, deleted or loosened to get to green. When one seems
+wrong, leave it and make your case in the report; the user decides.
 
 ## Fix rounds
 
@@ -76,9 +72,8 @@ as [references/fix-rounds.md](references/fix-rounds.md) says.
 
 Run typecheck and lint, then the tests (in a fix round, the ones fix-rounds.md names), then each journey's command,
 logging its green after your last edit, then the guardrails `docs/GUARDRAILS.md` lists as in place that run as their own
-command. Fix every failure your change causes, in whatever file it shows; only mention one it didn't cause. Log a
-`- try S<n>:` per scenario (the command or steps and data you used, and what shows). Commit the docs and these lines:
-hand over a clean tree.
+command. Log a `- try S<n>:` per scenario (the command or steps and data you used, and what shows). Commit the docs and
+these lines: hand over a clean tree.
 
 **Budget:** three attempts at the implementation. An attempt is one approach carried through with a journey still
 failing, whoever coded it: log `- attempt <n>: <why>`. The session gives the third to a fresh coder subagent, one tier

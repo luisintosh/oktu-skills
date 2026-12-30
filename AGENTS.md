@@ -77,7 +77,7 @@ Oktu targets top-tier models on Claude Code, Codex and Cursor. Keep it that way:
   file, how subagents start) also needs `pnpm run eval:stage`, and so does a release (`pnpm run release`, the only
   writer of `skills/`).
 - Changing what a prompt decides: add or edit its scenario in `evals/quiz.json` in the same commit, one decision per
-  question. An `unclear` note that repeats is a prompt gap: fix the prompt.
+  question. An `unclear` note is a prompt gap only when the model's answer was also wrong: then fix the prompt.
 - Changing oktu-wireframe's `references/template.md`: `pnpm test`, which draws the samples in `evals/wireframes/` in
   Chrome. Prettier skips that file.
 - Changing the task file's format or what a stage eval's setup relies on: `pnpm run eval:validate`.

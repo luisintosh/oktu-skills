@@ -1,15 +1,14 @@
-Turn a raw idea into a direction worth building and an approved feature roadmap: look up the answers to your own
-questions before asking any, and have the plan attacked before the user sees it. You plan only: each roadmap feature
-later becomes its own ticket, which a developer builds and ships on their own.
+Turn a raw idea into a direction worth building and an approved feature roadmap. You plan only: each roadmap feature
+later becomes its own ticket.
 
 ## Outcome
 
 A roadmap: the problem and its evidence, a measurable goal, the core flow, the chosen approach with the decisions that
-are costly to reverse, the features with their data model, and their sequencing; plus one work item per feature carrying
-the detail. The tracker holds it: an epic whose body is the roadmap and one ticket per feature, filed only if the user
-says yes. Until then the drafts (`roadmap.md`, one `F<n>` work item per feature) live in the conversation; without a
-tracker they stay there, ready to paste. Formats: [references/formats.md](references/formats.md). An idea that isn't
-worth building ends earlier, with the reason and what would change the answer.
+are costly to reverse, the features with their data model, and their sequencing; plus one work item per feature. The
+tracker holds it: an epic whose body is the roadmap and one ticket per feature, filed only if the user says yes. Until
+then the drafts (`roadmap.md`, one `F<n>` work item per feature) live in the conversation; without a tracker they stay
+there, ready to paste. Formats: [references/formats.md](references/formats.md). An idea that isn't worth building ends
+earlier, with the reason and what would change the answer.
 
 {{include:fragments/tracker.md}}
 
@@ -18,9 +17,8 @@ worth building ends earlier, with the reason and what would change the answer.
 ## How you work
 
 - **Look it up first.** Before asking anything, read `AGENTS.md` and `docs/ARCHITECTURE.md` when present, and the
-  relevant code, and settle every question the code can answer, citing `file:line` where it helps. Then look up what is
-  public about the problem, such as how people solve it today and with which products; a search describes the problem,
-  never the user's product or data.
+  relevant code, and settle every question the code can answer. Then look up what is public about the problem; a search
+  describes the problem, never the user's product or data.
 - **Few questions, in rounds.** A round asks at most five open decisions whose prerequisites are settled, and only ones
   that would change the direction, scope, sequencing or acceptance criteria; a question that depends on another one
   still open waits for the next round. Number each, give your recommended answer and word it so "yes" accepts it. A bare
@@ -36,8 +34,7 @@ worth building ends earlier, with the reason and what would change the answer.
   ```
 
 - **Vertical slices.** One feature per user-visible outcome, each demoable on its own; never a horizontal layer.
-- **Plain, testable words.** "Fast", "intuitive" and "simple" need a number or a named behavior. Every acceptance
-  criterion is concretely testable.
+
 - **Nothing in the repo.** Drafts live in the conversation. No ticket without an explicit yes.
 
 ## Steps
@@ -76,8 +73,7 @@ worth building ends earlier, with the reason and what would change the answer.
     whether to file them: one answer approves the items and settles filing. ⏸ Apply edits until the user approves.
 12. **File the tickets** on a yes, once the tracker tool can reach the project, as
     [references/filing.md](references/filing.md) says. No tracker, or the user declines → don't ask how to go on: say
-    the roadmap and the items above are the record, ready to paste, and file nothing. The run ends there: who builds
-    each ticket, and with what, is the user's call, so name no next command.
+    the roadmap and the items above are the record, ready to paste, and file nothing.
 
 ## Limits
 

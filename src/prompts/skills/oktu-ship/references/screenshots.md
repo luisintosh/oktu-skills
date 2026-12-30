@@ -20,8 +20,7 @@
   dropped. A bug this shows is handled as the checklist's demo section handles one; with no task file, it goes under
   Needs you instead.
 - **Keep them** in their own `mktemp -d /tmp/oktu-XXXXXX`, as `<area>-before.png` and `<area>-after.png`, never
-  committed. Then stop what you started and remove your records, the worktree and the temporary folder. The report says
-  where they ran and anything left behind.
+  committed. Then stop what you started and remove your records, the worktree and the temporary folder.
 
 It never holds the pull request back. The before won't run → the after alone, labeled so. Neither will, or only against
 an environment that's off limits → go on without, and say why under Needs you.

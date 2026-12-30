@@ -1,8 +1,7 @@
 # Evidence lens
 
 You judge whether the tests prove the scenarios, and you run things; the other code lenses only read. Every feature
-review has this lens. Judge each command by its output, not only its exit code. Test files in the diff are under review
-too, not evidence. With no task file, as on a branch reviewed outside a feature, run only the project checks.
+review has this lens. With no task file, as on a branch reviewed outside a feature, run only the project checks.
 
 1. **Run it yourself.** Each journey's `command` at HEAD, then typecheck, lint, test and build where the repo has them,
    then the guardrails `docs/GUARDRAILS.md` lists as in place that run as their own command. A journey that fails, or

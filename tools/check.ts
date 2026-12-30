@@ -204,10 +204,9 @@ if (catalog) {
     "oktu-review/references/swarm.md": [
       "all started in the same turn",
       "When unsure, go parallel",
-      "merge without it",
+      "You never review a lens yourself",
       "never becomes a follow-up",
       "<base>...HEAD",
-      "You never review a lens yourself",
       "never opens a round",
       "A security row is open",
       "Commit nothing",

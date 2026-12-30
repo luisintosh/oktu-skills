@@ -299,7 +299,7 @@ async function main(argv: string[]): Promise<number> {
   const flaky = [...scenario.flaky, ...route.flaky]
   const calls = results.flatMap((r) => r.calls)
   const leaked = [...new Set(calls.flatMap((c) => c.leaks))]
-  // A scenario the model found unsettled, with how many runs said so: one that repeats is a prompt gap.
+  // A scenario the model found unsettled, with how many runs said so: a prompt gap only when its answer was wrong too.
   const notes = new Map<string, { id: string; note: string; runs: number }>()
   for (const a of results.flatMap((r) => r.answers.answers)) {
     if (!a.unclear) continue

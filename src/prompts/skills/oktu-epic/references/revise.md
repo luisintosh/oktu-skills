@@ -1,8 +1,8 @@
 # Changing a roadmap
 
 A roadmap changes because something was learned: a new market or user need, a checkpoint's result, a constraint. Start
-from that, not from the edit it suggests; when the user gave no reason, ask for it in the first round. Weigh it like any
-other evidence (`sourced`, `belief` or `unknown`). Staying the course is a valid recommendation.
+from that, not from the edit it suggests; when the user gave no reason, ask for it in the first round. Staying the
+course is a valid recommendation.
 
 1. **See where things stand.** Read the epic and its tickets, and sort each feature by what exists, not only by its
    ticket's status:
@@ -19,8 +19,7 @@ other evidence (`sourced`, `belief` or `unknown`). Staying the course is a valid
    - the features, their order or the data model → step 6, and the last two stops;
    - only a work item's detail → step 10, and the last stop.
 
-   From there run the steps as written, with what's shipped as existing code, and ask only about what changed. An epic
-   with wireframes gets only the screens the change touches redrawn, from the text in its tickets.
+   From there run the steps as written, with what's shipped as existing code, and ask only about what changed.
 
 3. **Show the change, not the whole document again:** before and after for each part that moves, what the switch costs
    (shipped work it strands, decisions it reverses), and one row per affected feature:

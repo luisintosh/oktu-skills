@@ -16,7 +16,6 @@ feature's run, or with nobody to answer, go on without it and put that command i
    created there and removed, and what was faked, skipped, left behind or shows a record of theirs. Attach it to a pull
    request only when asked; too big → make it smaller, else give the path.
 
-A scene that fails because the product is broken is a bug to report, not to film or work around; in a feature's run,
-oktu-code fixes it.
+A scene that fails because the product is broken is a bug to report, not to film or work around.
 
 {{include:fragments/captures.md}}
