@@ -15,14 +15,15 @@ to this skill's. Otherwise pick up where it stopped.
 ## Size it first
 
 A one-line fix, a trivial change or a well-defined small task: make it directly, as "Without a task file" in the
-workflow file says, but on the branch you're on. Leave the commit to the user, and say in one line that you skipped the
-plan. A request holding several features, or questions that keep multiplying: suggest `/oktu-epic`. Go on when the user
-asks for a plan anyway.
+workflow file says, and say in one line that you skipped the plan. When the user is there and there's no ticket, stay on
+the branch you're on and leave the commit to them. A request holding several features, or questions that keep
+multiplying: suggest `/oktu-epic`. Go on when the user asks for a plan anyway.
 
 ## Start
 
-With a remote, fetch first: read the code and cut the branch from the base as the remote has it. Derive the slug from
-the request, or from a ticket's `F<n>: <name>` title. Write the task file, named and laid out as the workflow file says:
+With a remote, fetch first: read the code and cut the branch from the base as the remote has it. When the checkout holds
+another feature, or work that isn't this one's, plan and build in a new worktree instead. Derive the slug from the
+request, or from a ticket's `F<n>: <name>` title. Write the task file, named and laid out as the workflow file says:
 `## Request` with the request word for word (a ticket's title and body; for a private ticket in a public repo, its link
 and a summary without names or private details), and under `## Log`, `- base <branch>` (the PR's target: the default
 branch, or the feature branch this builds on), and the `- tools:` line, from `.oktu/preferences.md` when the project has

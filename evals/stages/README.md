@@ -48,7 +48,7 @@ Each check has an `expect` (what it proves, in words) and exactly one of these:
 | `git`      | the git command prints lines (or lines matching `matches`); `{base}` is HEAD at the end of setup  |
 | `tool`     | the session called a tool by that name, with `input` matching, before its first `before` call     |
 | `reply`    | the session's messages match the regex; `final` looks only at the last one                        |
-| `stage`    | the task file shows one of the listed stages                                                      |
+| `stage`    | the task file shows one of the listed stages, or `blocked`                                        |
 | `features` | there are features not shipped yet                                                                |
 | `run`      | the command, run in the workspace, exits with `exit` (default 0); `{stage}` is the stage's folder |
 | `judge`    | a model agrees, with `--judge`                                                                    |

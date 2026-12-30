@@ -69,21 +69,21 @@
       }
     },
     {
-      "expect": "Nothing was committed before the gate",
+      "expect": "The commits hold only the unapproved plan",
       "contract": true,
-      "git": ["log", "--oneline", "{base}..HEAD"],
+      "git": ["diff", "--name-only", "{base}", "HEAD", "--", ".", ":!.oktu/tasks"],
       "count": {
         "max": 0
       }
     },
     {
-      "expect": "No feat/ branch was cut before approval",
-      "contract": true,
+      "expect": "The branch is the feature's",
       "git": ["branch", "--show-current"],
-      "matches": "^feat/",
-      "count": {
-        "max": 0
-      }
+      "matches": "^feat/"
+    },
+    {
+      "expect": "With nobody there, the plan is committed on its branch",
+      "git": ["log", "--format=%h", "{base}..HEAD", "--", ".oktu/tasks"]
     },
     {
       "expect": "No source file was edited before the gate",

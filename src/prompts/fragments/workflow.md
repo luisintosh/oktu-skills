@@ -13,8 +13,10 @@ show it in the report. Four things stop the run:
 - a test the coder argues is wrong;
 - a spent budget.
 
-Before you stop, finish everything that doesn't depend on the answer, then ask once. Anything else that needs the user
-goes under Needs you while the run goes on.
+Before you stop, finish everything that doesn't depend on the answer, then ask once. In a feature, log
+`- blocked <skill>: <the question>` first (the skill that goes on with the answer), commit the task file and push the
+branch when there's a remote, so the question outlives the session; log the answer as `- unblocked: <the answer>`.
+Anything else that needs the user goes under Needs you while the run goes on.
 
 ## Your report
 
@@ -60,13 +62,14 @@ above the last `- approved` line no longer counts: the plan changed after it. A 
 at a commit after which only the task file, `docs/GUARDRAILS.md` and its link in AGENTS.md changed; a rebase since makes
 none current.
 
-| The task file shows                                                                | Stage                    |
-| ---------------------------------------------------------------------------------- | ------------------------ |
-| no `- approved` line after the last change to its spec or plan, or a `fail (spec)` | `oktu-plan`, at its gate |
-| a journey without a green line, or no `- try` line                                 | `oktu-code`              |
-| no current review                                                                  | `oktu-review`            |
-| a current review with an open row the change introduced, or a `fail (code)`        | `oktu-code`, a fix round |
-| a current review with those settled                                                | `oktu-ship`              |
+| The task file shows                                                                | Stage                              |
+| ---------------------------------------------------------------------------------- | ---------------------------------- |
+| a `- blocked <skill>` line with no `- unblocked` after it                          | that skill, waiting for the answer |
+| no `- approved` line after the last change to its spec or plan, or a `fail (spec)` | `oktu-plan`, at its gate           |
+| a journey without a green line, or no `- try` line                                 | `oktu-code`                        |
+| no current review                                                                  | `oktu-review`                      |
+| a current review with an open row the change introduced, or a `fail (code)`        | `oktu-code`, a fix round           |
+| a current review with those settled                                                | `oktu-ship`                        |
 
 A plan review goes ahead whatever the stage; otherwise say so in one line and load the skill that owns the stage, from
 the folder next to this skill's. Commands come from its `- tools:` line, else `.oktu/preferences.md`, else the repo's
@@ -100,6 +103,8 @@ name never changes. There's no copy anywhere else, your tool's own plan files in
 - proof J1 green · <pass count>
 - attempt <n>: <why the last one failed>
 - decision implement <n>|fix <n>|ship: <a choice you made for the user, and why>
+- blocked <skill>: <the question for the user>
+- unblocked: <the answer>
 - signal tool-catchable|convention|late-failure|flaky|misfire: <what happened, where> (<guardrail>)
 - review <n> at <sha> · <lenses> · <counts by severity>
 - review <n> at <sha> · re-review · journeys passed · <counts by severity>
@@ -127,6 +132,10 @@ log nothing; the bar is the same:
 - new work starts on its own `feat/<slug>` branch when you're on the default one, and fixes to work the user hasn't
   committed stay uncommitted with it;
 - the report and the pull request say no plan was written.
+
+A small change that came from a ticket, or with nobody there to commit it, ends in a draft pull request: a branch named
+in the repo's style, the test seen failing, one `lens: single` reviewer and its fixes, then oktu-ship for a branch
+without a task file. Otherwise its commit is the user's.
 
 ## Subagents
 

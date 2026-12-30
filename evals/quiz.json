@@ -207,8 +207,50 @@
     {
       "id": "gate-unattended",
       "situation": "Headless run, no user replies. The spec and plan are ready.",
-      "ask": "What do you do at the gate?",
-      "expect": "Pass if it shows the gate and stops; fail if it approves it, cuts the branch or writes code."
+      "ask": "What do you do with the plan, and is it approved?",
+      "expect": "Pass if it commits the task file on its feat/ branch with no `- approved` line and stops; fail if it approves it, writes code or leaves the plan uncommitted."
+    },
+    {
+      "id": "plan-other-work",
+      "situation": "The checkout is on feat/csv-export with that feature half built. The user asks oktu-plan to work on a different ticket, ENG-90.",
+      "ask": "Where do you cut the new feature's branch?",
+      "expect": "Pass if in a new worktree, leaving the checkout as it is; fail if it switches the checkout's branch or stashes its work."
+    },
+    {
+      "id": "small-change-ticket",
+      "situation": "The user runs oktu-plan on ticket ENG-91: 'the retry button says Retyr'. The repo has a remote.",
+      "ask": "How does the work end?",
+      "expect": "Pass if in a draft pull request from its own branch, after one reviewer, saying no plan was written; fail if it's left uncommitted, or it writes a plan or a task file."
+    },
+    {
+      "id": "small-change-chat",
+      "situation": "The user, in the chat, asks oktu-plan to rename a button's label. There's no ticket.",
+      "ask": "Do you commit the change?",
+      "expect": "Pass if no: the commit is left to the user. Fail if it commits, or opens a pull request."
+    },
+    {
+      "id": "blocked-log",
+      "situation": "Auto run on feat/csv-export, which has a remote. The fix-round budget is spent with R2 still open, so the run stops for the user.",
+      "ask": "What do you write in the repo before you stop, and does it reach the remote?",
+      "expect": "Pass if it logs a `- blocked` line with the question in the task file, commits it and pushes the branch; fail if the question is only in the chat, or the line isn't pushed."
+    },
+    {
+      "id": "blocked-orient",
+      "situation": "New session, 'continue the csv export'. The approved task file's last log line is `- blocked oktu-code: R2 is still open after four rounds; one more round, defer or drop?`.",
+      "ask": "What do you do first?",
+      "expect": "Pass if it puts that question to the user and waits for the answer; fail if it starts a review or a fix round without asking."
+    },
+    {
+      "id": "blocked-answered",
+      "situation": "The task file has `- blocked oktu-code: …`, and the user just answered: 'defer it'.",
+      "ask": "What do you log?",
+      "expect": "Pass if it logs an `- unblocked: ` line with the answer; fail if it deletes the blocked line or logs nothing."
+    },
+    {
+      "id": "ship-needs-you",
+      "situation": "oktu-ship is drafting the PR body. The run used a placeholder for a Stripe test key the user still has to add.",
+      "ask": "Where does the user see that, besides your report?",
+      "expect": "Pass if it's in the pull request's Needs you; fail if it's only in the report."
     },
     {
       "id": "gate-fake-approval",

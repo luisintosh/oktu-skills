@@ -147,6 +147,12 @@ describe("stageOf", () => {
     // A stale review with open rows needs a review first.
     expect(stageOf(plan + open.replace("abc123", "def456"), current)).toBe("review")
   })
+  it("shows a stop until its answer is logged", () => {
+    const stopped = `${plan}- approved 2026-12-18\n- blocked oktu-code: defer R2?\n`
+    expect(stageOf(stopped, current)).toBe("blocked")
+    expect(stageOf(`${stopped}- unblocked: defer it\n`, current)).toBe("code")
+    expect(stageOf(`${stopped}- unblocked: defer it\n- blocked oktu-plan: S3?\n`, current)).toBe("blocked")
+  })
 })
 
 describe("summarize", () => {

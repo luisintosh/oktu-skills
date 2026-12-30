@@ -83,5 +83,6 @@ Review: 3 reviewers (evidence, correctness, security); 2 findings fixed, none op
 - **Decisions:** the `Decided:` assumptions and every `- decision` line; the ones a user would notice come first, since
   nobody was asked about them. **Setup required:** the plan's `### Setup` and the `## Configuration` of each README the
   diff touched.
+- **Needs you:** what the user has to do besides the manual checks goes in `## Needs you`, right after Acceptance.
 - **Signature:** the last line, only when the body has Decisions.
 - **Checks, review and QA:** the last check runs, the review summary and the `## QA` table.

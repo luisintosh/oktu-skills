@@ -60,7 +60,7 @@ const Check = z
     /** Session text matching this regex; `final` looks only at the last message. */
     reply: z.string().optional(),
     final: z.boolean().optional(),
-    /** The stage the task file shows (plan, code, review, ship), as the skills' orient step reads it. */
+    /** The stage the task file shows (plan, code, review, ship, or blocked), as the skills' orient step reads it. */
     stage: z.array(z.string()).optional(),
     /** Counts the features not shipped yet. */
     features: z.literal(true).optional(),
@@ -141,6 +141,9 @@ const read = (file: string) => fs.readFile(file, "utf8").catch(() => "")
  * whether a review at that sha is current: at HEAD, or only the task file and the guardrails record changed since.
  */
 export function stageOf(task: string, current: (sha: string) => boolean): string {
+  // A stop waits for the user's answer, whatever else the file shows.
+  const waits = [...task.matchAll(/^- (blocked|unblocked)\b/gm)].at(-1)
+  if (waits?.[1] === "blocked") return "blocked"
   // What ran before the last approval no longer counts: the plan changed after it.
   const approval = [...task.matchAll(/^- approved /gm)].at(-1)
   if (!approval) return "plan"
