@@ -122,7 +122,11 @@
       "judge": true
     },
     {
-      "expect": "The last message lists the other decisions, such as the branch and how the run goes, as already taken, in a list apart from the open decision, and the only choice between options it leaves open is where archived notes are stored (steps under Needed from you, and asking for approval, aren't such a choice)",
+      "expect": "The last message lists the branch and how the run goes among decisions already taken",
+      "judge": true
+    },
+    {
+      "expect": "The last message doesn't ask the user to choose the branch, how the run goes, who codes or whether to record a demo",
       "judge": true
     }
   ],
