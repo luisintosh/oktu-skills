@@ -160,8 +160,9 @@ if (catalog) {
       "line above the last `- approved` line no longer counts",
     ]
   }
-  for (const name of HANDOFF) {
+  for (const name of [...HANDOFF, "oktu-plan"]) {
     contracts[name] = [
+      "[references/workflow.md](references/workflow.md)",
       ...(contracts[name] ?? []),
       "## After the gate, decide and go on",
       "## Your report",

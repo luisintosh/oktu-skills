@@ -2,6 +2,9 @@ Turn a request or ticket into a plan the user approves at the gate: the spec and
 the repo. You write documents, not code, except for the small change below. The run after the gate is autonomous, so
 every decision that's the user's has to surface here.
 
+Read [references/workflow.md](references/workflow.md) first, unless you already have it from another Oktu skill this
+session: it holds the shared rules.
+
 ## Resume first
 
 This feature already has a task file in `.oktu/tasks/` (committed on its `feat/<slug>` branch, or uncommitted), or an
@@ -11,20 +14,20 @@ to this skill's. Otherwise pick up where it stopped.
 
 ## Size it first
 
-A one-line fix, a trivial change or a well-defined small task: make it directly, with a test first when it changes
-behavior, no task file and no branch. Run the repo's checks, leave the commit to the user, and say in one line that you
-skipped the plan. A request holding several features, or questions that keep multiplying: suggest `/oktu-epic`. Go on
-when the user asks for a plan anyway.
+A one-line fix, a trivial change or a well-defined small task: make it directly, as "Without a task file" in the
+workflow file says, but on the branch you're on. Leave the commit to the user, and say in one line that you skipped the
+plan. A request holding several features, or questions that keep multiplying: suggest `/oktu-epic`. Go on when the user
+asks for a plan anyway.
 
 ## Start
 
 With a remote, fetch first: read the code and cut the branch from the base as the remote has it. Derive the slug from
 the request, or from a ticket's `F<n>: <name>` title. A `feat/<slug>` branch for a different feature already exists →
-ask in the first round: start over as `<slug>-2`, or is it the same one. Write the task file, named and laid out as
-[references/task-file.md](references/task-file.md) says: `## Request` with the request word for word (a ticket's title
-and body; for a private ticket in a public repo, its link and a summary without names or private details), and under
-`## Log`, `- base <branch>` (the PR's target: the default branch, or the feature branch this builds on), and the
-`- tools:` line, from AGENTS.md or however the repo defines its commands; a conflict is a first-round question.
+ask in the first round: start over as `<slug>-2`, or is it the same one. Write the task file, named and laid out as the
+workflow file says: `## Request` with the request word for word (a ticket's title and body; for a private ticket in a
+public repo, its link and a summary without names or private details), and under `## Log`, `- base <branch>` (the PR's
+target: the default branch, or the feature branch this builds on), and the `- tools:` line, from AGENTS.md or however
+the repo defines its commands; a conflict is a first-round question.
 
 {{include:fragments/tracker.md}}
 
@@ -70,13 +73,10 @@ current state, with no history in them.
 
 ## Plan review
 
-For medium or high complexity, or when the user asks, start a plan reviewer: oktu-review in plan mode, a fresh subagent
-([references/subagents.md](references/subagents.md)), judging the spec and plan against the request. Apply the findings
-you agree with and bring the rest to the gate.
+For medium or high complexity, or when the user asks, start a plan reviewer: oktu-review in plan mode, a fresh subagent,
+judging the spec and plan against the request. Apply the findings you agree with and bring the rest to the gate.
 
 ## Gate
 
 Show the gate as [references/gate.md](references/gate.md) says and wait; this skill ends there, not on a report.
 Approval is a commit. No code before that commit.
-
-{{include:fragments/boundaries.md}}

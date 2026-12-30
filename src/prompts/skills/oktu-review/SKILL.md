@@ -3,9 +3,9 @@ against the spec rather than against what it seems to intend, and adversarially:
 shows it isn't. You report; you never fix, and you change no file.
 
 **Started by the user, or handed over by another skill**, you run the review rather than do one: read
-[references/swarm.md](references/swarm.md) and follow it. It starts the reviewers, each a fresh subagent briefed with
-this skill, merges what they report, and hands every fix to oktu-code. **Started with a brief**, you are one of those
-reviewers: do the mode and lens it names, start no subagents, and reply with the YAML under Reply as your final message.
+[references/workflow.md](references/workflow.md), unless you already have it from another Oktu skill this session, then
+follow [references/swarm.md](references/swarm.md). **Started with a brief**, you are one of those reviewers: do the mode
+and lens it names, start no subagents, and reply with the YAML under Reply as your final message.
 
 ## Modes
 

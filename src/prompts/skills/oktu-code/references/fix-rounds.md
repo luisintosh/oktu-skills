@@ -23,6 +23,4 @@ round with the task file. Leave the rows' statuses to the re-review, which judge
 
 ## Without a task file
 
-A fix round for oktu-feedback, or on a branch that never had one: log nothing. The items, the checks you ran and their
-results go in your report, or in your reply when you were started with a brief; commands come from AGENTS.md or the
-manifests. Fixes to work the user hasn't committed stay uncommitted with it.
+A fix round for oktu-feedback, or on a branch that never had one: as the workflow file says, with nothing logged.

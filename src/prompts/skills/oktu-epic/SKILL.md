@@ -46,33 +46,26 @@ worth building ends earlier, with the reason and what would change the answer.
    Otherwise explore, then list the questions the idea raises and strike the ones you answered.
 2. **Ask.** Rounds in the shape above until nothing high-leverage is open (who has the problem and how we know, hard
    constraints, the success horizon, what must not break). The rest goes into the assumptions ledger.
-3. **Problem and goal.** Who has the problem, what they do about it today, and the evidence, each piece marked
-   `sourced`, `belief` (the user's word) or `unknown`; never present a belief as sourced. Then a one-paragraph goal, two
-   to four success criteria, each with today's number (or `unknown`) and its target, and explicit non-goals.
-4. **Core flow.** The main journey in plain words, from how someone finds this to the result they came for: what they
-   know, decide and get at each step, and where they recover when a step fails. No screens or styling: a flow that
-   doesn't work as text won't work as a design. For an API or a job, the user is whoever calls or runs it.
+3. **Problem and goal**, in the format's shape: each piece of evidence `sourced`, `belief` (the user's word) or
+   `unknown`; never present a belief as sourced. A one-paragraph goal, two to four success criteria and explicit
+   non-goals.
+4. **Core flow.** The main journey in plain words, from how someone finds this to the result they came for. No screens
+   or styling: a flow that doesn't work as text won't work as a design. For an API or a job, the user is whoever calls
+   or runs it.
 5. **Approaches.** Two or three genuinely different options (build, buy or extend; architecture shape; phasing), one of
-   them the least that could solve the problem. Each gets a one-line trade-off, what it changes in the core flow, where
-   it conflicts with the existing architecture, and its costly-to-reverse decisions, such as the stack, who owns the
-   data or a vendor: each with its reason and what would change it. Name the likeliest change of direction and what it
-   would cost under each option. The rest of the design is left to each feature's plan. Recommend one, or recommend
-   against building: "don't build", "build something smaller", or "check this first", with the cheapest check and the
-   result that would mean go. ⏸ Show the problem, goal, flow and options together: the user corrects the first three and
-   picks the last. They choose not to build → end there. They build despite your doubt → it becomes an assumption.
-6. **Decompose.** Cut the features from the core flow, with outcome-oriented titles ("Allow users to export invoices as
-   CSV", not "CSV export"), a one-line outcome, the flow step and success criterion each serves, `Depends on:` (`[]` or
-   feature ids), and effort `S|M|L` and risk `low|standard` tags for the human reading it. Each assumption lists the
-   features that fall if it's wrong, and each costly-to-reverse decision the first feature that relies on it, which
-   records it in the repo. Waves come from the dependency graph: a wave is every feature whose dependencies sit in
-   earlier waves; the riskiest assumption is tested as early as they allow. Mark the MVP line, the earliest wave
-   boundary where a user can finish the core flow and the success criteria can be met, and its checkpoint: which number
-   to read, when, and which result means continue or change direction.
-7. **Data model.** When the features add or change persisted data, read the existing schema, then draft the model: an
-   `erDiagram` and one table per entity (fields, types, constraints), each entity tagged with the feature that creates
-   it, or `existing` (and which feature changes it). This is the source of truth every feature builds on: each feature
-   names the entities and fields it creates, changes or reads, the first that needs an entity creates its migration, and
-   no feature exists only to build the schema. No persisted data → say so in one line and move on.
+   them the least that could solve the problem, each with its trade-off, what it changes in the core flow, where it
+   conflicts with the existing architecture, its costly-to-reverse decisions, and what the likeliest change of direction
+   would cost under it. Recommend one, or recommend against building: "don't build", "build something smaller", or
+   "check this first", with the cheapest check and the result that would mean go. ⏸ Show the problem, goal, flow and
+   options together: the user corrects the first three and picks the last. They choose not to build → end there. They
+   build despite your doubt → it becomes an assumption.
+6. **Decompose.** Cut the features from the core flow. Each assumption lists the features that fall if it's wrong, and
+   each costly-to-reverse decision the first feature that relies on it, which records it in the repo. A wave is every
+   feature whose dependencies sit in earlier waves; the riskiest assumption is tested as early as they allow. The MVP
+   line is the earliest wave boundary where a user can finish the core flow and the success criteria can be met.
+7. **Data model.** When the features add or change persisted data, read the existing schema, then draft the model. This
+   is the source of truth every feature builds on: the first feature that needs an entity creates its migration, and no
+   feature exists only to build the schema.
 8. **Red-team** the roadmap as [references/review.md](references/review.md) says: yourself, then one fresh reviewer.
 9. **Present** the roadmap in chat, its data model included. When its features have screens and the `oktu-wireframe`
    skill is installed, first draw the board of the core flow with it and give its path here; otherwise leave wireframes

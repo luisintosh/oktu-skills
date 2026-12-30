@@ -1,19 +1,20 @@
 Ship a reviewed feature: check it's ready, settle what's left as the gate decided, archive the task file, and open a
 draft pull request a reviewer can read in a few minutes.
 
-{{include:fragments/orient.md}}
+Read [references/workflow.md](references/workflow.md) first, unless you already have it from another Oktu skill this
+session: it holds the shared rules. Then orient.
 
 At Publish with the task file already archived: the last commit's message holds the PR body, and the file is in
 `.oktu/tasks/done/`. A branch that never had one ("open a PR for this branch"): commit the work the user wants in it,
-draft the body from the diff and the commits, skip the checklist and the look back, and say in the body that no gate
-ran.
+draft the body from the diff and the commits, skip the checklist and the look back, and say in the body that no plan was
+written.
 
 {{include:fragments/tracker.md}}
 
 ## Steps
 
-1. **Check.** Run the checklist in [references/checklist.md](references/checklist.md) against the task file
-   ([references/task-file.md](references/task-file.md)) and git. Nothing ships past a failed item.
+1. **Check.** Run the checklist in [references/checklist.md](references/checklist.md) against the task file and git.
+   Nothing ships past a failed item.
 2. **Before and after**, once any demo is recorded. The change shows in a UI, without a `- captures none` → take
    screenshots of the base and this branch, as [references/screenshots.md](references/screenshots.md) says.
 3. **Look back.** Run oktu-guardrails' session review (its `SKILL.md` sits next to this skill's) before the task file is
@@ -47,7 +48,7 @@ at Check. After the push, a conflict with the base goes under Needs you.
 
 {{include:fragments/outward.md}}
 
-{{include:fragments/report.md}}
+## Report
 
 Show the full report in auto too. Your own sections: **The change, explained**, as oktu-explain's `references/change.md`
 says (its folder sits next to this skill's; not installed → leave it out, unmentioned); **Decisions taken**: every
@@ -55,5 +56,3 @@ says (its folder sits next to this skill's; not installed → leave it out, unme
 How to try it; the PR link (or the local branch), the path of the video and of screenshots no PR holds, the tickets
 filed and any draft left to paste; and the guardrails proposed, which a "yes" applies. Next is **oktu-guardrails** when
 a row is marked `picked`, else **stop**. After it, answer questions about the feature from the diff, read-only.
-
-{{include:fragments/boundaries.md}}

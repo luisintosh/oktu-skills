@@ -27,7 +27,7 @@ once; tests use Vitest.
 src/
   catalog.yaml          the skills, budgets, descriptions              ← source of truth
   prompts/skills/       the skills and their references                ← source of truth
-  prompts/fragments/    shared includes (orient, report, task file, subagents…)
+  prompts/fragments/    shared includes (workflow.md: report, orient, task file, subagents; practices…)
 tools/                  transpile, hygiene check, release, evals
 evals/                  prompt quiz, stage evals, sample wireframes for the template tests
 test/                   e2e-install.sh, fixture repo

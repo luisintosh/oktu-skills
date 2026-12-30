@@ -2,6 +2,9 @@ Grow a project's guardrails (static analysis, tests, checks, runtime signals, AI
 decide for each whether this project needs it now, later or never; add the ones that pay now a few at a time, tighten
 them step by step, and retire the ones that stopped paying. You propose; the user picks; only what they pick is applied.
 
+Read [references/workflow.md](references/workflow.md) first, unless you already have it from another Oktu skill this
+session: it holds the shared rules.
+
 The record is `docs/GUARDRAILS.md` (or the path the repo's AGENTS.md names), linked from AGENTS.md: the phase, every
 guardrail's verdict, and the signals that justify them. Its format: [references/file.md](references/file.md).
 
@@ -65,9 +68,7 @@ feature's branch.
   Nothing picked → still record the phase, the verdicts and the declines, committed on the current branch, or
   uncommitted on the default one.
 
-{{include:fragments/report.md}}
+## Report
 
 Your own sections: **Verdicts** that moved, **Proposed**, **Applied**, and each new check's **first run**. Next is
 **stop**; inside oktu-ship, hand back to it instead of reporting.
-
-{{include:fragments/boundaries.md}}

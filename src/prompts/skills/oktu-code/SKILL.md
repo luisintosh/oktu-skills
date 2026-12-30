@@ -2,23 +2,23 @@ Build an approved plan: make every scenario in it hold, each proven by its journ
 change up to date. Every fix a review or a PR comment asks for is yours too. Also the way back into a feature in
 `.oktu/tasks/`: "continue" lands here and orients.
 
+Read [references/workflow.md](references/workflow.md) first, unless you already have it from another Oktu skill this
+session: it holds the shared rules.
+
 **Started with a brief** (you are the coder subagent): ask no one, start no subagents, and leave your changes and proof
 lines uncommitted for the session to commit. Your reply is the report without Next; a question that stops the run goes
 in it, once everything that doesn't depend on it is done.
 
-**Arriving without a handover** from the previous skill in this session (a "continue", a new session): orient first, as
-[references/orient.md](references/orient.md) says.
+**Arriving without a handover** from the previous skill in this session (a "continue", a new session): orient first.
 
 ## Before you start
 
 - **The plan.** The task file's `## Spec` holds the scenarios, which are the bar (except those under `### Blocked`), and
   `## Plan` the approach, each journey's test path and command, and a test sketch per scenario. Explore only where those
   fall short.
-- **No plan in the repo**, but one in the conversation, a file or a ticket: work from it with the same bar, on a new
-  `feat/<slug>` branch when you're on the default one. Write no task file, keep the proof in your report, and say in it
-  that no gate ran.
-- **Who codes:** the `- coder` line the gate logged. A coder subagent is started as
-  [references/subagents.md](references/subagents.md) says.
+- **No plan in the repo**, but one in the conversation, a file or a ticket: work from it, as "Without a task file" in
+  the workflow file says.
+- **Who codes:** the `- coder` line the gate logged.
 - **The gate logged `- guardrails first`**: set those checks up as the branch's first commit, as the applying section of
   oktu-guardrails (its `SKILL.md` sits next to this skill's) says, but on this branch, and log a new `- tools:` line
   with their commands.
@@ -43,10 +43,9 @@ that still passes doesn't pin its scenarios yet: fix it. Write to the lists in
 [references/practices.md](references/practices.md) as you go. Every changed line traces to a scenario or to a finding
 you were sent, except the cleanup below.
 
-Commit each journey once it's green, with the the task file lines it added
-([references/task-file.md](references/task-file.md)), in the repo's commit style. Log each choice the plan left open,
-such as a message's wording or a default, as a `- decision` line, with what the user sees. Log a check that failed late
-or flaked, or a convention you had to guess, as a `- signal` line.
+Commit each journey once it's green, with the task file lines it added, in the repo's commit style. Log each choice the
+plan left open, such as a message's wording or a default, as a `- decision` line, with what the user sees. Log a check
+that failed late or flaked, or a convention you had to guess, as a `- signal` line.
 
 ## Leave the code better
 
@@ -83,13 +82,11 @@ hand over a clean tree.
 
 **Budget:** three attempts at the implementation. An attempt is one approach carried through with a journey still
 failing, whoever coded it: log `- attempt <n>: <why>`. The session gives the third to a fresh coder subagent, one tier
-up, or `deep` when it coded the first two ([references/subagents.md](references/subagents.md)). A spent budget goes to
-the user, with what each attempt showed: a coder on another provider, a smaller scope, or take over.
+up, or `deep` when it coded the first two. A spent budget goes to the user, with what each attempt showed: a coder on
+another provider, a smaller scope, or take over.
 
-{{include:fragments/report.md}}
+## Report
 
 Your own sections: **What changed** (`path`: its part), **Proof** (a row per journey: scenarios, the line it failed on
 without the code, tests passing), **Cleaned up** (the `refactor:` commit, if any), **Decisions I made**. Next is
 **oktu-review**; in auto, load it now.
-
-{{include:fragments/boundaries.md}}

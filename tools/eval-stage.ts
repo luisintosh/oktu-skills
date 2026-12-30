@@ -137,7 +137,7 @@ const today = () => new Date().toISOString().slice(2, 10).replaceAll("-", "")
 const read = (file: string) => fs.readFile(file, "utf8").catch(() => "")
 
 /**
- * The stage a task file shows, as the skills' orient step reads it (fragments/orient.md). `current(sha)` says
+ * The stage a task file shows, as the skills' orient step reads it (fragments/workflow.md). `current(sha)` says
  * whether a review at that sha is current: at HEAD, or only the task file and the guardrails record changed since.
  */
 export function stageOf(task: string, current: (sha: string) => boolean): string {
