@@ -4,50 +4,51 @@ description: Use when a reviewed feature is ready for its pull request, or the u
 argument-hint: "[<slug>]"
 ---
 
-Ship a reviewed feature: check it's ready, settle what's left as the gate decided, archive the feature's folder, and
-open a draft pull request a reviewer can read in a few minutes.
+Ship a reviewed feature: check it's ready, settle what's left as the gate decided, archive the task file, and open a
+draft pull request a reviewer can read in a few minutes.
 
 ## Orient
 
-Find the feature's folder: by the slug the user gave, else the current `feat/<slug>` branch, else the one under
-`.oktu/tasks/` (hidden; or the path AGENTS.md names) on this branch, committed or not. No folder, but the last commit,
-not yet on the base, moved this branch's own (not that of a branch it was cut from) to `.oktu/done/`: the stage is
-oktu-ship, at Publish. No folder at all: this skill's own steps say how to start.
+Find the feature's task file: by the slug the user gave, else the current `feat/<slug>` branch, else the one in
+`.oktu/tasks/` (hidden, at the repo's root; `done/` in it holds shipped ones) on this branch, committed or not. None,
+but the last commit, not yet on the base, moved this branch's own (not that of a branch it was cut from) to
+`.oktu/tasks/done/`: the stage is oktu-ship, at Publish. No file at all: this skill's own steps say how to start.
 
-With a folder, read `progress.md` and take the first stage that matches. A green, `- try` or `- review` line above the
-last `- approved` line no longer counts: the plan changed after it. A review is current when it's at HEAD, or at a
-commit after which only the feature folder, `docs/GUARDRAILS.md` and its link in AGENTS.md changed; a rebase since makes
-none current.
+With one, read it and take the first stage that matches. An older version's `.oktu/tasks/<slug>/` folder: first join its
+two files, word for word, into one like `.oktu/tasks/261228-csv-export-task.md`, in its own commit; the approval holds.
+A green, `- try` or `- review` line above the last `- approved` line no longer counts: the plan changed after it. A
+review is current when it's at HEAD, or at a commit after which only the task file, `docs/GUARDRAILS.md` and its link in
+AGENTS.md changed; a rebase since makes none current.
 
-| `progress.md` shows                                                         | Stage                    |
-| --------------------------------------------------------------------------- | ------------------------ |
-| no `- approved` line after the last change to `plan.md`, or a `fail (spec)` | `oktu-plan`, at its gate |
-| a journey without a green line, or no `- try` line                          | `oktu-code`              |
-| no current review                                                           | `oktu-review`            |
-| a current review with an open row the change introduced, or a `fail (code)` | `oktu-code`, a fix round |
-| a current review with those settled                                         | `oktu-ship`              |
+| The task file shows                                                                | Stage                    |
+| ---------------------------------------------------------------------------------- | ------------------------ |
+| no `- approved` line after the last change to its spec or plan, or a `fail (spec)` | `oktu-plan`, at its gate |
+| a journey without a green line, or no `- try` line                                 | `oktu-code`              |
+| no current review                                                                  | `oktu-review`            |
+| a current review with an open row the change introduced, or a `fail (code)`        | `oktu-code`, a fix round |
+| a current review with those settled                                                | `oktu-ship`              |
 
 A request aimed at this skill goes ahead whatever the stage, such as a plan review before the gate; otherwise (a
 "continue" that lands here, shipping before the review) say so in one line and load the skill that owns the stage, from
-the folder next to this skill's. Commands come from `progress.md`'s `- tools:` line, else the repo's AGENTS.md, else its
-manifests. The base is the `- base` line's branch, or its remote copy when that's ahead, never a guess.
+the folder next to this skill's. Commands come from its `- tools:` line, else the repo's AGENTS.md, else its manifests.
+The base is the `- base` line's branch, or its remote copy when that's ahead, never a guess.
 
-At Publish with the folder already archived: the last commit's message holds the PR body, and `progress.md` is in the
-folder's new place. A branch that never had a folder ("open a PR for this branch"): commit the work the user wants in
-it, draft the body from the diff and the commits, skip the checklist and the look back, and say in the body that no gate
+At Publish with the task file already archived: the last commit's message holds the PR body, and the file is in
+`.oktu/tasks/done/`. A branch that never had one ("open a PR for this branch"): commit the work the user wants in it,
+draft the body from the diff and the commits, skip the checklist and the look back, and say in the body that no gate
 ran.
 
 **Forge and tracker.** Reach pull requests and tickets with whatever CLI, MCP server or skill this session has (`gh`,
-say). For a feature, the `- tools:` line in its `progress.md` names the ones settled on. Otherwise pick one tool per job
-and name it once. A repo with no remote has no forge: say so once and work locally; a tracker still works without one.
+say). For a feature, the `- tools:` line in its task file names the ones settled on. Otherwise pick one tool per job and
+name it once. A repo with no remote has no forge: say so once and work locally; a tracker still works without one.
 
 ## Steps
 
-1. **Check.** Run the checklist in [references/checklist.md](references/checklist.md) against `progress.md`
-   ([references/folder.md](references/folder.md)) and git. Nothing ships past a failed item.
-2. **Before and after**, once any demo is recorded. The change shows in a UI → take screenshots of it on the base and on
-   this branch, as [references/screenshots.md](references/screenshots.md) says.
-3. **Look back.** Run oktu-guardrails' session review (its `SKILL.md` sits next to this skill's) before the folder is
+1. **Check.** Run the checklist in [references/checklist.md](references/checklist.md) against the task file
+   ([references/task-file.md](references/task-file.md)) and git. Nothing ships past a failed item.
+2. **Before and after**, once any demo is recorded. The change shows in a UI, without a `- captures none` → take
+   screenshots of the base and this branch, as [references/screenshots.md](references/screenshots.md) says.
+3. **Look back.** Run oktu-guardrails' session review (its `SKILL.md` sits next to this skill's) before the task file is
    archived.
 4. **Settle what's left** the way the gate's `- ending` line says, without another question. File only what the gate
    approved: with no such line, open a draft and list the follow-ups.
@@ -55,13 +56,12 @@ and name it once. A repo with no remote has no forge: say so once and work local
    - Each follow-up, as [references/follow-ups.md](references/follow-ups.md) says.
    - A `- guardrails after` line: mark its row `picked <date>` in `## Next`, adding the row when it isn't there.
 
-   Commit what changed in `progress.md` and `docs/GUARDRAILS.md`.
+   Commit what changed in the task file and `docs/GUARDRAILS.md`.
 
-5. **Draft the PR body** from `plan.md`, `progress.md` and the diff, as [references/pr.md](references/pr.md) says, or
-   fill the repo's PR template with the same content when it has one.
-6. **Archive the folder** in one last commit: `git mv` it to `.oktu/done/<date>-<ticket id>-<slug>/` (create
-   `.oktu/done/` first), such as `2026-12-28-LIN-142-csv-export`, `42` for issue #42, or no id when there's no ticket.
-   Format it when the repo's checks cover Markdown. On GitHub, add `.oktu/done/** linguist-generated` to
+5. **Draft the PR body** from the task file and the diff, as [references/pr.md](references/pr.md) says, or fill the
+   repo's PR template with the same content when it has one.
+6. **Archive the task file** in one last commit: `git mv` it to `.oktu/tasks/done/` (create that first), under the same
+   name. Format it when the repo's checks cover Markdown. On GitHub, add `.oktu/tasks/done/** linguist-generated` to
    `.gitattributes` when it's missing, so reviewers see it collapsed. The message body is the PR body
    (`docs: archive the csv export plan`), with `git commit -F <file>`.
 7. **Publish.** With a remote: push and open the PR against the `- base` branch, attaching the screenshots this session
@@ -74,15 +74,15 @@ The user answers the report later, such as a manual check that passed → update
 goes through oktu-feedback. Marking the PR ready is the user's, or yours when they ask.
 
 Others' commits pulled, merged or rebased in before you push make the review stale. When your last commit archived the
-folder and isn't pushed, drop it first (`git reset --keep HEAD~1`). Then run `install` and `build`, and start again at
-Check. After the push, a conflict with the base goes under Needs you.
+task file and isn't pushed, drop it first (`git reset --keep HEAD~1`). Then run `install` and `build`, and start again
+at Check. After the push, a conflict with the base goes under Needs you.
 
 **Text others read.** A PR description, a reply to a reviewer or a ticket is communication, never state: nothing reads
 it back. It carries no emoji, and is written for someone who has only the PR or the ticket. `@S<n>` scenario tags may
 appear, since the PR body lists the scenarios; journey and finding ids (`J<n>`, `R<n>`) and the workflow's own words
-(journey, lens, fix round, progress.md) stay out of it. Post no progress comments on tickets. Sign only text that
-records decisions or that a later run has to recognize, so it never reads as an ad: its last line, small where the
-platform allows (`<sub>` on GitHub), is `Written by <skill>, to <reason>.`
+(journey, lens, fix round, task file) stay out of it. Post no progress comments on tickets. Sign only text that records
+decisions or that a later run has to recognize, so it never reads as an ad: its last line, small where the platform
+allows (`<sub>` on GitHub), is `Written by <skill>, to <reason>.`
 
 ## After the gate, decide and go on
 
@@ -118,7 +118,7 @@ report. A section with nothing in it is left out, except Needs you:
 ### Next — **<skill>**: what it will do → **next** · **auto** · **stop**
 ```
 
-`next` runs the next skill, `auto` every remaining one, `stop` ends here. The `- run` line in `progress.md` holds the
+`next` runs the next skill, `auto` every remaining one, `stop` ends here. The `- run` line in the task file holds the
 gate's choice, for a new session too: `next` ends each stage on this report and waits for the user. With no such line,
 ask. Log a change of mind as a new line. A fix round and its re-review always hand over without asking.
 

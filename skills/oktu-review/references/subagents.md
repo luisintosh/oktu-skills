@@ -3,7 +3,7 @@
 ## Subagents
 
 Put each brief in the spawn call, never in a file: the role skill's absolute `SKILL.md` path, that it was started with a
-brief, the slug and the feature folder, the commands, what to do now, and that the reply is its final message. Start
+brief, the slug and the task file's path, the commands, what to do now, and that the reply is its final message. Start
 each with no conversation history; where a host's spawn call inherits it by default, pass the option that turns that
 off.
 
@@ -20,5 +20,5 @@ off.
   starts "Use the `<skill>` skill at <absolute SKILL.md path>"; its reply is what the carrier returns. It can't start,
   stalls or ends without a reply → run the same brief on this session's provider and say so; a second opinion is skipped
   instead.
-- After a subagent runs, check `git status`: revert what a reviewer changed and any change a coder made to `plan.md`,
-  and tell the user.
+- After a subagent runs, check `git status`: revert what a reviewer changed and any change a coder made to the task
+  file's spec or plan, and tell the user.

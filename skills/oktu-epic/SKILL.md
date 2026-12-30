@@ -18,15 +18,15 @@ tracker they stay there, ready to paste. Formats: [references/formats.md](refere
 worth building ends earlier, with the reason and what would change the answer.
 
 **Forge and tracker.** Reach pull requests and tickets with whatever CLI, MCP server or skill this session has (`gh`,
-say). For a feature, the `- tools:` line in its `progress.md` names the ones settled on. Otherwise pick one tool per job
-and name it once. A repo with no remote has no forge: say so once and work locally; a tracker still works without one.
+say). For a feature, the `- tools:` line in its task file names the ones settled on. Otherwise pick one tool per job and
+name it once. A repo with no remote has no forge: say so once and work locally; a tracker still works without one.
 
 **Text others read.** A PR description, a reply to a reviewer or a ticket is communication, never state: nothing reads
 it back. It carries no emoji, and is written for someone who has only the PR or the ticket. `@S<n>` scenario tags may
 appear, since the PR body lists the scenarios; journey and finding ids (`J<n>`, `R<n>`) and the workflow's own words
-(journey, lens, fix round, progress.md) stay out of it. Post no progress comments on tickets. Sign only text that
-records decisions or that a later run has to recognize, so it never reads as an ad: its last line, small where the
-platform allows (`<sub>` on GitHub), is `Written by <skill>, to <reason>.`
+(journey, lens, fix round, task file) stay out of it. Post no progress comments on tickets. Sign only text that records
+decisions or that a later run has to recognize, so it never reads as an ad: its last line, small where the platform
+allows (`<sub>` on GitHub), is `Written by <skill>, to <reason>.`
 
 ## How you work
 
@@ -101,5 +101,5 @@ platform allows (`<sub>` on GitHub), is `Written by <skill>, to <reason>.`
 
 ## Limits
 
-You write only to the tracker, and wireframes outside the repo: no repo files, no code, no feature folders. The
-reviewers are your only delegation.
+You write only to the tracker, and wireframes outside the repo: no repo files, no code, no task files. The reviewers are
+your only delegation.

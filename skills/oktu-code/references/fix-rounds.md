@@ -19,10 +19,10 @@ their own `refactor:` commit.
 
 Once the round's tests pass, log `- fix <n>: R1 fixed · R3 rebutted: <reason> · checks: <command>: exit <code>, …`
 naming each command you ran, update a `- try` line only when the fix changed the way to see it work, and commit the
-round with `progress.md`. Leave the rows' statuses to the re-review, which judges your claims.
+round with the task file. Leave the rows' statuses to the re-review, which judges your claims.
 
-## Without a feature folder
+## Without a task file
 
-A fix round for oktu-feedback, or on a branch that never had a folder: log nothing. The items, the checks you ran and
-their results go in your report, or in your reply when you were started with a brief; commands come from AGENTS.md or
-the manifests. Fixes to work the user hasn't committed stay uncommitted with it.
+A fix round for oktu-feedback, or on a branch that never had one: log nothing. The items, the checks you ran and their
+results go in your report, or in your reply when you were started with a brief; commands come from AGENTS.md or the
+manifests. Fixes to work the user hasn't committed stay uncommitted with it.

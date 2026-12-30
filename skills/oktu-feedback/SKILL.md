@@ -8,13 +8,13 @@ Settle one round of outside review on a shipped feature: the comments on its pul
 or names as a file. Check each claim against the code, let the user decide once what to do with them, then fix what they
 approve and answer every reviewer without asking again.
 
-The feature's folder is archived by now, in `.oktu/done/`: read its `plan.md` and decisions, when it has one, before you
-judge a comment. Nothing is added to it: this round lives in this session, its fixes in commits and its answers in
-replies.
+The feature's task file is archived by now, in `.oktu/tasks/done/` (older ones: a folder in `.oktu/done/`): read it,
+when there is one, before you judge a comment. Nothing is added to it: this round lives in this session, its fixes in
+commits and its answers in replies.
 
 **Forge and tracker.** Reach pull requests and tickets with whatever CLI, MCP server or skill this session has (`gh`,
-say). For a feature, the `- tools:` line in its `progress.md` names the ones settled on. Otherwise pick one tool per job
-and name it once. A repo with no remote has no forge: say so once and work locally; a tracker still works without one.
+say). For a feature, the `- tools:` line in its task file names the ones settled on. Otherwise pick one tool per job and
+name it once. A repo with no remote has no forge: say so once and work locally; a tracker still works without one.
 
 ## Steps
 
@@ -39,11 +39,11 @@ and name it once. A repo with no remote has no forge: say so once and work local
    it would file shown under it. A claim you couldn't confirm is a recommended push-back. A bare "yes" accepts every
    recommendation; the user can edit any.
 4. **Fix.** The items to fix are oktu-code's fix round, each with the reviewer's words verbatim, in this session or its
-   coder subagent, run as its fix rounds do without a feature folder. When the round held a blocker or major, an
-   oktu-review re-review, `lens: single`, on the diff since the sha from step 1, briefed with the round's checks; a
-   security item adds a `lens: security` reviewer in the same turn. The fix-round budget is oktu-review's; what's still
-   open after it goes to the user. The coder pushing back on an item the user said to fix → finish the round, post
-   nothing about that item, and put it under Needs you with the coder's reason.
+   coder subagent, run as its fix rounds do without a task file. When the round held a blocker or major, an oktu-review
+   re-review, `lens: single`, on the diff since the sha from step 1, briefed with the round's checks; a security item
+   adds a `lens: security` reviewer in the same turn. The fix-round budget is oktu-review's; what's still open after it
+   goes to the user. The coder pushing back on an item the user said to fix → finish the round, post nothing about that
+   item, and put it under Needs you with the coder's reason.
 5. **Learn.** For each comment a tool would have caught, add a line to `## Signals` in `docs/GUARDRAILS.md` (format:
    `references/file.md` in oktu-guardrails, next to this skill), and commit it with the fixes. No such file → name the
    tool in your report instead.
@@ -62,9 +62,9 @@ language. A reply that isn't a fix is the text the user saw at step 3. Sign ever
 **Text others read.** A PR description, a reply to a reviewer or a ticket is communication, never state: nothing reads
 it back. It carries no emoji, and is written for someone who has only the PR or the ticket. `@S<n>` scenario tags may
 appear, since the PR body lists the scenarios; journey and finding ids (`J<n>`, `R<n>`) and the workflow's own words
-(journey, lens, fix round, progress.md) stay out of it. Post no progress comments on tickets. Sign only text that
-records decisions or that a later run has to recognize, so it never reads as an ad: its last line, small where the
-platform allows (`<sub>` on GitHub), is `Written by <skill>, to <reason>.`
+(journey, lens, fix round, task file) stay out of it. Post no progress comments on tickets. Sign only text that records
+decisions or that a later run has to recognize, so it never reads as an ad: its last line, small where the platform
+allows (`<sub>` on GitHub), is `Written by <skill>, to <reason>.`
 
 ## After the gate, decide and go on
 
@@ -100,7 +100,7 @@ report. A section with nothing in it is left out, except Needs you:
 ### Next — **<skill>**: what it will do → **next** · **auto** · **stop**
 ```
 
-`next` runs the next skill, `auto` every remaining one, `stop` ends here. The `- run` line in `progress.md` holds the
+`next` runs the next skill, `auto` every remaining one, `stop` ends here. The `- run` line in the task file holds the
 gate's choice, for a new session too: `next` ends each stage on this report and waits for the user. With no such line,
 ask. Log a change of mind as a new line. A fix round and its re-review always hand over without asking.
 

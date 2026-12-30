@@ -5,32 +5,33 @@ nothing; every fix is oktu-code's.
 
 ## Orient
 
-Find the feature's folder: by the slug the user gave, else the current `feat/<slug>` branch, else the one under
-`.oktu/tasks/` (hidden; or the path AGENTS.md names) on this branch, committed or not. No folder, but the last commit,
-not yet on the base, moved this branch's own (not that of a branch it was cut from) to `.oktu/done/`: the stage is
-oktu-ship, at Publish. No folder at all: this skill's own steps say how to start.
+Find the feature's task file: by the slug the user gave, else the current `feat/<slug>` branch, else the one in
+`.oktu/tasks/` (hidden, at the repo's root; `done/` in it holds shipped ones) on this branch, committed or not. None,
+but the last commit, not yet on the base, moved this branch's own (not that of a branch it was cut from) to
+`.oktu/tasks/done/`: the stage is oktu-ship, at Publish. No file at all: this skill's own steps say how to start.
 
-With a folder, read `progress.md` and take the first stage that matches. A green, `- try` or `- review` line above the
-last `- approved` line no longer counts: the plan changed after it. A review is current when it's at HEAD, or at a
-commit after which only the feature folder, `docs/GUARDRAILS.md` and its link in AGENTS.md changed; a rebase since makes
-none current.
+With one, read it and take the first stage that matches. An older version's `.oktu/tasks/<slug>/` folder: first join its
+two files, word for word, into one like `.oktu/tasks/261228-csv-export-task.md`, in its own commit; the approval holds.
+A green, `- try` or `- review` line above the last `- approved` line no longer counts: the plan changed after it. A
+review is current when it's at HEAD, or at a commit after which only the task file, `docs/GUARDRAILS.md` and its link in
+AGENTS.md changed; a rebase since makes none current.
 
-| `progress.md` shows                                                         | Stage                    |
-| --------------------------------------------------------------------------- | ------------------------ |
-| no `- approved` line after the last change to `plan.md`, or a `fail (spec)` | `oktu-plan`, at its gate |
-| a journey without a green line, or no `- try` line                          | `oktu-code`              |
-| no current review                                                           | `oktu-review`            |
-| a current review with an open row the change introduced, or a `fail (code)` | `oktu-code`, a fix round |
-| a current review with those settled                                         | `oktu-ship`              |
+| The task file shows                                                                | Stage                    |
+| ---------------------------------------------------------------------------------- | ------------------------ |
+| no `- approved` line after the last change to its spec or plan, or a `fail (spec)` | `oktu-plan`, at its gate |
+| a journey without a green line, or no `- try` line                                 | `oktu-code`              |
+| no current review                                                                  | `oktu-review`            |
+| a current review with an open row the change introduced, or a `fail (code)`        | `oktu-code`, a fix round |
+| a current review with those settled                                                | `oktu-ship`              |
 
 A request aimed at this skill goes ahead whatever the stage, such as a plan review before the gate; otherwise (a
 "continue" that lands here, shipping before the review) say so in one line and load the skill that owns the stage, from
-the folder next to this skill's. Commands come from `progress.md`'s `- tools:` line, else the repo's AGENTS.md, else its
-manifests. The base is the `- base` line's branch, or its remote copy when that's ahead, never a guess.
+the folder next to this skill's. Commands come from its `- tools:` line, else the repo's AGENTS.md, else its manifests.
+The base is the `- base` line's branch, or its remote copy when that's ahead, never a guess.
 
-A branch with no feature folder: read [standalone.md](standalone.md) first. A plan review: start one reviewer in plan
-mode and report its findings, to the user or to oktu-plan when it started the review. Commit nothing and keep them out
-of `## Review`; changing `plan.md` is oktu-plan's job.
+A branch with no task file: read [standalone.md](standalone.md) first. A plan review: start one reviewer in plan mode
+and report its findings, to the user or to oktu-plan when it started the review. Commit nothing and keep them out of
+`## Review`; changing the spec or plan is oktu-plan's job.
 
 In a feature's code review, reviewers read commits, so commit what the run left uncommitted first. Changes that aren't
 the run's stay as they are: review without them, tell the reviewers that run things, and name them under Needs you.
@@ -54,9 +55,9 @@ Read `git diff --stat <base>...HEAD`, the plan's journeys and its complexity.
 - **A second opinion**, when the `- second opinion` line names a provider: one more reviewer there, with the correctness
   and security lenses.
 
-Each brief, in its spawn call ([subagents.md](subagents.md)): oktu-review's absolute `SKILL.md` path, the slug and
-folder, the base, `lens: <name>`, and on re-review the rows it rechecks and the sha of the last `- review` line. Tell
-the user the choice in one line:
+Each brief, in its spawn call ([subagents.md](subagents.md)): oktu-review's absolute `SKILL.md` path, the slug and task
+file, the base, `lens: <name>`, and on re-review the rows it rechecks and the sha of the last `- review` line. Tell the
+user the choice in one line:
 `→ review: 4 lenses in parallel (evidence, correctness, design, security) on standard/high: 14 files, 3 journeys`.
 
 ## Merge and record
@@ -67,8 +68,8 @@ the user the choice in one line:
 - Two findings at the same location with the same cause are one row: the higher severity, both lenses in its `lens` cell
   (`evidence, correctness`), and its text starts `Weakened test:` when any of them did. A finding that matches a row
   already in `## Review` updates that row.
-- Write the rows into `progress.md`'s `## Review` ([folder.md](folder.md)), the outside verdicts into `## QA` (a fail
-  with its cause, `fail (code)` or `fail (spec)`), log the review, and commit `progress.md`. Each tool named in the
+- Write the rows into the task file's `## Review` ([task-file.md](task-file.md)), the outside verdicts into `## QA` (a
+  fail with its cause, `fail (code)` or `fail (spec)`), log the review, and commit the file. Each tool named in the
   notes becomes a `- signal tool-catchable` line. A plan or spec gap goes under Needs you, and stops the run only when
   it makes a scenario wrong.
 
@@ -145,7 +146,7 @@ report. A section with nothing in it is left out, except Needs you:
 ### Next — **<skill>**: what it will do → **next** · **auto** · **stop**
 ```
 
-`next` runs the next skill, `auto` every remaining one, `stop` ends here. The `- run` line in `progress.md` holds the
+`next` runs the next skill, `auto` every remaining one, `stop` ends here. The `- run` line in the task file holds the
 gate's choice, for a new session too: `next` ends each stage on this report and waits for the user. With no such line,
 ask. Log a change of mind as a new line. A fix round and its re-review always hand over without asking.
 
