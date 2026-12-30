@@ -68,44 +68,55 @@ bash test/e2e-install.sh           # E2E_NPX_SKILLS=1 also runs the real `npx sk
 
 ## Evals
 
-Two tiers, cheapest first:
+Evals spend your Claude usage, so run the fewest that answer the question:
 
-| Tier  | Command               | When                                              | Usage                                                                          |
-| ----- | --------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------ |
-| quiz  | `pnpm run eval:quiz`  | after changing a prompt or a description          | one Opus and one Haiku call per run, 5 runs                                    |
-| stage | `pnpm run eval:stage` | after changing the workflow, and before a release | 5 headless runs per stage, some with subagents; `auto-run` is a whole workflow |
+| When                           | Run                                                                                                               |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| a commit, or no prompt changed | nothing: the "Before committing" list makes no model call                                                         |
+| a prompt change is finished    | `pnpm run eval:quiz --only <ids or prefixes>` for its scenarios, or `--changed` for edited ones                   |
+| the workflow changed too       | `pnpm run eval:stage --stage <id> --judge` for the one stage nearest to it, one run                               |
+| a check in a stage changed     | `node tools/eval-stage.ts regrade --stage <id>`: the saved runs, with no agent                                    |
+| before a release, once         | `pnpm run eval:quiz --all --runs 3 --min-rate 0.6`, then `pnpm run eval:stage --all --judge --runs 5 --budget 40` |
+
+- Finish the change before running anything, and read a failed run's transcript before running it again.
+- Everything defaults to one run. With `--runs <n>`, half of them go first; the rest run only when one of those failed,
+  and never once they can't change the verdict.
+- Neither tool starts anything without a selection. `eval:stage` prints what it's about to cost first, and with
+  `--estimate` stops there. It skips a stage that already passed with the same skills, checks and model. It stops at
+  `--budget` (default $5 at API prices) or once your 5-hour usage window is 80% full, and names what it didn't run.
 
 - `evals/quiz.json` holds the quiz: scenarios (`situation`, `ask`, `expect`) and routing queries (`query`, the `skill`
   that should handle it or `null`). `tools/quiz.ts` gives a model everything a Claude Code install holds
   (`dist/product/skills`), asks it what it would do in each scenario and which skill each query goes to, then has Haiku
   grade each answer against `expect`, reason first, grading only what `expect` names; routing is graded by exact match.
-  The whole quiz is answered and graded `--runs` times (default 5), side by side, and each scenario and query gets a
-  pass rate. One under `--min-rate` (default 0.8, so 4 of 5) fails the run; one under 100% that still passes is listed
-  as flaky. A reply that isn't valid JSON is asked for again, twice at most. Both calls run headless on your Claude Code
-  login from an empty temp folder, with no tools, MCP servers, skills or settings; the run fails if the init event shows
-  any. `--model <model>` and `--effort <level>` pick the answering model and its effort (default Opus 5.6 at medium
-  effort, `EVAL_MODEL` and `EVAL_EFFORT` in `tools/eval-lib.ts`). It prints each failure and flaky case with its passes
-  and the judge's reason, each `unclear` note (where the model found the files didn't settle a scenario) and the tokens
-  spent, and appends a line to `evals/results/quiz.jsonl`. Write `expect` as "Pass if …; fail if …". A question tests
-  one decision: put the rest in another question, since a short answer that skips a sub-point fails.
+  The quiz is answered and graded `--runs` times (default 1): the first half of the runs side by side, then only what
+  failed in them. Each scenario and query gets a pass rate. One under `--min-rate` (default 0.8) fails the run; one
+  under 100% that still passes is listed as flaky. A reply that isn't valid JSON is asked for again, twice at most. Both
+  calls run headless on your Claude Code login from an empty temp folder, with no tools, MCP servers, skills or
+  settings; the run fails if the init event shows any. `--model <model>` and `--effort <level>` pick the answering model
+  and its effort (default Opus 5.6 at medium effort, `EVAL_MODEL` and `EVAL_EFFORT` in `tools/eval-lib.ts`). It prints
+  each failure and flaky case with its passes and the judge's reason, each `unclear` note (where the model found the
+  files didn't settle a scenario) and the tokens spent, and appends a line to `evals/results/quiz.jsonl`. Write `expect`
+  as "Pass if …; fail if …". A question tests one decision: put the rest in another question, since a short answer that
+  skips a sub-point fails.
 - `evals/stages/` holds stage evals: one step of a skill, started from a prepared repo and task file, capped in turns
   and graded by scripts. They see what the quiz can't: the tools the agent really calls and what reaches git. Each runs
   on the same default (`--model` and `--effort` to change it) with project settings only and no MCP server, so your
   CLAUDE.md, hooks, skills and plugins stay out; a run whose init event shows otherwise fails. `pnpm run eval:validate`
-  (also in CI) checks each stage's starting point holds (it needs a prior `pnpm run build`). A stage runs `--runs` times
-  and passes when `--min-rate` of them are clean and no contract check failed in any. See
+  (also in CI) checks each stage's starting point holds (it needs a prior `pnpm run build`). A stage passes when
+  `--min-rate` of its runs are clean and no contract check failed in any. See
   [evals/stages/README.md](evals/stages/README.md).
 
 ## Tooling (TypeScript on Node)
 
-| Script                     | Purpose                                                                                 |
-| -------------------------- | --------------------------------------------------------------------------------------- |
-| `node tools/transpile.ts`  | `src/` → `dist/product` (skills, README, LICENSE)                                       |
-| `node tools/check.ts`      | hygiene                                                                                 |
-| `node tools/quiz.ts`       | prompt quiz: `[--model] [--effort] [--runs] [--min-rate]`                               |
-| `node tools/eval-stage.ts` | stage evals: `validate`, `run [--stage <id>] [--changed] [--effort] [--runs] [--judge]` |
-| `node tools/wireframe.ts`  | checks on an `oktu-wireframe` page, used by its tests and stage evals                   |
-| `pnpm run release`         | copy `dist/product/skills` to `skills/` in a release commit, tag it                     |
+| Script                     | Purpose                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------- |
+| `node tools/transpile.ts`  | `src/` → `dist/product` (skills, README, LICENSE)                                                 |
+| `node tools/check.ts`      | hygiene                                                                                           |
+| `node tools/quiz.ts`       | prompt quiz: `[--only <ids>] [--changed] [--all] [--runs]`                                        |
+| `node tools/eval-stage.ts` | stage evals: `validate`, `run [--stage <ids>] [--changed] [--all] [--runs] [--budget]`, `regrade` |
+| `node tools/wireframe.ts`  | checks on an `oktu-wireframe` page, used by its tests and stage evals                             |
+| `pnpm run release`         | copy `dist/product/skills` to `skills/` in a release commit, tag it                               |
 
 `pnpm run build` runs transpile.
 
@@ -113,8 +124,8 @@ Two tiers, cheapest first:
 
 Run it on `master`, with a clean tree and nothing to pull; it refuses otherwise. It builds, runs `pnpm run check` and
 `pnpm test`, then replaces `skills/` with `dist/product/skills` in one commit, `release vX.Y.Z`, that touches nothing
-else. It runs `pnpm run check` on that commit, tags it, and pushes `master` and the tag. Run `pnpm run eval:stage`
-first.
+else. It runs `pnpm run check` on that commit, tags it, and pushes `master` and the tag. Run the release evals first, as
+the table under Evals says.
 
 ```bash
 pnpm run release            # patch bump from the latest tag (v1.2.0 → v1.2.1)

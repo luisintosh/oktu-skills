@@ -16,13 +16,23 @@ export const EVAL_MODEL = "claude-opus-5-6"
 export const EVAL_EFFORT = "medium"
 
 /** How often an eval repeats each case, and the share of those runs a case has to pass, unless a flag says otherwise. */
-export const EVAL_RUNS = 5
+export const EVAL_RUNS = 1
 export const EVAL_MIN_RATE = 0.8
+/** What a stage eval may spend, in dollars at API prices, unless --budget says otherwise. */
+export const EVAL_BUDGET = 5
+/** How full the login's 5-hour usage window may get before an eval starts nothing more. */
+export const EVAL_MAX_USAGE = 0.8
 
 /** The value after a flag, or undefined when the flag isn't there. */
 export function flag(args: string[], name: string): string | undefined {
   const i = args.indexOf(name)
   return i === -1 ? undefined : args[i + 1]
+}
+
+/** Refuses a flag the tool doesn't know: ignored, a typo could start a whole suite. */
+export function knownFlags(args: string[], known: string[]) {
+  const unknown = args.filter((a) => a.startsWith("--") && a !== "--" && !known.includes(a))
+  if (unknown.length) throw new Error(`unknown flag: ${unknown.join(", ")}`)
 }
 
 /** `--runs <n>` and `--min-rate <0..1>`. */
@@ -33,6 +43,66 @@ export function repeatFlags(args: string[]): { runs: number; minRate: number } {
   if (!Number.isInteger(runs) || runs < 1) throw new Error("--runs takes a whole number, 1 or more")
   if (!(minRate >= 0 && minRate <= 1)) throw new Error("--min-rate takes a share from 0 to 1")
   return { runs, minRate }
+}
+
+/** The runs to start with: when they're all clean, the rest aren't needed. */
+export const firstWave = (runs: number) => Math.ceil(runs / 2)
+
+/** Whether more runs can't change a verdict: the first wave was clean, enough runs were, or too many weren't. */
+export function settled(clean: boolean[], runs: number, minRate: number): boolean {
+  const passed = clean.filter(Boolean).length
+  const needed = Math.ceil(minRate * runs)
+  if (clean.length >= runs || passed >= needed || passed + runs - clean.length < needed) return true
+  return clean.length >= firstWave(runs) && passed === clean.length
+}
+
+/** Hands out dollars before they're spent, so runs side by side stay under the limit together. */
+export class Budget {
+  spent = 0
+  private reserved = 0
+  readonly limit: number
+
+  constructor(limit: number) {
+    if (!(limit > 0)) throw new Error("--budget takes an amount in dollars, more than 0")
+    this.limit = limit
+  }
+
+  /** The most each of `runs` runs may spend, three times its estimate at most; undefined when they don't fit. */
+  reserve(runs: number, estimate: number): number | undefined {
+    const free = this.limit - this.spent - this.reserved
+    if (runs * estimate > free) return undefined
+    const cap = Math.min(free / runs, 3 * estimate)
+    this.reserved += runs * cap
+    return cap
+  }
+
+  settle(runs: number, cap: number, spent: number) {
+    this.reserved -= runs * cap
+    this.spent += spent
+  }
+}
+
+/** What Claude Code's stream says about the login's limits: whether one cut the call off, and how full the 5-hour window is. */
+export function loginUsage(stdout: string): { cutOff: boolean; fiveHour: number | null } {
+  let cutOff = false
+  let fiveHour: number | null = null
+  for (const line of stdout.split("\n")) {
+    if (!line.includes('"rate_limit_event"') && !line.includes('"api_error_status"')) continue
+    try {
+      const j = JSON.parse(line) as {
+        type?: string
+        is_error?: boolean
+        api_error_status?: number | null
+        rate_limit_info?: { unifiedWindows?: { five_hour?: { utilization?: number } } }
+      }
+      if (j.type === "result") cutOff = j.is_error === true && j.api_error_status === 429
+      if (j.type === "rate_limit_event")
+        fiveHour = j.rate_limit_info?.unifiedWindows?.five_hour?.utilization ?? fiveHour
+    } catch {
+      // not a JSON line
+    }
+  }
+  return { cutOff, fiveHour }
 }
 
 /** Where the features' task files live in the workspace, as oktu-plan writes it. */

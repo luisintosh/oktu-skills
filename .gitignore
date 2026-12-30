@@ -21,4 +21,5 @@ node_modules/
 
 # Eval results stay local
 /evals/stages/results/*.jsonl
+/evals/stages/results/runs/
 /evals/results/

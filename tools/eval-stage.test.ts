@@ -3,7 +3,16 @@ import * as os from "node:os"
 import * as path from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { sh } from "./eval-lib.ts"
-import { changedPrompts, grade, overLimits, parseTranscript, stageLeaks, stageOf, summarize } from "./eval-stage.ts"
+import {
+  changedPrompts,
+  grade,
+  overLimits,
+  parseTranscript,
+  regradeRun,
+  stageLeaks,
+  stageOf,
+  summarize,
+} from "./eval-stage.ts"
 
 const line = (o: unknown) => JSON.stringify(o)
 const assistant = (content: unknown[], parent: string | null = null) =>
@@ -187,13 +196,45 @@ describe("stageLeaks", () => {
 })
 
 describe("changedPrompts", () => {
-  it("maps skills and stage folders, and widens shared sources to every stage", () => {
-    expect([...changedPrompts(["src/prompts/skills/oktu-epic/SKILL.md", "README.md"])]).toEqual(["oktu-epic"])
+  const users = { workflow: ["oktu-plan", "oktu-ship"] }
+  it("maps skills, stage folders and fragments, and leaves out what changes no agent step", () => {
+    expect([...changedPrompts(["src/prompts/skills/oktu-epic/SKILL.md", "README.md"], users)]).toEqual(["oktu-epic"])
     expect([
-      ...changedPrompts(["src/prompts/skills/oktu-ship/references/pr.md", "evals/stages/gate-stop/stage.json"]),
+      ...changedPrompts(["src/prompts/skills/oktu-ship/references/pr.md", "evals/stages/gate-stop/stage.json"], users),
     ]).toEqual(["oktu-ship", "stage:gate-stop"])
-    expect(changedPrompts(["src/prompts/fragments/practices-design.md"]).has("*")).toBe(true)
-    expect(changedPrompts(["src/catalog.yaml"]).has("*")).toBe(true)
-    expect(changedPrompts(["tools/quiz.ts"]).size).toBe(0)
+    expect([...changedPrompts(["src/prompts/fragments/workflow.md"], users)]).toEqual(["oktu-plan", "oktu-ship"])
+    expect(changedPrompts(["src/catalog.yaml", "tools/eval-stage.ts", "tools/quiz.ts"], users).size).toBe(0)
+  })
+})
+
+describe("regradeRun", () => {
+  const says = (text: string) => JSON.stringify({ type: "assistant", message: { content: [{ type: "text", text }] } })
+  const file = { expect: "the test is there", file: "a.test.js" }
+  const judged = { expect: "it asks for approval", judge: true as const }
+  const saved = {
+    inputs: "x",
+    model: "m",
+    effort: "medium",
+    judge: true,
+    runs: 1,
+    leaked: false,
+    other: [],
+    grades: [
+      { check: file, pass: true, detail: "a.test.js: 1" },
+      { check: judged, pass: true, detail: "judge: it does" },
+      { check: { expect: "says merge", reply: "merge now" }, pass: false, detail: "0 matches" },
+    ],
+  }
+  it("keeps what still holds, grades new patterns on the transcript, and leaves the rest open", async () => {
+    const checks = [
+      { ...file, expect: "the journey test is there", contract: true },
+      judged,
+      { expect: "says merge", reply: "ready to merge" },
+      { expect: "it asks for the branch", judge: true as const },
+      { expect: "another file", file: "b.test.js" },
+    ]
+    const graded = await regradeRun(checks, saved, says("feat/x is ready to merge"))
+    expect(graded.map((g) => g.pass)).toEqual([true, true, true, null, null])
+    expect(graded[0]).toMatchObject({ expect: "the journey test is there", contract: true })
   })
 })
