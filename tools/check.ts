@@ -96,7 +96,13 @@ if (catalog) {
 const flat = (text: string) => text.replace(/\s+/g, " ")
 if (catalog) {
   const contracts: Record<string, string[]> = {
-    "oktu-plan": ["`/oktu-epic`", "No code before that commit", "references/gate.md", "**Complexity**", "(**auto**)"],
+    "oktu-plan": [
+      "`/oktu-epic`",
+      "No code before that commit",
+      "references/gate.md",
+      "**Complexity**",
+      ".oktu/preferences.md",
+    ],
     "oktu-code": [
       "fails because the behavior is missing",
       "no `@S<n>` tags in code",
@@ -219,7 +225,13 @@ if (catalog) {
       "No test got looser",
       "The gate held",
     ],
-    "oktu-plan/references/gate.md": ["never approves it", "a skill can't", "**Needed from you**", "The ending"],
+    "oktu-plan/references/gate.md": [
+      "never approves it",
+      "a skill can't",
+      "**Needed from you**",
+      "**Needs your decision**",
+      "**Decided for you**",
+    ],
     "oktu-explain/references/change.md": ["no question at the end", "Group the diff by purpose", "change no file"],
     "oktu-ship/references/checklist.md": [
       "The tree is clean",

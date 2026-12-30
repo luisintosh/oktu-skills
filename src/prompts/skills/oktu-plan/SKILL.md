@@ -25,7 +25,8 @@ With a remote, fetch first: read the code and cut the branch from the base as th
 the request, or from a ticket's `F<n>: <name>` title. Write the task file, named and laid out as the workflow file says:
 `## Request` with the request word for word (a ticket's title and body; for a private ticket in a public repo, its link
 and a summary without names or private details), and under `## Log`, `- base <branch>` (the PR's target: the default
-branch, or the feature branch this builds on), and the `- tools:` line.
+branch, or the feature branch this builds on), and the `- tools:` line, from `.oktu/preferences.md` when the project has
+one.
 
 {{include:fragments/tracker.md}}
 

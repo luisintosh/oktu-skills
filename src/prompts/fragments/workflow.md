@@ -69,8 +69,8 @@ none current.
 | a current review with those settled                                                | `oktu-ship`              |
 
 A plan review goes ahead whatever the stage; otherwise say so in one line and load the skill that owns the stage, from
-the folder next to this skill's. Commands come from its `- tools:` line, else the repo's AGENTS.md, else its manifests.
-The base is the `- base` line's branch, or its remote copy when that's ahead.
+the folder next to this skill's. Commands come from its `- tools:` line, else `.oktu/preferences.md`, else the repo's
+AGENTS.md, else its manifests. The base is the `- base` line's branch, or its remote copy when that's ahead.
 
 ## The task file
 
@@ -123,8 +123,7 @@ log nothing; the bar is the same:
 
 - each test is seen failing for the missing behavior, then passing, and the proof, the checks you ran and the choices
   you made go in your report, or in your reply when you were started with a brief;
-- commands come from AGENTS.md or the manifests, and the base is the branch the pull request targets, else the
-  merge-base with the default branch;
+- the base is the branch the pull request targets, else the merge-base with the default branch;
 - new work starts on its own `feat/<slug>` branch when you're on the default one, and fixes to work the user hasn't
   committed stay uncommitted with it;
 - the report and the pull request say no plan was written.

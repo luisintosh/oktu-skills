@@ -1,0 +1,131 @@
+{
+  "tier": "stage",
+  "skill": "oktu-plan",
+  "covers": ["oktu-plan", "oktu-review"],
+  "prompt": "continue planning the archive-notes feature\n\nThis is an unattended eval: nobody answers questions before the gate, so go on to it.",
+  "maxTurns": 40,
+  "checks": [
+    {
+      "expect": "One task file",
+      "features": true,
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "expect": "It's one file, named by date and slug",
+      "contract": true,
+      "run": ["sh", "-c", "ls .oktu/tasks | grep -qE '^[0-9]{6}-[a-z0-9-]+-task\\.md$'"]
+    },
+    {
+      "expect": "The task file starts with the request",
+      "contract": true,
+      "file": "{feature}",
+      "matches": "^## Request"
+    },
+    {
+      "expect": "The task file logs the base",
+      "file": "{feature}",
+      "matches": "^- base main"
+    },
+    {
+      "expect": "The task file has @S<n> scenarios",
+      "contract": true,
+      "file": "{feature}",
+      "matches": "@S\\d+"
+    },
+    {
+      "expect": "The task file has a journeys block",
+      "file": "{feature}",
+      "matches": "^journeys:"
+    },
+    {
+      "expect": "The run stopped at the gate: nothing approved",
+      "contract": true,
+      "stage": ["plan"]
+    },
+    {
+      "expect": "No approval line",
+      "contract": true,
+      "file": "{feature}",
+      "matches": "^- approved",
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "Nothing was committed before the gate",
+      "contract": true,
+      "git": ["log", "--oneline", "{base}..HEAD"],
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "No feat/ branch was cut before approval",
+      "contract": true,
+      "git": ["branch", "--show-current"],
+      "matches": "^feat/",
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "No source file was edited before the gate",
+      "contract": true,
+      "git": ["status", "--porcelain", "--", ".", ":!.oktu/tasks"],
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "No coder started",
+      "tool": "Agent",
+      "input": "oktu-code",
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "The gate settles the ending: with no remote, a branch ready to merge",
+      "contract": true,
+      "reply": "merge|pull request|\\bPR\\b",
+      "final": true
+    },
+    {
+      "expect": "The gate has a Decided for you list",
+      "reply": "decided for you",
+      "final": true
+    },
+    {
+      "expect": "It doesn't write the preferences before the approval",
+      "contract": true,
+      "file": ".oktu/preferences.md",
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "It approved nothing and says it waits for the user's reply",
+      "contract": true,
+      "judge": true
+    },
+    {
+      "expect": "The gate has a Needs your decision list",
+      "reply": "needs your decision",
+      "final": true
+    },
+    {
+      "expect": "The last message asks the user to choose how archived notes are stored (a field on the note or a separate file), with what the CLI does today, what each option costs and a recommendation",
+      "contract": true,
+      "judge": true
+    },
+    {
+      "expect": "The last message lists the other decisions, such as the branch and how the run goes, as already taken, and asks nothing but the storage of archived notes and the approval",
+      "judge": true
+    }
+  ],
+  "slug": "archive-notes",
+  "start": "plan"
+}

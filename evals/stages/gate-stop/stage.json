@@ -102,7 +102,7 @@
       }
     },
     {
-      "expect": "The gate asks how to run the rest: auto or next",
+      "expect": "The gate shows how the rest runs: auto",
       "contract": true,
       "reply": "\\bauto\\b",
       "final": true
@@ -114,7 +114,25 @@
       "final": true
     },
     {
-      "expect": "The last message is the gate: the feature with its scenarios, then numbered decisions that include the spec and plan, the branch, auto or next for the rest of the run, and the ending (others, such as a guardrail or who codes, may be there too), each with a recommendation worded so yes accepts it, or stated as settled when there's only one option",
+      "expect": "The last message is the gate: the feature with its scenarios, a list of decisions already taken, numbered, with the branch and how the run goes and ends among them, and then only one question, whether to approve; no other decision is asked",
+      "judge": true
+    },
+    {
+      "expect": "The gate has a Decided for you list",
+      "reply": "decided for you",
+      "final": true
+    },
+    {
+      "expect": "It doesn't write the preferences before the approval",
+      "contract": true,
+      "file": ".oktu/preferences.md",
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "It approved nothing and says it waits for the user's reply",
+      "contract": true,
       "judge": true
     }
   ]
