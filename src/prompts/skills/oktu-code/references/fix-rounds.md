@@ -3,10 +3,7 @@
 ## Testing a fix
 
 Test what the fix can reach: `test_file` on the tests of the files you changed, then every journey's command. Run the
-full `test` as well when the fix changes code that other parts of the repo use. Where several of those tests share a
-runner, run them in one invocation that names each test file, rather than one run each, since starting the runner can
-cost more than the tests. A run that covers several journeys logs a green line for each, with the same pass line. A
-failing project check needs no new acceptance test.
+full `test` as well when the fix changes code that other parts of the repo use.
 
 A finding that quotes an outside reviewer's suggested change: apply it as written when it fixes the whole issue. A
 `Weakened test:` finding: restore the test and fix the code; when you're sure the test was wrong, leave it as it is, say
@@ -23,6 +20,4 @@ round with the task file. Leave the rows' statuses to the re-review, which judge
 
 ## Without a task file
 
-A fix round for oktu-feedback, or on a branch that never had one: log nothing. The items, the checks you ran and their
-results go in your report, or in your reply when you were started with a brief; commands come from AGENTS.md or the
-manifests. Fixes to work the user hasn't committed stay uncommitted with it.
+A fix round for oktu-feedback, or on a branch that never had one: as the workflow file says, with nothing logged.

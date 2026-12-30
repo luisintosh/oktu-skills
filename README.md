@@ -2,8 +2,8 @@
 
 **A toolset for developers who ship with AI agents.** Describe a feature, approve one plan, and get back a reviewed,
 tested, documented pull request, the way a careful team would work, on [Claude Code](https://code.claude.com),
-[Codex](https://developers.openai.com/codex) or [Cursor](https://cursor.com). It starts with ten skills, each owning one
-job: use one when you need it, or let them hand off to each other and run the whole workflow.
+[Codex](https://developers.openai.com/codex) or [Cursor](https://cursor.com). It starts with eleven skills, each owning
+one job: use one when you need it, or let them hand off to each other and run the whole workflow.
 
 [![Claude Code](https://img.shields.io/badge/Claude_Code-supported-d97757)](https://code.claude.com)
 [![Codex](https://img.shields.io/badge/Codex-supported-10a37f)](https://developers.openai.com/codex)
@@ -47,15 +47,18 @@ oktu-plan ──▶ GATE ──▶ oktu-code ⇄ oktu-review ──▶ oktu-ship
 
 One session, on the model you picked, does the work. Reviewers always run in fresh subagents and only report, so the
 code is never judged by the context that wrote it; every fix goes back to `oktu-code`. Your decisions come first: the
-interview (only when something is unclear) and the gate, where you approve the plan and settle the branch, who codes,
-how it ends, and whether it runs on its own (**auto**) or stops after each stage. After the gate it decides the details
-itself, logs each choice and shows them with a draft PR. It stops only when a scenario can't hold or the scope has to
-change, before anything irreversible or outside the repo you didn't approve, over a test it believes is wrong, or when
-its budget is spent. Once the PR is up, `oktu-ship`'s report explains the change to you: what's different, the ideas in
-it, why it's built that way and what could break. If you said yes at the gate, `oktu-demo` also records a short video of
-the feature working, for you: it stays in a private temporary folder on your machine, not in the PR. A change that shows
-on a screen gets before and after screenshots in the PR. Both run on your local dev setup unless you choose otherwise at
-the gate, and remove the sample records they create.
+interview (only when something is unclear) and the gate, where you approve the plan. The gate asks only the decisions
+that change the scope, what a user sees, your data, security or what callers rely on, each with its options and what
+they cost, and lists every other one as decided for you, so you can turn one down by number. What rarely changes between
+features (who codes, how a run ends, whether it runs on its own or stops after each stage) lives in
+`.oktu/preferences.md` and is never asked. After the gate it decides the details itself, logs each choice and shows them
+with a draft PR. It stops only when a scenario can't hold or the scope has to change, before anything irreversible or
+outside the repo you didn't approve, over a test it believes is wrong, or when its budget is spent. Once the PR is up,
+`oktu-ship`'s report explains the change to you: what's different, the ideas in it, why it's built that way and what
+could break. For a new screen or flow, unless you turn it down, `oktu-demo` also records a short video of the feature
+working, for you: it stays in a private temporary folder on your machine, not in the PR. A change that shows on a screen
+gets before and after screenshots in the PR. Both run on your local dev setup unless you choose otherwise at the gate,
+and remove the sample records they create.
 
 | Skill             | Use it when you…                                    | It leaves                                                         |
 | ----------------- | --------------------------------------------------- | ----------------------------------------------------------------- |
@@ -63,12 +66,13 @@ the gate, and remove the sample records they create.
 | `oktu-code`       | have an approved plan, or want to resume a feature  | tests and code, each test seen failing then passing               |
 | `oktu-review`     | want a plan or any branch reviewed                  | findings by severity, from fresh-context reviewers                |
 | `oktu-ship`       | are ready to open the PR                            | a PR a reviewer reads in minutes; the plan in `.oktu/tasks/done/` |
-| `oktu-feedback`   | got PR comments or a written review                 | fixes you approved, and a reply in every thread                   |
+| `oktu-feedback`   | got PR comments, a red check or a written review    | fixes you approved, and a reply in every thread                   |
 | `oktu-guardrails` | ask about linters, tests, CI or AI-tool rules       | a few guardrails, picked by you, in `docs/GUARDRAILS.md`          |
 | `oktu-wireframe`  | want to see a screen or a flow before building it   | gray wireframes to compare, on one page in your browser           |
 | `oktu-explain`    | want to understand a domain, a codebase or a change | a guided explanation in the chat; no files                        |
 | `oktu-demo`       | want to show finished work: a page, an API, a CLI   | a short video, on your local setup with sample data               |
 | `oktu-epic`       | plan an epic or roadmap, or change its direction    | an epic with one ready-to-assign ticket per feature               |
+| `oktu-status`     | ask what's in flight or what waits for you          | a board of every feature in progress; it changes nothing          |
 
 ### The task file
 
@@ -117,7 +121,7 @@ new code first and tightens step by step, and records everything in `docs/GUARDR
 ```mermaid
 flowchart LR
   src["catalog.yaml + prompts<br/>one source"] --> build["build"]
-  build --> skills["10 skills, Markdown only<br/>npx skills add"]
+  build --> skills["11 skills, Markdown only<br/>npx skills add"]
   evals["prompt quiz + stage evals"] -.->|every prompt change| src
 ```
 
@@ -132,17 +136,19 @@ Source, evals and build: [`src/`](src), [`evals/`](evals) and [`tools/`](tools),
 
 ## FAQ
 
-**What lands in my repo?** The feature's code, tests and docs; its task file, in `.oktu/tasks/` while it's built and in
-`.oktu/tasks/done/` once shipped; and `docs/GUARDRAILS.md`, linked from your AGENTS.md, once `oktu-ship` or
-`oktu-guardrails` has a guardrail to propose. On GitHub, a line in `.gitattributes` collapses `.oktu/tasks/done/` in
-reviews. The task file holds your request word for word, or a link and a summary when a private ticket meets a public
-repo.
+**What lands in my repo?** The feature's code, tests and docs; `.oktu/preferences.md`, once you approve a first plan;
+its task file, in `.oktu/tasks/` while it's built and in `.oktu/tasks/done/` once shipped; and `docs/GUARDRAILS.md`,
+linked from your AGENTS.md, once `oktu-ship` or `oktu-guardrails` has a guardrail to propose. On GitHub, a line in
+`.gitattributes` collapses `.oktu/tasks/done/` in reviews. The task file holds your request word for word, or a link and
+a summary when a private ticket meets a public repo.
 
 **Do I need GitHub, or a remote at all?** No. Any forge or tracker your tool can reach works (`gh`, `glab`, or an MCP
 server for GitLab, Jira, Linear…). With no remote, `oktu-ship` leaves a branch ready to merge locally and keeps the PR
 description in the last commit's message.
 
-**How do I resume?** Ask to continue the feature. Any session can: the state is in the task file.
+**How do I resume?** Ask to continue the feature. Any session can: the state is in the task file. A run that stops for
+you with nobody there logs its question in it and pushes the branch, and `/oktu-status` lists every feature waiting for
+you.
 
 **Can it merge or push to main?** No. It opens a draft PR and marks it ready when you say so; use branch protection as
 the backstop.

@@ -214,6 +214,25 @@ These win over the sections above and below where they differ.
 - **No aliases.** v9 is a breaking release already. Old names stay in this document only where it describes v8, and in
   `LEGACY_SKILLS`, so an eval run still moves an old install aside.
 
+## Revisions from v9.5
+
+Decided on 2026-12-29 ([v9.5-plan.md](v9.5-plan.md)). These win over the sections above and below where they differ.
+
+- **One copy of the shared rules.** The report, who does what, Orient, the task file, work without one and subagents are
+  one `fragments/workflow.md`, shipped as `references/workflow.md` in the six workflow skills and read once a session.
+- **The gate asks less, and still stops every plan.** It asks the decisions that change the scope or what a user sees,
+  data, security, what callers rely on, or a dependency in a sensitive path, each with its options and what they cost.
+  Every other one is listed as decided, numbered, so it can be turned down. Only the user's reply approves.
+- **Preferences.** What rarely changes between features lives in `.oktu/preferences.md`, written by the first approval
+  commit, and is never asked. The task file still records what each feature used.
+- **A stop outlives the session.** It's logged as `- blocked`, committed and pushed; the answer is `- unblocked`. A plan
+  with nobody to approve it is committed on its branch, unapproved.
+- **Small changes from a ticket** end in a reviewed draft pull request that says no plan was written.
+- **oktu-status**, the eleventh skill, is a read-only board of every feature in progress and what it waits for.
+- **oktu-feedback** also takes in failing checks, and fixes those the change broke and a bot's confirmed blockers and
+  majors without its pause.
+- **Lenses.** Correctness, security, design and UI share one `lenses.md`; evidence and outside keep their own files.
+
 ## oktu-wireframe
 
 An eighth skill, outside the feature workflow: it draws gray wireframes to settle structure before anything is built.

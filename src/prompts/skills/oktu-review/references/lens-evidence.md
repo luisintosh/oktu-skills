@@ -1,8 +1,7 @@
 # Evidence lens
 
 You judge whether the tests prove the scenarios, and you run things; the other code lenses only read. Every feature
-review has this lens. Judge each command by its output, not only its exit code. Test files in the diff are under review
-too, not evidence. With no task file, as on a branch reviewed outside a feature, run only the project checks.
+review has this lens. With no task file, as on a branch reviewed outside a feature, run only the project checks.
 
 1. **Run it yourself.** Each journey's `command` at HEAD, then typecheck, lint, test and build where the repo has them,
    then the guardrails `docs/GUARDRAILS.md` lists as in place that run as their own command. A journey that fails, or
@@ -20,7 +19,7 @@ too, not evidence. With no task file, as on a branch reviewed outside a feature,
 5. **The gate held.** `git log -s --format='%h %s' -L '/^## Spec/,/^## Log/:<task file>'` lists the commits that touched
    the spec or plan. Read it with the `- approved` lines: none of this feature's code before the first approval (earlier
    work on a branch the user chose to stay on doesn't count), and none after a change to the spec or plan that no later
-   `- approved` line covers (joining an older version's two files into one isn't). A broken gate is a `blocker`.
+   `- approved` line covers . A broken gate is a `blocker`.
 
 Your brief says the tree holds changes that aren't the feature's → run everything in a throwaway worktree at HEAD,
 outside the repo.

@@ -6,30 +6,16 @@ feature's run, or with nobody to answer, go on without it and put that command i
 
 1. **Pick the scenes.** What someone can do now, from the feature's scenarios (not those under `### Blocked`) and
    `- try` lines, or else the diff or the request. The shortest path that shows each, not every edge case.
-2. **Run it on the user's local setup**, as [Where it runs](#where-it-runs) says.
-3. **Give it believable data.** Add invented records and accounts that fit each scene, shaped like the project's seeds.
-   No real data, and no secrets, home paths or scenario ids on screen.
-4. **Run it through without pauses**, from a script where each scene checks its own result, and look at a still of each.
-   Fix what's wrong now, while a run takes seconds, then remove what that run created.
-   - Playwright (1.66 or later, installed in the temporary folder, not the project) drives a Chrome or Chromium already
-     on the machine before it downloads one, at 1600×900.
-   - Work without a screen runs for real, with plain commands as the docs would show them (`curl -i`, no output
-     formatting); then have Playwright draw a terminal from exactly what ran and what it printed. A slow job runs on a
-     small sample; a native app is filmed by its simulator.
-   - A caption in large type says what's happening, beside the action and never over it. Add no other text: sample data
-     is for your reply, and a faked outside service for its scene's caption.
-5. **Make the video.** Each caption stays up long enough to read: a second per three words, three at least. Don't record
-   the waiting: with `ffmpeg`, join short clips of what moves (typing, the cursor, the page changing) with stills held
-   for the rest, into a 25 fps H.264 `.mp4`. Without it, record one live take with `page.screencast`. The machine
-   struggles → smaller, then captioned screenshots. Nothing here can make it → say what's missing; don't stage a
-   substitute. Check that the file plays and a frame from each scene is readable.
-6. **Clean up**, also when the run fails: remove what the demo created, then the temporary folder, unless the user wants
-   the script. Keep the video in its own `mktemp -d /tmp/oktu-XXXXXX` unless told otherwise.
-7. **Hand over** its path, which only this user can open and a restart may clear, its scenes, where it ran, what it
+2. **Record them** on the user's local setup, as [Where it runs](#where-it-runs) says, with invented records and
+   accounts that fit each scene. No real data, and no secrets, home paths or scenario ids on screen. How:
+   [references/recording.md](references/recording.md). Nothing here can make a video → say what's missing; don't stage a
+   substitute.
+3. **Clean up**, also when the run fails: remove what the demo created, then the temporary folder. Keep the video in its
+   own `mktemp -d /tmp/oktu-XXXXXX` unless told otherwise.
+4. **Hand over** its path, which only this user can open and a restart may clear, its scenes, where it ran, what it
    created there and removed, and what was faked, skipped, left behind or shows a record of theirs. Attach it to a pull
    request only when asked; too big → make it smaller, else give the path.
 
-A scene that fails because the product is broken is a bug to report, not to film or work around; in a feature's run,
-oktu-code fixes it.
+A scene that fails because the product is broken is a bug to report, not to film or work around.
 
 {{include:fragments/captures.md}}

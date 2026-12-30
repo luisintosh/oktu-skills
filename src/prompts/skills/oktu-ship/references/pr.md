@@ -14,24 +14,21 @@ Finance copies report tables into spreadsheets by hand every month. Exporting re
 
 1. `src/routes/reports.ts:csv` takes `GET /reports/:id.csv` and checks access.
 2. `src/export/csv.ts:writeRows` quotes and writes each row; above 10,000 rows it streams.
-3. `src/export/export.ts:88` now shares its writer with the PDF export.
 
 ## Review guide
 
 Start at `src/export/csv.ts:writeRows`. Worth a careful look: the writer shared with the PDF export.
 
-| File                    | Change     | Risk                    |
-| ----------------------- | ---------- | ----------------------- |
-| `src/export/csv.ts`     | new writer | medium: quoting rules   |
-| `src/export/export.ts`  | shared     | medium: PDF uses it too |
-| `src/routes/reports.ts` | new route  | low                     |
+| File                   | Change     | Risk                    |
+| ---------------------- | ---------- | ----------------------- |
+| `src/export/csv.ts`    | new writer | medium: quoting rules   |
+| `src/export/export.ts` | shared     | medium: PDF uses it too |
 
 ## How to try it
 
 Start: `pnpm dev`, open http://localhost:3000/reports and sign in as `staff@example.test`.
 
 1. @S1 Open any report → Export CSV: the file opens in a spreadsheet with accents intact.
-2. @S4 Open the 12k-row demo report → Export CSV: the download starts at once.
 
 ## Acceptance
 
@@ -43,7 +40,6 @@ Start: `pnpm dev`, open http://localhost:3000/reports and sign in as `staff@exam
 ## Decisions
 
 - CSV only; XLSX is a follow-up (agreed with the requester).
-- Node streams instead of a library, so no new dependency.
 
 ## Setup required
 
@@ -75,15 +71,14 @@ Review: 3 reviewers (evidence, correctness, security); 2 findings fixed, none op
   with no steps logged gets steps worked out from the diff, marked as not run; never a guess shown as tested.
 - **Before and after:** with screenshots, the posted description, not the commit's message, gets a `## Before and after`
   section after How to try it: a `| Before | After |` table per area, each image uploaded by the forge
-  (`gh pr create --attach`) with alt text that says what it shows. An upload fails once the pull request is open → retry
-  it on that one. Can't be uploaded → leave the section out and give the paths in your report.
+  (`gh pr create --attach`) with alt text that says what it shows. Can't be uploaded → leave the section out and give
+  the paths in your report.
 - **The demo video** stays out: it's the user's, on their machine, and only your report gives its path.
 - **Acceptance:** every scenario from `## Spec`, with the test that proves it, the outside check, or unticked: a
-  `manual` one with its steps, one under `### Blocked` with the ticket it waits on. It stands on its own, without
-  sending the reader to the archived plan.
+  `manual` one with its steps, one under `### Blocked` with the ticket it waits on.
 - **Decisions:** the `Decided:` assumptions and every `- decision` line; the ones a user would notice come first, since
   nobody was asked about them. **Setup required:** the plan's `### Setup` and the `## Configuration` of each README the
   diff touched.
+- **Needs you:** what the user has to do besides the manual checks goes in `## Needs you`, right after Acceptance.
 - **Signature:** the last line, only when the body has Decisions.
-- **Checks, review and QA:** the last check runs, the review summary and the `## QA` table. Evidence files outside the
-  repo are described, not linked. Leave out dropped findings.
+- **Checks, review and QA:** the last check runs, the review summary and the `## QA` table.

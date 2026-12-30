@@ -5,8 +5,7 @@ the drafts, the checklist below that fits them, and the repo path for checking `
 returns one line per finding, `<F<n> or section> | blocker|major|minor | <problem> | <fix>`, or `none`. Apply every
 blocker and major, and note rejected findings with a reason. A finding that would change what the user already approved
 is a question at the next stop, not an edit. A blocker fixed → a fresh reviewer goes over only what changed and the
-findings that were open, two extra passes at most; what's still open goes to the user. No subagent available → run the
-same brief yourself as a separate pass and say so.
+findings that were open, two extra passes at most; what's still open goes to the user.
 
 ## The roadmap
 
@@ -22,10 +21,6 @@ for it if the direction is wrong. What a fix can't settle goes into Risks or Ope
   contradicts the existing architecture without saying so; flexibility built for a change nobody expects.
 - **Features:** hidden dependencies, layers disguised as features, the biggest risk sequenced late, scope holes, data no
   feature creates or uses, a migration no feature owns, features too entangled to ship alone.
-- **Never silently dropped**, each in a slot the format already has (a decision, a feature, a risk, an assumption or a
-  non-goal): scalability, deployment, rollback, monitoring, documentation, maintenance, auth, migration or backfill,
-  telemetry, accessibility, error and empty states.
-- **History:** text narrating the document's own edits ("changed X because…"); the roadmap reads as the current plan.
 
 ## The work items
 
@@ -35,8 +30,6 @@ pass the approved roadmap with them.
 - **Fit:** each item serves a success criterion and contradicts no non-goal; together they deliver the MVP and every
   criterion, with no gaps or overlaps.
 - **Direction:** each item matches the approved flow, decisions and data model, and names the ones it touches, no more.
-- **Quality:** a title that names a topic instead of an outcome, criteria that aren't testable (prefer Given/When/Then;
-  thresholds are numbers) or only describe looks, two outcomes in one item, an out-of-scope list that misses the obvious
-  neighbours, a proposed solution presented as decided when it isn't, an open question with no owner or no word on
-  whether it blocks starting.
+- **Quality:** a title that names a topic instead of an outcome, criteria that aren't testable or only describe looks,
+  two outcomes in one item, an open question with no owner or no word on whether it blocks starting.
 - **Handover:** an engineer with no context could start from the item alone.

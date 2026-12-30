@@ -1,11 +1,11 @@
 # Reviewing a branch with no task file
 
-The user started you on a branch that has none in `.oktu/tasks/`, so you find what it would hold:
+The workflow file's "Without a task file" holds. You find what the file would say:
 
 - **What it should do:** the plan or request in this conversation, copied into each brief, else the feature's task file
   in `.oktu/tasks/done/`, else the PR's description, else the commit messages. Neither says enough → work it out from
   the code and say so in the report.
-- **The base:** the branch the PR targets, else the merge-base with the default branch; say which you used.
+- **The base:** say in the report which you used.
 - **Uncommitted work** is part of what the user wants reviewed, new files included. Commit nothing: tell the reviewers
   to read `git diff <merge-base>` plus the untracked files, and to run checks in the working tree.
 - **Size:** no plan rates it, so judge from the diff: low for a few files and no sensitive area, else medium; high when

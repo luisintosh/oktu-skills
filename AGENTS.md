@@ -5,11 +5,11 @@ file. Keep it under about 100 lines: link CONTRIBUTING.md or the README instead 
 
 ## What this is
 
-Oktu ships no runtime app and no script. It ships ten Markdown skills that `npx skills add luisintosh/oktu-skills`
+Oktu ships no runtime app and no script. It ships eleven Markdown skills that `npx skills add luisintosh/oktu-skills`
 installs into a _consuming_ repo or `$HOME`: `oktu-plan`, `oktu-code`, `oktu-review`, `oktu-ship`, `oktu-feedback`,
-`oktu-guardrails`, `oktu-wireframe`, `oktu-explain`, `oktu-demo` and `oktu-epic`. Each owns one stage of a feature's
-workflow, runs on its own, and hands off to the next. Nothing here runs against this repo's own code. The design is in
-[docs/specs/v9-design.md](docs/specs/v9-design.md).
+`oktu-guardrails`, `oktu-wireframe`, `oktu-explain`, `oktu-demo`, `oktu-epic` and `oktu-status`. Each owns one stage of
+a feature's workflow, runs on its own, and hands off to the next. Nothing here runs against this repo's own code. The
+design is in [docs/specs/v9-design.md](docs/specs/v9-design.md).
 
 One branch, `master`: branch from it and PR into it. `skills/` at the root is what `npx skills add` installs, and only
 `pnpm run release` writes it: never edit, rebuild or copy into `skills/` by hand or in a feature PR. `pnpm run check`
@@ -48,14 +48,14 @@ Oktu targets top-tier models on Claude Code, Codex and Cursor. Keep it that way:
   `.oktu/tasks/<YYMMDD>-<ticket id>-<slug>-task.md`, never at user level, committed at milestones and moved by oktu-ship
   to `.oktu/tasks/done/`, as history, in the feature's last commit. PR bodies, PR comments and tickets carry
   communication, never state.
-- **Skills hand off.** Each stage skill orients from the task file (`fragments/orient.md`) and ends on the shared report
-  (`fragments/report.md`) with next, auto or stop.
+- **Skills hand off.** Each stage skill orients from the task file and ends on the shared report with next, auto or
+  stop, as `fragments/workflow.md` says, which every one of them ships and a session reads once.
 - **Capability, not product.** A prompt names the tracker, forge or provider generically, with one example at most.
 - **One session, fresh reviewers.** The session the user talks to does the work; reviewers are always fresh generic
   subagents that only report; every fix is oktu-code's, in the session or a coder subagent, on any provider. No shadow
   agents.
 - **Decide early, then run.** The user's decisions belong at the gate. After it a skill takes its own recommendation,
-  logs a `- decision` line and shows it at the end; only the four stops in `fragments/report.md` wait for the user. A
+  logs a `- decision` line and shows it at the end; only the four stops in `fragments/workflow.md` wait for the user. A
   prompt that adds a question after the gate needs one of those four reasons. Nothing approves the gate or merges for
   the user.
 - **Each run leaves the project better.** A bounded cleanup in its own `refactor:` commit, and a guardrail proposed for
@@ -77,7 +77,7 @@ Oktu targets top-tier models on Claude Code, Codex and Cursor. Keep it that way:
   file, how subagents start) also needs `pnpm run eval:stage`, and so does a release (`pnpm run release`, the only
   writer of `skills/`).
 - Changing what a prompt decides: add or edit its scenario in `evals/quiz.json` in the same commit, one decision per
-  question. An `unclear` note that repeats is a prompt gap: fix the prompt.
+  question. An `unclear` note is a prompt gap only when the model's answer was also wrong: then fix the prompt.
 - Changing oktu-wireframe's `references/template.md`: `pnpm test`, which draws the samples in `evals/wireframes/` in
   Chrome. Prettier skips that file.
 - Changing the task file's format or what a stage eval's setup relies on: `pnpm run eval:validate`.

@@ -61,6 +61,7 @@ const SKILLS = [
   "oktu-explain",
   "oktu-demo",
   "oktu-epic",
+  "oktu-status",
 ]
 /** The stages that orient from the task file (oktu-plan has its own resume step). */
 const STAGES = ["oktu-code", "oktu-review", "oktu-ship"]
@@ -96,7 +97,13 @@ if (catalog) {
 const flat = (text: string) => text.replace(/\s+/g, " ")
 if (catalog) {
   const contracts: Record<string, string[]> = {
-    "oktu-plan": ["`/oktu-epic`", "No code before that commit", "references/gate.md", "**Complexity**", "(**auto**)"],
+    "oktu-plan": [
+      "`/oktu-epic`",
+      "No code before that commit",
+      "references/gate.md",
+      "**Complexity**",
+      ".oktu/preferences.md",
+    ],
     "oktu-code": [
       "fails because the behavior is missing",
       "no `@S<n>` tags in code",
@@ -144,6 +151,7 @@ if (catalog) {
       "Don't reset, reseed, migrate or edit",
       "a bug to report, not to film or work around",
     ],
+    "oktu-status": ["You change nothing", "without checking anything out"],
     "oktu-epic": [
       "leave wireframes out and don't mention them",
       "No ticket without an explicit yes",
@@ -160,8 +168,9 @@ if (catalog) {
       "line above the last `- approved` line no longer counts",
     ]
   }
-  for (const name of HANDOFF) {
+  for (const name of [...HANDOFF, "oktu-plan"]) {
     contracts[name] = [
+      "[references/workflow.md](references/workflow.md)",
       ...(contracts[name] ?? []),
       "## After the gate, decide and go on",
       "## Your report",
@@ -203,10 +212,9 @@ if (catalog) {
     "oktu-review/references/swarm.md": [
       "all started in the same turn",
       "When unsure, go parallel",
-      "merge without it",
+      "You never review a lens yourself",
       "never becomes a follow-up",
       "<base>...HEAD",
-      "You never review a lens yourself",
       "never opens a round",
       "A security row is open",
       "Commit nothing",
@@ -219,14 +227,16 @@ if (catalog) {
       "No test got looser",
       "The gate held",
     ],
-    "oktu-plan/references/gate.md": ["never approves it", "a skill can't", "**Needed from you**", "The ending"],
-    "oktu-explain/references/change.md": ["no question at the end", "Group the diff by purpose", "change no file"],
-    "oktu-ship/references/checklist.md": [
-      "The tree is clean",
-      "The review is current and settled",
-      "QA is settled",
-      "record it before the look back",
+    "oktu-plan/references/gate.md": [
+      "never approves it",
+      "a skill can't",
+      "**Needed from you**",
+      "**Needs your decision**",
+      "**Decided for you**",
     ],
+    "oktu-explain/references/change.md": ["no question at the end", "Group the diff by purpose", "change no file"],
+    "oktu-ship/references/checklist.md": ["The tree is clean", "The review is current and settled", "QA is settled"],
+    "oktu-ship/references/demo.md": ["record it before the look back"],
     "oktu-ship/references/screenshots.md": [
       "git merge-base <base> HEAD",
       "no real data",

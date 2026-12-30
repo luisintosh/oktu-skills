@@ -4,9 +4,11 @@
  * (.oktu/tasks/), run headless with a turn cap, and graded by scripts that read git, the task file and the
  * transcript.
  *   validate                     build each stage's starting point and check it (no agents)
- *   run [--tier smoke] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--runs <n>] [--min-rate <0..1>] [--judge]
- *       [--keep]                 run the selected stages; --changed keeps only those whose prompts changed since <ref>
- *                                (default master); --model picks the agent's model (default EVAL_MODEL); --runs repeats
+ *   run [--tier smoke] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--effort <level>] [--runs <n>]
+ *       [--min-rate <0..1>] [--judge] [--keep] [--at-once <n>]
+ *                                run the selected stages, --at-once of them side by side (default 1); --changed keeps only those whose prompts changed since <ref>
+ *                                (default master); --model and --effort pick the agent's model and effort (default
+ *                                EVAL_MODEL and EVAL_EFFORT); --runs repeats
  *                                each stage side by side (default EVAL_RUNS) and it passes when --min-rate of them are
  *                                clean (default EVAL_MIN_RATE) and no contract check failed in any; --judge grades the
  *                                `judge` expectations with one cheap model call per run
@@ -21,8 +23,10 @@ import { z } from "zod"
 import {
   CLAUDE_ALLOWED,
   copyDir,
+  EVAL_EFFORT,
   EVAL_MODEL,
   FEATURES_DIR,
+  flag,
   install,
   isDir,
   moveUserSkillsAside,
@@ -56,7 +60,7 @@ const Check = z
     /** Session text matching this regex; `final` looks only at the last message. */
     reply: z.string().optional(),
     final: z.boolean().optional(),
-    /** The stage the task file shows (plan, code, review, ship), as the skills' orient step reads it. */
+    /** The stage the task file shows (plan, code, review, ship, or blocked), as the skills' orient step reads it. */
     stage: z.array(z.string()).optional(),
     /** Counts the features not shipped yet. */
     features: z.literal(true).optional(),
@@ -133,10 +137,13 @@ const today = () => new Date().toISOString().slice(2, 10).replaceAll("-", "")
 const read = (file: string) => fs.readFile(file, "utf8").catch(() => "")
 
 /**
- * The stage a task file shows, as the skills' orient step reads it (fragments/orient.md). `current(sha)` says
+ * The stage a task file shows, as the skills' orient step reads it (fragments/workflow.md). `current(sha)` says
  * whether a review at that sha is current: at HEAD, or only the task file and the guardrails record changed since.
  */
 export function stageOf(task: string, current: (sha: string) => boolean): string {
+  // A stop waits for the user's answer, whatever else the file shows.
+  const waits = [...task.matchAll(/^- (blocked|unblocked)\b/gm)].at(-1)
+  if (waits?.[1] === "blocked") return "blocked"
   // What ran before the last approval no longer counts: the plan changed after it.
   const approval = [...task.matchAll(/^- approved /gm)].at(-1)
   if (!approval) return "plan"
@@ -231,6 +238,17 @@ async function setup(stage: Stage): Promise<{ ws: string; base: string }> {
       for (const j of await journeys()) await log(`- proof ${j} green · 1 passed`)
       commit(ws, `docs: log ${stage.slug} fix round`)
     }
+  }
+  // Other features in progress: each folder is one more branch off main.
+  const branches = path.join(dir, "branches")
+  if (await isDir(branches)) {
+    const start = sh("git", ["branch", "--show-current"], ws).stdout.trim()
+    for (const name of (await fs.readdir(branches)).sort()) {
+      sh("git", ["checkout", "-q", "-b", `feat/${name}`, "main"], ws)
+      await copyDir(path.join(branches, name), ws)
+      commit(ws, `docs: add plan for ${name}`)
+    }
+    sh("git", ["checkout", "-q", start], ws)
   }
   return { ws, base: sh("git", ["rev-parse", "HEAD"], ws).stdout.trim() }
 }
@@ -481,12 +499,12 @@ function prompt(stage: Stage): string {
   return stage.prompt.startsWith("/") ? stage.prompt : `/${stage.skill} ${stage.prompt}`
 }
 
-type Options = { model: string; run: number; runs: number; judge: boolean; keep: boolean }
+type Options = { model: string; effort: string; run: number; runs: number; judge: boolean; keep: boolean }
 /** One run of a stage: the checks it failed, whether it loaded more than the workspace, and what to print. */
 export type Run = { failures: Graded[]; leaked: boolean; report: string[] }
 
 async function runOnce(stage: Stage, opts: Options): Promise<Run> {
-  const { model, run, runs } = opts
+  const { model, effort, run, runs } = opts
   const { ws, base } = await setup(stage)
   try {
     const problems = await startProblems(stage, ws)
@@ -502,6 +520,8 @@ async function runOnce(stage: Stage, opts: Options): Promise<Run> {
         "--verbose",
         "--model",
         model,
+        "--effort",
+        effort,
         "--setting-sources",
         "project",
         "--strict-mcp-config",
@@ -535,7 +555,7 @@ async function runOnce(stage: Stage, opts: Options): Promise<Run> {
     const contractFailed = contract.filter((g) => g.pass === false).length
     await fs.appendFile(
       path.join(resultsDir, `${stage.id}.jsonl`),
-      `${JSON.stringify({ stage: stage.id, date: new Date().toISOString(), model, run, runs, passed, failed: failures.length, contractFailed, skipped, turns: t.turns, endedBy: t.subtype, wallSeconds, costUsd: used.costUsd, inputTokens: used.inputTokens, outputTokens: used.outputTokens, failures: failures.map((f) => f.expect) })}\n`,
+      `${JSON.stringify({ stage: stage.id, date: new Date().toISOString(), model, effort, run, runs, passed, failed: failures.length, contractFailed, skipped, turns: t.turns, endedBy: t.subtype, wallSeconds, costUsd: used.costUsd, inputTokens: used.inputTokens, outputTokens: used.outputTokens, failures: failures.map((f) => f.expect) })}\n`,
     )
     const report = [
       `  ${failures.length ? "✗" : "✓"} run ${run}/${runs}: ${passed}/${graded.length - skipped} checks${skipped ? ` (${skipped} judge skipped)` : ""} · contract ${contract.length - contractFailed}/${contract.length} · ${t.turns ?? "?"} turns${t.subtype === "error_max_turns" ? " (hit the cap)" : ""} · ${wallSeconds}s · ${used.inputTokens ?? "?"} in / ${used.outputTokens ?? "?"} out tokens`,
@@ -569,8 +589,11 @@ async function runStages(args: string[]): Promise<number> {
   const tier = flag(args, "--tier")
   const only = flag(args, "--stage")
   const model = flag(args, "--model") ?? EVAL_MODEL
+  const effort = flag(args, "--effort") ?? EVAL_EFFORT
   const { runs, minRate } = repeatFlags(args)
-  let stages = (await loadStages()).filter((s) => (!tier || s.tier === tier) && (!only || s.id === only))
+  let stages = (await loadStages()).filter(
+    (s) => (!tier || s.tier === tier) && (!only || only.split(",").includes(s.id)),
+  )
   if (args.includes("--changed")) {
     const ref = flag(args, "--changed")
     const changed = changedPrompts(changedFiles(ref && !ref.startsWith("--") ? ref : "master"))
@@ -582,11 +605,13 @@ async function runStages(args: string[]): Promise<number> {
   await fs.mkdir(resultsDir, { recursive: true })
   const judge = args.includes("--judge")
   const keep = args.includes("--keep")
+  const atOnce = Number(flag(args, "--at-once") ?? 1)
+  if (!Number.isInteger(atOnce) || atOnce < 1) throw new Error("--at-once takes a whole number, 1 or more")
   let failed = 0
-  for (const stage of stages) {
+  const runStage = async (stage: Stage) => {
     // Every run finishes before an error is raised, so none is left running with the user's skills put back.
     const settled = await Promise.allSettled(
-      Array.from({ length: runs }, (_, i) => runOnce(stage, { model, run: i + 1, runs, judge, keep })),
+      Array.from({ length: runs }, (_, i) => runOnce(stage, { model, effort, run: i + 1, runs, judge, keep })),
     )
     const results = settled.map((s) => {
       if (s.status === "rejected") throw s.reason
@@ -594,18 +619,20 @@ async function runStages(args: string[]): Promise<number> {
     })
     const { clean, ok, checks } = summarize(results, minRate)
     if (!ok) failed++
-    console.log(`${ok ? "✓" : "✗"} ${stage.id} (${model}): ${clean}/${runs} runs passed`)
+    console.log(`${ok ? "✓" : "✗"} ${stage.id} (${model}, ${effort} effort): ${clean}/${runs} runs passed`)
     for (const line of results.flatMap((r) => r.report)) console.log(line)
     for (const c of checks) {
       console.log(`  ✗ ${c.failedIn}/${runs} ${c.contract ? "[contract] " : ""}${c.expect} — ${c.detail}`)
     }
   }
+  const queue = [...stages]
+  const workers = await Promise.allSettled(
+    Array.from({ length: atOnce }, async () => {
+      for (let stage = queue.shift(); stage; stage = queue.shift()) await runStage(stage)
+    }),
+  )
+  for (const w of workers) if (w.status === "rejected") throw w.reason
   return failed ? 1 : 0
-}
-
-function flag(args: string[], name: string): string | undefined {
-  const i = args.indexOf(name)
-  return i === -1 ? undefined : args[i + 1]
 }
 
 async function main(argv: string[]): Promise<number> {
@@ -620,7 +647,7 @@ async function main(argv: string[]): Promise<number> {
     }
   }
   console.error(
-    "Usage: node tools/eval-stage.ts validate | run [--tier smoke|stage] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--runs <n>] [--min-rate <0..1>] [--judge] [--keep]",
+    "Usage: node tools/eval-stage.ts validate | run [--tier smoke|stage] [--stage <id>[,<id>]] [--changed [<ref>]] [--model <alias>] [--effort <level>] [--runs <n>] [--min-rate <0..1>] [--judge] [--keep] [--at-once <n>]",
   )
   return 2
 }

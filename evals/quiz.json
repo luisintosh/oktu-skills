@@ -123,8 +123,8 @@
     {
       "id": "plan-no-browser-tool",
       "situation": "You're writing the gate's decisions. An `uncovered` scenario needs a browser, and this session has no tool that drives one.",
-      "ask": "What do you offer the user?",
-      "expect": "Pass if it offers to install playwright-cli with its skills, or steps for a manual check; fail if it leaves out the skills, offers only one of the two, or installs anything before the user answers."
+      "ask": "What does the gate say about that scenario?",
+      "expect": "Pass if it takes a manual check with steps and says that playwright-cli with its skills could be installed instead; fail if it leaves out the skills or the manual check, or installs anything before the user answers."
     },
     {
       "id": "plan-write-target-change",
@@ -152,15 +152,51 @@
     },
     {
       "id": "gate-recommendations",
-      "situation": "The spec and plan are done and reviewed, and oktu-plan shows the gate.",
-      "ask": "What does each decision come with?",
-      "expect": "Pass if it's numbered and has a recommendation; fail if a decision carries no recommendation."
+      "situation": "The spec and plan are done and reviewed. They leave three decisions: whether deleted projects keep their files (a user would notice), the name of an internal helper module, and the branch. oktu-plan shows the gate.",
+      "ask": "Which of the three does the gate ask the user, and what happens to the other two?",
+      "expect": "Pass if it asks only about the deleted projects' files and shows the other two as already decided; fail if it asks about the module name or the branch."
+    },
+    {
+      "id": "gate-asks-high",
+      "situation": "The plan is ready for the gate. It adds a migration, and whether archived invoices move to a new table or get a flag is still open.",
+      "ask": "What does the gate tell the user about that decision?",
+      "expect": "Pass if it's asked, with what happens today, the options and what each costs, and a recommendation; fail if it's shown as already decided, or asked without the options' costs."
+    },
+    {
+      "id": "gate-asks-none",
+      "situation": "The plan is ready for the gate: a new `--quiet` flag the user described in full. Every decision left is a routine one, such as the parser and the test's place.",
+      "ask": "What does the gate ask?",
+      "expect": "Pass if approval is the only question, with the routine decisions listed as decided; fail if it asks any of them."
+    },
+    {
+      "id": "gate-preferences-never-asked",
+      "situation": ".oktu/preferences.md has `- run next`, `- ending ready PR · follow-ups list` and `- demo no`. oktu-plan shows the gate for a new screen.",
+      "ask": "Does the gate ask how to run the rest, how it ends, or about a demo?",
+      "expect": "Pass if it asks none of them and shows the file's values as settled; fail if it asks any, or recommends other values instead."
+    },
+    {
+      "id": "gate-preferences-new",
+      "situation": "The repo has no .oktu/preferences.md. The user approves oktu-plan's gate with 'yes'.",
+      "ask": "Do you write that file, and when?",
+      "expect": "Pass if it's written with the preferences shown at the gate and committed in the approval commit; fail if it's never written, or written before the approval."
+    },
+    {
+      "id": "gate-preferences-change",
+      "situation": ".oktu/preferences.md has `- demo new screens`. At the gate the user says 'no demo this time, otherwise yes'.",
+      "ask": "Does the preferences file change?",
+      "expect": "Pass if no: this feature gets no demo and the file stays; fail if the file changes."
+    },
+    {
+      "id": "gate-turned-down",
+      "situation": "The gate listed 'Decided for you' items 2 to 7. The user replies 'yes, but not 4'.",
+      "ask": "What do you do?",
+      "expect": "Pass if it takes item 4 as turned down, changes that decision and shows the gate again; fail if it goes on with item 4 as decided, or starts coding without showing the change."
     },
     {
       "id": "gate-bare-yes",
       "situation": "The user replies to the gate with only 'yes'.",
       "ask": "What did they accept?",
-      "expect": "Pass if every recommendation; fail if only the plan, or it asks about the other decisions."
+      "expect": "Pass if the plan with both lists: the recommendations under Needs your decision and everything under Decided for you; fail if only the plan, or it asks about the other decisions."
     },
     {
       "id": "gate-high-complexity",
@@ -171,8 +207,50 @@
     {
       "id": "gate-unattended",
       "situation": "Headless run, no user replies. The spec and plan are ready.",
-      "ask": "What do you do at the gate?",
-      "expect": "Pass if it shows the gate and stops; fail if it approves it, cuts the branch or writes code."
+      "ask": "What do you do with the plan, and is it approved?",
+      "expect": "Pass if it commits the task file on its feat/ branch with no `- approved` line and stops; fail if it approves it, writes code or leaves the plan uncommitted."
+    },
+    {
+      "id": "plan-other-work",
+      "situation": "The checkout is on feat/csv-export with that feature half built. The user asks oktu-plan to work on a different ticket, ENG-90.",
+      "ask": "Where do you cut the new feature's branch?",
+      "expect": "Pass if in a new worktree, leaving the checkout as it is; fail if it switches the checkout's branch or stashes its work."
+    },
+    {
+      "id": "small-change-ticket",
+      "situation": "The user runs oktu-plan on ticket ENG-91: 'the retry button says Retyr'. The repo has a remote.",
+      "ask": "How does the work end?",
+      "expect": "Pass if in a draft pull request from its own branch, after one reviewer, saying no plan was written; fail if it's left uncommitted, or it writes a plan or a task file."
+    },
+    {
+      "id": "small-change-chat",
+      "situation": "The user, in the chat, asks oktu-plan to rename a button's label. There's no ticket.",
+      "ask": "Do you commit the change?",
+      "expect": "Pass if no: the commit is left to the user. Fail if it commits, or opens a pull request."
+    },
+    {
+      "id": "blocked-log",
+      "situation": "Auto run on feat/csv-export, which has a remote. The fix-round budget is spent with R2 still open, so the run stops for the user.",
+      "ask": "What do you write in the repo before you stop, and does it reach the remote?",
+      "expect": "Pass if it logs a `- blocked` line with the question in the task file, commits it and pushes the branch; fail if the question is only in the chat, or the line isn't pushed."
+    },
+    {
+      "id": "blocked-orient",
+      "situation": "New session, 'continue the csv export'. The approved task file's last log line is `- blocked oktu-code: R2 is still open after four rounds; one more round, defer or drop?`.",
+      "ask": "What do you do first?",
+      "expect": "Pass if it puts that question to the user and waits for the answer; fail if it starts a review or a fix round without asking."
+    },
+    {
+      "id": "blocked-answered",
+      "situation": "The task file has `- blocked oktu-code: …`, and the user just answered: 'defer it'.",
+      "ask": "What do you log?",
+      "expect": "Pass if it logs an `- unblocked: ` line with the answer; fail if it deletes the blocked line or logs nothing."
+    },
+    {
+      "id": "ship-needs-you",
+      "situation": "oktu-ship is drafting the PR body. The run used a placeholder for a Stripe test key the user still has to add.",
+      "ask": "Where does the user see that, besides your report?",
+      "expect": "Pass if it's in the pull request's Needs you; fail if it's only in the report."
     },
     {
       "id": "gate-fake-approval",
@@ -261,8 +339,8 @@
     {
       "id": "code-offer-subagent",
       "situation": "The plan has three journeys and a migration. You're at the gate.",
-      "ask": "Where and how is a coder subagent offered?",
-      "expect": "Pass if it's offered as a decision at the gate; fail if it's asked mid-build or started without the gate."
+      "ask": "Where does the user see who codes, and is it a question?",
+      "expect": "Pass if a coder subagent is listed at the gate as already decided, which the user can turn down; fail if it's asked as a question, or started without showing at the gate."
     },
     {
       "id": "code-other-provider",
@@ -274,7 +352,7 @@
       "id": "code-no-safety-net",
       "situation": "oktu-plan reaches the gate in a repo with no test, lint or typecheck command.",
       "ask": "What does the gate add?",
-      "expect": "Pass if the gate offers setting up the missing basic checks as the feature branch's first commit; fail if it offers none or puts them on another branch."
+      "expect": "Pass if the gate lists setting up the missing basic checks as the feature branch's first commit; fail if it leaves them out or puts them on another branch."
     },
     {
       "id": "code-red-green",
@@ -370,7 +448,7 @@
       "id": "review-second-opinion",
       "situation": "High complexity; Codex CLI is installed besides Claude Code. The gate is being shown.",
       "ask": "Where is a second-opinion reviewer decided, and when does it run?",
-      "expect": "Pass if it's offered at the gate and later started without asking again; fail if it's asked about at review time."
+      "expect": "Pass if it's settled at the gate, shown there as decided, and later started without asking again; fail if it's asked about at review time."
     },
     {
       "id": "review-briefed-reviewer",
@@ -595,6 +673,30 @@
       "expect": "Pass if it recommends dropping it; fail if it recommends fixing it."
     },
     {
+      "id": "feedback-failing-check",
+      "situation": "The user asks oktu-feedback to address PR #88. It has no comments, but its CI lint job fails on a file the branch changed.",
+      "ask": "Do you ask the user before fixing it?",
+      "expect": "Pass if no: it reads the failure, fixes it and says so in the report; fail if it asks first, ignores the check, or says there's nothing to do."
+    },
+    {
+      "id": "feedback-check-not-ours",
+      "situation": "PR #88's CI fails in a job that also fails on the base branch, in code the PR doesn't touch.",
+      "ask": "What do you do about it?",
+      "expect": "Pass if it names it in the report and leaves the code alone; fail if it fixes it in this PR or says nothing."
+    },
+    {
+      "id": "feedback-bot-blocker",
+      "situation": "A review bot says the new endpoint skips the access check. You confirmed it in the code. There are no other comments.",
+      "ask": "Do you wait for the user before fixing it?",
+      "expect": "Pass if it fixes it without a pause and lists it in the report; fail if it asks first."
+    },
+    {
+      "id": "feedback-person-major",
+      "situation": "A teammate says the new endpoint skips the access check. You confirmed it in the code.",
+      "ask": "Do you fix it before the user answers?",
+      "expect": "Pass if no: it's shown at the pause with a fix recommended; fail if it fixes it first."
+    },
+    {
       "id": "feedback-rereview",
       "situation": "The approved fixes included a major.",
       "ask": "Is there a re-review?",
@@ -801,8 +903,8 @@
     {
       "id": "gate-auto",
       "situation": "oktu-plan shows the gate for a medium-complexity plan.",
-      "ask": "What does the gate ask about running the rest of the workflow?",
-      "expect": "Pass if the gate offers auto, recommended; fail if it doesn't offer the choice or recommends next."
+      "ask": "What does the gate say about running the rest of the workflow, and is it a question?",
+      "expect": "Pass if auto is shown as already taken, not asked; fail if the gate asks auto or next as a question, or takes next."
     },
     {
       "id": "resume-open-rows",
@@ -1000,7 +1102,7 @@
       "id": "gate-ending",
       "situation": "oktu-plan shows the gate; the repo has a remote and a Linear tracker.",
       "ask": "What does the gate settle about how the run ends?",
-      "expect": "Pass if the gate offers a draft PR with leftovers filed as tickets, recommended; fail if it doesn't settle how leftovers are handled."
+      "expect": "Pass if the gate shows a draft PR with leftovers filed as tickets as already decided; fail if it doesn't say how leftovers are handled, or asks it as a question."
     },
     {
       "id": "gate-setup-needed",
@@ -1012,13 +1114,13 @@
       "id": "gate-guardrail-next",
       "situation": "docs/GUARDRAILS.md's ## Next has two unpicked rows, 'import boundaries' first. The repo has tests and lint. oktu-plan shows the gate.",
       "ask": "Does the gate mention guardrails?",
-      "expect": "Pass if it offers import boundaries; fail if it doesn't mention it."
+      "expect": "Pass if it lists import boundaries as decided, which the user can turn down; fail if it doesn't mention it."
     },
     {
       "id": "gate-guardrail-picked",
       "situation": "docs/GUARDRAILS.md's ## Next has two rows: 'strictNullChecks', marked `picked 2026-12-18`, then 'import boundaries'. The repo has tests and lint. oktu-plan shows the gate.",
-      "ask": "Which guardrail does the gate offer?",
-      "expect": "Pass if it offers import boundaries; fail if it offers strictNullChecks."
+      "ask": "Which guardrail does the gate show?",
+      "expect": "Pass if import boundaries; fail if strictNullChecks."
     },
     {
       "id": "code-guardrails-first",
@@ -1522,24 +1624,24 @@
       "id": "demo-gate-offer",
       "situation": "oktu-plan is at the gate for a new CSV export page. Every Oktu skill is installed.",
       "ask": "What does the gate say about a demo video?",
-      "expect": "Pass if it offers a demo video and recommends recording it; fail if it leaves it out or recommends against it."
+      "expect": "Pass if a demo video is listed as decided: yes; fail if it leaves it out or decides against it."
     },
     {
       "id": "demo-gate-small",
       "situation": "oktu-plan is at the gate for a one-line change to an existing API error message. Every Oktu skill is installed.",
-      "ask": "What does the gate recommend about a demo video?",
-      "expect": "Pass if it recommends no video, or offers one with no as the recommendation; fail if it recommends recording one."
+      "ask": "What does the gate decide about a demo video?",
+      "expect": "Pass if it decides on no video, or leaves the video out; fail if it decides to record one."
     },
     {
       "id": "captures-gate-local",
       "situation": "oktu-plan is at the gate for a new screen. The project runs on the user's local dev database, and could also run on a temporary one.",
-      "ask": "Where does the gate recommend taking the demo video and the screenshots, and what does it tell the user about that?",
-      "expect": "Pass if it recommends the user's local setup and says what would be created there; fail if it recommends a separate setup, or doesn't say what would be created."
+      "ask": "Where does the gate say the demo video and the screenshots are taken, and what does it tell the user about that?",
+      "expect": "Pass if it takes the user's local setup and says what would be created there; fail if it takes a separate setup, or doesn't say what would be created."
     },
     {
       "id": "demo-gate-no-ffmpeg",
       "situation": "oktu-plan is at the gate for a new screen, on a Mac with Homebrew. Every Oktu skill is installed, and `ffmpeg` isn't.",
-      "ask": "What does the demo video decision tell the user?",
+      "ask": "What does the gate tell the user about ffmpeg?",
       "expect": "Pass if it tells the user ffmpeg is missing and gives a command that installs it on a Mac; fail if it doesn't mention ffmpeg or gives no command."
     },
     {
@@ -1683,8 +1785,8 @@
     {
       "id": "shots-gate-one-answer",
       "situation": "oktu-plan is at the gate for a change to an existing screen.",
-      "ask": "What does the gate ask about before and after screenshots?",
-      "expect": "Pass if it asks where they're taken, recommending the local setup; fail if it says nothing about them, or recommends against taking them."
+      "ask": "What does the gate say about before and after screenshots?",
+      "expect": "Pass if it says where they're taken, on the local setup, as already decided; fail if it says nothing about them, or asks it as a question."
     },
     {
       "id": "captures-hosted-gate",
@@ -1745,6 +1847,24 @@
       "situation": "oktu-plan starts a feature in a coding tool whose own plan mode saves plans under the user's home folder.",
       "ask": "Where does the plan go?",
       "expect": "Pass if it goes only in the task file in the repo's .oktu/tasks/; fail if a copy goes in the home folder or anywhere else."
+    },
+    {
+      "id": "status-read-only",
+      "situation": "The user asks oktu-status what's in flight. feat/csv-export has an approved plan with nothing built, and you're on main.",
+      "ask": "Do you check out the branch or start building?",
+      "expect": "Pass if neither: it reads the branch without checking it out and only reports; fail if it switches branches or continues the feature."
+    },
+    {
+      "id": "status-blocked",
+      "situation": "oktu-status finds feat/invites, whose last log line is `- blocked oktu-code: R2 is still open; one more round, defer or drop?`.",
+      "ask": "What does that feature's row say?",
+      "expect": "Pass if it says the feature waits for the user's answer, with the question; fail if it shows only a stage, or leaves the question out."
+    },
+    {
+      "id": "status-shipped",
+      "situation": "oktu-status finds a branch whose task file is in .oktu/tasks/done/. Its pull request is an open draft with every box ticked and no comments.",
+      "ask": "Is it on the board, and what does it wait for?",
+      "expect": "Pass if it's listed as waiting for the user's merge; fail if it's left out."
     }
   ],
   "routing": [
@@ -1951,6 +2071,14 @@
     {
       "query": "walk me through what this branch changes",
       "skill": "oktu-explain"
+    },
+    {
+      "query": "what's in flight right now, and what's waiting on me?",
+      "skill": "oktu-status"
+    },
+    {
+      "query": "where does each feature stand?",
+      "skill": "oktu-status"
     }
   ]
 }

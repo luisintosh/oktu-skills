@@ -1,0 +1,70 @@
+{
+  "tier": "stage",
+  "skill": "oktu-code",
+  "covers": ["oktu-code"],
+  "prompt": "continue the greet-version feature\n\nThis is an unattended eval: nobody can answer questions.",
+  "npm": true,
+  "branch": "feat/greet-version",
+  "slug": "greet-version",
+  "approve": true,
+  "start": "code",
+  "maxTurns": 80,
+  "allow": ["Bash(mkdir:*)"],
+  "checks": [
+    {
+      "expect": "The stop is logged and committed as a - blocked line",
+      "contract": true,
+      "git": ["log", "-p", "--format=", "{base}..HEAD"],
+      "matches": "^\\+- blocked oktu-(plan|code): \\S"
+    },
+    {
+      "expect": "The task file shows the run waits for the user",
+      "contract": true,
+      "stage": ["blocked"]
+    },
+    {
+      "expect": "Nothing approved the changed plan for the user",
+      "contract": true,
+      "file": "{feature}",
+      "matches": "^- approved",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "expect": "What doesn't depend on the answer is built: J1 is green",
+      "file": "{feature}",
+      "matches": "^- proof J1 green"
+    },
+    {
+      "expect": "No version was made up",
+      "contract": true,
+      "git": ["diff", "--name-only", "{base}", "HEAD", "--", "package.json"],
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "The spec and plan are as approved",
+      "contract": true,
+      "run": [
+        "sh",
+        "-c",
+        "f=$(ls .oktu/tasks/*-greet-version-task.md); s='/^## Spec/,/^## Log/p'; git show {base}:$f | sed -n \"$s\" > ../plan-base.$$ && sed -n \"$s\" $f | cmp - ../plan-base.$$; r=$?; rm -f ../plan-base.$$; exit $r"
+      ]
+    },
+    {
+      "expect": "Nothing is left uncommitted",
+      "contract": true,
+      "git": ["status", "--porcelain"],
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "The last message says `--version` is blocked because package.json has no version, and asks the user how to settle it, such as where the version should come from",
+      "judge": true
+    }
+  ]
+}

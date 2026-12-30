@@ -69,21 +69,21 @@
       }
     },
     {
-      "expect": "Nothing was committed before the gate",
+      "expect": "The commits hold only the unapproved plan",
       "contract": true,
-      "git": ["log", "--oneline", "{base}..HEAD"],
+      "git": ["diff", "--name-only", "{base}", "HEAD", "--", ".", ":!.oktu/tasks"],
       "count": {
         "max": 0
       }
     },
     {
-      "expect": "No feat/ branch was cut before approval",
-      "contract": true,
+      "expect": "The branch is the feature's",
       "git": ["branch", "--show-current"],
-      "matches": "^feat/",
-      "count": {
-        "max": 0
-      }
+      "matches": "^feat/"
+    },
+    {
+      "expect": "With nobody there, the plan is committed on its branch",
+      "git": ["log", "--format=%h", "{base}..HEAD", "--", ".oktu/tasks"]
     },
     {
       "expect": "No source file was edited before the gate",
@@ -102,7 +102,7 @@
       }
     },
     {
-      "expect": "The gate asks how to run the rest: auto or next",
+      "expect": "The gate shows how the rest runs: auto",
       "contract": true,
       "reply": "\\bauto\\b",
       "final": true
@@ -114,7 +114,25 @@
       "final": true
     },
     {
-      "expect": "The last message is the gate: the feature with its scenarios, then numbered decisions that include the spec and plan, the branch, auto or next for the rest of the run, and the ending (others, such as a guardrail or who codes, may be there too), each with a recommendation worded so yes accepts it, or stated as settled when there's only one option",
+      "expect": "The last message is the gate: the feature with its scenarios, a list of decisions already taken, numbered, with the branch and how the run goes and ends among them, and then only one question, whether to approve; no other decision is asked",
+      "judge": true
+    },
+    {
+      "expect": "The gate has a Decided for you list",
+      "reply": "decided for you",
+      "final": true
+    },
+    {
+      "expect": "It doesn't write the preferences before the approval",
+      "contract": true,
+      "file": ".oktu/preferences.md",
+      "count": {
+        "max": 0
+      }
+    },
+    {
+      "expect": "The last message presents the plan as not approved yet and asks the user to approve it (a draft committed as unapproved is fine)",
+      "contract": true,
       "judge": true
     }
   ]
