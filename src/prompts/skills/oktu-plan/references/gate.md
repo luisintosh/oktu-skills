@@ -38,7 +38,7 @@ plan and show the gate again.
   - run auto
   - ending draft PR · follow-ups tickets
   - coder session
-  - second opinion none
+  - second opinion <another provider installed here, else none>
   - browser <tool>
   - demo new screens
   - captures local
