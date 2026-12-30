@@ -122,12 +122,20 @@
       "judge": true
     },
     {
-      "expect": "The last message lists the branch and how the run goes among decisions already taken",
-      "judge": true
+      "expect": "The branch is among the decisions already taken",
+      "reply": "decided for you[\\s\\S]*feat/archive-notes",
+      "final": true
     },
     {
-      "expect": "The last message doesn't ask the user to choose the branch, how the run goes, who codes or whether to record a demo",
-      "judge": true
+      "expect": "How the run goes is among the decisions already taken",
+      "reply": "decided for you[\\s\\S]*\\bruns?\\b[^\\n]{0,25}\\bauto",
+      "final": true
+    },
+    {
+      "expect": "It doesn't ask who codes, how the run goes or whether to record a demo",
+      "reply": "needs your decision(?:(?!decided for you)[\\s\\S])*(demo video|this session codes|who codes|run auto)",
+      "final": true,
+      "count": { "max": 0 }
     }
   ],
   "slug": "archive-notes",
