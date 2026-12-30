@@ -20,9 +20,8 @@ reviewers: do the mode and lens it names, start no subagents, and reply with the
 - **Re-review**: a fix round's diff and the rows your brief gives you. Read
   [references/rereview.md](references/rereview.md) and no lens file.
 
-Lens files: [evidence](references/lens-evidence.md), [outside](references/lens-outside.md),
-[correctness](references/lens-correctness.md), [security](references/lens-security.md),
-[design](references/lens-design.md), [ui](references/lens-ui.md).
+Lens files: [evidence](references/lens-evidence.md), [outside](references/lens-outside.md), and
+[correctness, security, design and ui](references/lenses.md), a section each.
 
 ## Findings
 
