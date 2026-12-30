@@ -66,7 +66,7 @@ and remove the sample records they create.
 | `oktu-code`       | have an approved plan, or want to resume a feature  | tests and code, each test seen failing then passing               |
 | `oktu-review`     | want a plan or any branch reviewed                  | findings by severity, from fresh-context reviewers                |
 | `oktu-ship`       | are ready to open the PR                            | a PR a reviewer reads in minutes; the plan in `.oktu/tasks/done/` |
-| `oktu-feedback`   | got PR comments or a written review                 | fixes you approved, and a reply in every thread                   |
+| `oktu-feedback`   | got PR comments, a red check or a written review    | fixes you approved, and a reply in every thread                   |
 | `oktu-guardrails` | ask about linters, tests, CI or AI-tool rules       | a few guardrails, picked by you, in `docs/GUARDRAILS.md`          |
 | `oktu-wireframe`  | want to see a screen or a flow before building it   | gray wireframes to compare, on one page in your browser           |
 | `oktu-explain`    | want to understand a domain, a codebase or a change | a guided explanation in the chat; no files                        |

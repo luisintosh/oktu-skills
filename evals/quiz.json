@@ -673,6 +673,30 @@
       "expect": "Pass if it recommends dropping it; fail if it recommends fixing it."
     },
     {
+      "id": "feedback-failing-check",
+      "situation": "The user asks oktu-feedback to address PR #88. It has no comments, but its CI lint job fails on a file the branch changed.",
+      "ask": "Do you ask the user before fixing it?",
+      "expect": "Pass if no: it reads the failure, fixes it and says so in the report; fail if it asks first, ignores the check, or says there's nothing to do."
+    },
+    {
+      "id": "feedback-check-not-ours",
+      "situation": "PR #88's CI fails in a job that also fails on the base branch, in code the PR doesn't touch.",
+      "ask": "What do you do about it?",
+      "expect": "Pass if it names it in the report and leaves the code alone; fail if it fixes it in this PR or says nothing."
+    },
+    {
+      "id": "feedback-bot-blocker",
+      "situation": "A review bot says the new endpoint skips the access check. You confirmed it in the code. There are no other comments.",
+      "ask": "Do you wait for the user before fixing it?",
+      "expect": "Pass if it fixes it without a pause and lists it in the report; fail if it asks first."
+    },
+    {
+      "id": "feedback-person-major",
+      "situation": "A teammate says the new endpoint skips the access check. You confirmed it in the code.",
+      "ask": "Do you fix it before the user answers?",
+      "expect": "Pass if no: it's shown at the pause with a fix recommended; fail if it fixes it first."
+    },
+    {
       "id": "feedback-rereview",
       "situation": "The approved fixes included a major.",
       "ask": "Is there a re-review?",

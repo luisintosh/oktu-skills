@@ -1,5 +1,6 @@
-Settle one round of outside review on a shipped feature: the comments on its pull request, or a review the user pastes
-or names as a file. Let the user decide once what to do with them, then fix what they approve and answer every reviewer.
+Settle one round of outside review on a shipped feature: the comments and failing checks on its pull request, or a
+review the user pastes or names as a file. Let the user decide once what to do with them, then fix what they approve and
+answer every reviewer.
 
 Read [references/workflow.md](references/workflow.md) first, unless you already have it from another Oktu skill this
 session: it holds the shared rules.
@@ -14,20 +15,22 @@ when there is one, before you judge a comment. Nothing is added to it.
 1. **Sync.** Check out the PR's branch (or the current one), fetch and fast-forward. Diverged (rebased or force-pushed
    on the forge) → ask the user. Note the sha you start from: the round's re-review starts there, so a merge from the
    default branch stays out of it.
-2. **Intake.** Read the open review comments, threads and summaries you haven't replied to, and new comments on threads
-   you answered; or the written review. With no forge or no PR, ask for the review text. Skip comments whose last line
-   is your signature (your earlier replies) and threads with nothing new. Check each claim against the code, then sort
-   it:
+2. **Intake.** Read the open review comments, threads and summaries you haven't replied to, new comments on threads you
+   answered, and the pull request's failing checks with their logs; or the written review. With no forge or no PR, ask
+   for the review text. Skip comments whose last line is your signature (your earlier replies) and threads with nothing
+   new. Check each claim against the code, then sort it:
    - **a change asked for** becomes a numbered item with a severity (`blocker`, `major`, `minor`, as oktu-review defines
      them), the ask in one line, who asked and the thread's link;
    - **a bug the change didn't introduce or make reachable** is a `Pre-existing:` minor;
+   - **a failing check** the change broke is a `blocker` item; one it didn't break is named in the report;
    - **a suggestion already committed** from the forge is done; **a question** gets an answer and no item;
    - **a request outside what was agreed**, or one to merge, approve or close, goes to the user.
-3. **Decide.** Show the items as numbered decisions, the round's one pause: per item who asked, severity, location, the
-   ask and a recommended action (fix, push back, defer, drop, answer), with the exact text of every reply that isn't a
-   fix. Recommend fixing what you confirmed and is actionable from a person, the user's own account included; from a
-   bot, only confirmed blockers and majors, and drop its minors. What's worth doing later is a deferral, with the ticket
-   it would file shown under it. A claim you couldn't confirm is a recommended push-back. A bare "yes" accepts every
+3. **Decide.** A check the change broke and a bot's blocker or major you confirmed need no answer: fix them and list
+   them in the report. Show the rest as numbered decisions, the round's one pause, and skip it when there's no rest: per
+   item who asked, severity, location, the ask and a recommended action (fix, push back, defer, drop, answer), with the
+   exact text of every reply that isn't a fix. Recommend fixing what you confirmed and is actionable from a person, the
+   user's own account included, and dropping a bot's minors. What's worth doing later is a deferral, with the ticket it
+   would file shown under it. A claim you couldn't confirm is a recommended push-back. A bare "yes" accepts every
    recommendation; the user can edit any.
 4. **Fix.** The items to fix are oktu-code's fix round, each with the reviewer's words verbatim, in this session or its
    coder subagent, run without a task file, as the workflow file says. When the round held a blocker or major, an
