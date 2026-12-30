@@ -33,7 +33,8 @@ and on re-review the rows it rechecks and the sha of the last `- review` line.
 
 ## Merge and record
 
-- You never review a lens yourself: one that wrote no reply is started again, and evidence is never skipped.
+- You never review a lens yourself: one that wrote no reply is started again, on another tier the second time, and
+  evidence is never skipped.
 - Two findings at the same location with the same cause are one row: the higher severity, both lenses in its `lens` cell
   (`evidence, correctness`), and its text starts `Weakened test:` when any of them did.
 - Write the rows into the task file's `## Review`, the outside verdicts into `## QA` (a fail with its cause,

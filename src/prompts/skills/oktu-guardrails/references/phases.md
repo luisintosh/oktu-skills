@@ -11,8 +11,7 @@ to post-release; the AI-tool layer runs through all of them.
 | released  | has real users                    | release tags or a changelog, an error-tracking or analytics SDK, a status page, user-facing docs |
 | operating | runs with sustained traffic       | tracing or metrics SDKs, runbooks, an on-call or incident doc, SLOs, several services or regions |
 
-- A signal is a hint, not a verdict: show the ones you found and let the user settle the phase. An answer like "we
-  launch next month" puts the project at `deploying` with `released` items as `later`.
+- A signal is a hint, not a verdict: show the ones you found and let the user settle the phase.
 - A monorepo gets a phase per package when they differ (`apps/web` released, `packages/lab` prototype), one otherwise; a
   guardrail scoped to a package follows that package's phase.
 - The phase moves forward when the user says so, usually after a session review spots the signal. It rarely moves back;

@@ -1,8 +1,8 @@
 ## Where it runs
 
 On the user's **local setup, local database included**: their dev server when it's up and serves this checkout, else the
-project's `dev` command on a free port, with their env files as they are. Adding records there and removing them is what
-they expect, so a temporary database isn't the careful choice; it's for these cases only:
+`dev` command on a free port, with their env files. They expect records to be added and removed there. A temporary
+database is for these cases only:
 
 - the `- captures` line or the user says `separate`: the project's test setup, a temporary database, or containers when
   it already uses them;

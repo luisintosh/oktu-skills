@@ -14,7 +14,7 @@ guardrail's verdict, and the signals that justify them. Its format: [references/
   to a row there. Apply those, as the last section says, except one that an open guardrails branch or PR already holds,
   and skip the audit unless the user asked for one.
 - **Session review**: oktu-ship runs it before it archives the task file, or the user asks "what should we add after
-  this?". Look back at this feature only.
+  this?".
 - **Full audit**: when the user asks about linters, test setup or coverage, CI, code quality or conventions, or runs
   `/oktu-guardrails` with no feature behind it. Follow [references/audit.md](references/audit.md).
 
@@ -52,8 +52,7 @@ merge locally. The one exception is `- guardrails first` in a feature's task fil
 feature's branch.
 
 - **Where it runs:** the earliest point it fits: an AI-tool hook after an edit (under 5 seconds), one before the agent
-  finishes (under a minute), pre-commit (under 30 seconds), PR CI (under 10 minutes), the deploy pipeline, production. A
-  slow one moves later instead of being dropped.
+  finishes (under a minute), pre-commit (under 30 seconds), PR CI (under 10 minutes), the deploy pipeline, production.
 - **Gradually:** a guardrail that would flag much of the existing code starts strict on new and changed code only, with
   the rest as a recorded baseline: a lint rule as an error on changed files and a warning elsewhere, coverage on changed
   lines, stricter types one directory at a time. Record the step; a later audit proposes the next one.

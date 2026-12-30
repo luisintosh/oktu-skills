@@ -13,11 +13,10 @@ in it, once everything that doesn't depend on it is done.
 
 ## Before you start
 
-- **The plan.** The task file's `## Spec` holds the scenarios, which are the bar (except those under `### Blocked`), and
-  `## Plan` the approach, each journey's test path and command, and a test sketch per scenario.
+- **The plan.** The scenarios in the task file's `## Spec` are the bar, except those under `### Blocked`.
 - **No plan in the repo**, but one in the conversation, a file or a ticket: work from it, as "Without a task file" in
   the workflow file says.
-- **Who codes:** the `- coder` line the gate logged.
+
 - **The gate logged `- guardrails first`**: set those checks up as the branch's first commit, as the applying section of
   oktu-guardrails (its `SKILL.md` sits next to this skill's) says, but on this branch, and log a new `- tools:` line
   with their commands.
@@ -77,8 +76,8 @@ these lines: hand over a clean tree.
 
 **Budget:** three attempts at the implementation. An attempt is one approach carried through with a journey still
 failing, whoever coded it: log `- attempt <n>: <why>`. The session gives the third to a fresh coder subagent, one tier
-up, or `deep` when it coded the first two. A spent budget goes to the user, with what each attempt showed: a coder on
-another provider, a smaller scope, or take over.
+up, or `deep` when it coded the first two. A spent budget goes to the user, with what each attempt showed and the
+options.
 
 ## Report
 

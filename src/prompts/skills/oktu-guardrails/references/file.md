@@ -53,4 +53,3 @@ prototype.
 - **Phase** says `confirmed <date>`, or `inferred <date>` until the user has seen it.
 - **Signals** is append-only, one line each: the date, `tool-catchable`, `convention`, `misfire`, `late-failure`,
   `flaky` or `phase`, what happened, where, and the guardrail it points at. The full audit counts them.
-- A guardrail moves between sections; it never sits in two. Write the current state, with no history beyond the dates.

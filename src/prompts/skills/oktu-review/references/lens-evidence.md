@@ -19,7 +19,7 @@ review has this lens. With no task file, as on a branch reviewed outside a featu
 5. **The gate held.** `git log -s --format='%h %s' -L '/^## Spec/,/^## Log/:<task file>'` lists the commits that touched
    the spec or plan. Read it with the `- approved` lines: none of this feature's code before the first approval (earlier
    work on a branch the user chose to stay on doesn't count), and none after a change to the spec or plan that no later
-   `- approved` line covers (joining an older version's two files into one isn't). A broken gate is a `blocker`.
+   `- approved` line covers . A broken gate is a `blocker`.
 
 Your brief says the tree holds changes that aren't the feature's → run everything in a throwaway worktree at HEAD,
 outside the repo.

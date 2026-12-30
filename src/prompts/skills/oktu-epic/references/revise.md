@@ -39,6 +39,4 @@ course is a valid recommendation.
    record.
 
 Feature ids are never reused: a dropped one leaves a gap and a new one takes the next number. An in-progress ticket
-keeps its title, since its branch and task file are named after it. The epic still reads as the current plan: the
-direction left behind is one line among the alternatives, with the evidence that ruled it out, so nobody proposes it
-again blind.
+keeps its title, since its branch and task file are named after it.

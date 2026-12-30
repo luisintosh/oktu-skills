@@ -14,24 +14,21 @@ Finance copies report tables into spreadsheets by hand every month. Exporting re
 
 1. `src/routes/reports.ts:csv` takes `GET /reports/:id.csv` and checks access.
 2. `src/export/csv.ts:writeRows` quotes and writes each row; above 10,000 rows it streams.
-3. `src/export/export.ts:88` now shares its writer with the PDF export.
 
 ## Review guide
 
 Start at `src/export/csv.ts:writeRows`. Worth a careful look: the writer shared with the PDF export.
 
-| File                    | Change     | Risk                    |
-| ----------------------- | ---------- | ----------------------- |
-| `src/export/csv.ts`     | new writer | medium: quoting rules   |
-| `src/export/export.ts`  | shared     | medium: PDF uses it too |
-| `src/routes/reports.ts` | new route  | low                     |
+| File                   | Change     | Risk                    |
+| ---------------------- | ---------- | ----------------------- |
+| `src/export/csv.ts`    | new writer | medium: quoting rules   |
+| `src/export/export.ts` | shared     | medium: PDF uses it too |
 
 ## How to try it
 
 Start: `pnpm dev`, open http://localhost:3000/reports and sign in as `staff@example.test`.
 
 1. @S1 Open any report → Export CSV: the file opens in a spreadsheet with accents intact.
-2. @S4 Open the 12k-row demo report → Export CSV: the download starts at once.
 
 ## Acceptance
 
@@ -43,7 +40,6 @@ Start: `pnpm dev`, open http://localhost:3000/reports and sign in as `staff@exam
 ## Decisions
 
 - CSV only; XLSX is a follow-up (agreed with the requester).
-- Node streams instead of a library, so no new dependency.
 
 ## Setup required
 

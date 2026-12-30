@@ -4,10 +4,9 @@ draft pull request a reviewer can read in a few minutes.
 Read [references/workflow.md](references/workflow.md) first, unless you already have it from another Oktu skill this
 session: it holds the shared rules. Then orient.
 
-At Publish with the task file already archived: the last commit's message holds the PR body, and the file is in
-`.oktu/tasks/done/`. A branch that never had one ("open a PR for this branch"): commit the work the user wants in it,
-draft the body from the diff and the commits, skip the checklist and the look back, and say in the body that no plan was
-written.
+At Publish with the task file already archived: the last commit's message holds the PR body. A branch that never had
+one: commit the work the user wants in it, draft the body from the diff and the commits, and skip the checklist and the
+look back.
 
 {{include:fragments/tracker.md}}
 
@@ -30,8 +29,8 @@ written.
 5. **Draft the PR body** from the task file and the diff, as [references/pr.md](references/pr.md) says, or fill the
    repo's PR template with the same content when it has one.
 6. **Archive the task file** in one last commit: `git mv` it to `.oktu/tasks/done/` (create that first), under the same
-   name. On GitHub, add `.oktu/tasks/done/** linguist-generated` to `.gitattributes` when it's missing, so reviewers see
-   it collapsed. The message body is the PR body (`docs: archive the csv export plan`), with `git commit -F <file>`.
+   name. On GitHub, add `.oktu/tasks/done/** linguist-generated` to `.gitattributes` when it's missing. The message body
+   is the PR body (`docs: archive the csv export plan`), with `git commit -F <file>`.
 7. **Publish.** With a remote: push and open the PR against the `- base` branch, attaching the screenshots this session
    took (a new session takes them again), as a draft unless the gate said otherwise. One exists already, open or merged
    → open no other. Without a remote, or when the user wants no PR: end with "`feat/<slug>` is ready to merge locally"

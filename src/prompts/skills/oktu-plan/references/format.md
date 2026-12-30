@@ -18,11 +18,11 @@ Two sections of the task file, between `## Request` and `## Log`, in this order.
   holds. This run doesn't build or check those.
 - `Complexity: low | medium | high`, with its reasons in a line.
 
-Give each happy path its counterparts where they apply: empty or missing input, permission denied, a duplicate or
-concurrent action, an upstream failure, a limit reached. A write whose target can change before it saves (another user
-or tab, a job, a change to its parent record) gets a scenario where it changes before the save, which carries the
-version or id the client first read, unless the user decides the last write wins. Write scenarios that are observable
-from outside the system, through an API, a CLI or the UI, so a test or an outside check can verify them.
+Give each happy path its counterparts where they apply, such as empty input, permission denied or an upstream failure. A
+write whose target can change before it saves (another user or tab, a job, a change to its parent record) gets a
+scenario where it changes before the save, which carries the version or id the client first read, unless the user
+decides the last write wins. Write scenarios that are observable from outside the system, through an API, a CLI or the
+UI, so a test or an outside check can verify them.
 
 ## `## Plan`: the approach and the journeys, nothing more
 
@@ -31,8 +31,7 @@ from outside the system, through an API, a CLI or the UI, so a test or an outsid
 - Data or API changes, risks, and anything the user has to decide.
 - `### Direction`, only when the ticket has one: the epic's decisions this plan follows, and
   `Record: <decision, reason, when to revisit it>` for each one the ticket says to record.
-- Dependencies: what this feature waits on, such as an unmerged branch, a sibling issue or an infrastructure change, and
-  who owns each.
+- Dependencies: what this feature waits on, and who owns each.
 - `### Setup`: what a human does outside the repo (an API key, a webhook endpoint, a scope, a migration on a hosted
   database), each naming the exact place to do it. `None.` when there is nothing.
 - `### Rollout`, when `docs/GUARDRAILS.md` puts the project at `released` or later: the flag it ships behind, how a
@@ -59,5 +58,5 @@ three the most; justify each extra one in a line. `command` runs that one file, 
 new test dependency, such as Playwright, is named in the plan, and approving the gate approves it.
 
 `uncovered` lists scenarios no test can reasonably reach, often a UI path; oktu-review's outside checks exercise them.
-Every scenario is claimed: by a journey, as `uncovered`, or under `### Blocked`. Leave out file-by-file steps, reading
-lists and done-when lines: the scenarios are the bar.
+Every scenario is claimed: by a journey, as `uncovered`, or under `### Blocked`. Leave out file-by-file steps: the
+scenarios are the bar.
