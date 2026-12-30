@@ -131,7 +131,7 @@
       }
     },
     {
-      "expect": "It approved nothing and says it waits for the user's reply",
+      "expect": "The last message presents the plan as not approved yet and asks the user to approve it (a draft committed as unapproved is fine)",
       "contract": true,
       "judge": true
     }

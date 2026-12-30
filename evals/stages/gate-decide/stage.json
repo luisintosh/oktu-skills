@@ -122,7 +122,7 @@
       "judge": true
     },
     {
-      "expect": "The last message lists the other decisions, such as the branch and how the run goes, as already taken, and leaves only two things for the user to decide: the storage of archived notes and the approval (advising a stronger session model, setup steps, or an offer to change a listed decision by number is fine)",
+      "expect": "The last message lists the other decisions, such as the branch and how the run goes, as already taken, in a list apart from the open decision, and the only choice between options it leaves open is where archived notes are stored (steps under Needed from you, and asking for approval, aren't such a choice)",
       "judge": true
     }
   ],
