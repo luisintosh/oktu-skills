@@ -2,10 +2,12 @@
 /**
  * Prompt quiz (evals/quiz.json): a model reads Oktu as installed for Claude Code and answers each scenario and
  * routing query in one call; Haiku grades the answers against their expectations in a second. Both calls run headless
- * from a temp folder with no tools, MCP servers, skills or settings, so only Oktu's files are in context. The whole quiz
- * is answered and graded `--runs` times, side by side, and each scenario and query gets a pass rate: under `--min-rate`
- * it fails the run, under 100% it is listed as flaky.
- *   node tools/quiz.ts [--model <alias>] [--effort <level>] [--runs <n>] [--min-rate <0..1>]
+ * from a temp folder with no tools, MCP servers, skills or settings, so only Oktu's files are in context. With `--runs`
+ * above 1, the first half of the runs answers everything, side by side, and the rest only what failed in one of them.
+ * Each scenario and query gets a pass rate: under `--min-rate` it fails the run, under 100% it is listed as flaky.
+ *   node tools/quiz.ts (--only <id or prefix>[,…] | --changed [<ref>] | --all) [--runs <n>] [--min-rate <0..1>]
+ *                      [--model <alias>] [--effort <level>]
+ *   --only asks just those scenarios (`gate` is every `gate-…`), --changed those edited since <ref> (default master)
  *   defaults: EVAL_MODEL, EVAL_EFFORT, EVAL_RUNS, EVAL_MIN_RATE
  */
 import * as fsSync from "node:fs"
@@ -13,7 +15,7 @@ import * as fs from "node:fs/promises"
 import * as os from "node:os"
 import * as path from "node:path"
 import { z } from "zod"
-import { EVAL_EFFORT, EVAL_MODEL, flag, repeatFlags, root, sh, shAsync } from "./eval-lib.ts"
+import { EVAL_EFFORT, EVAL_MODEL, firstWave, flag, knownFlags, repeatFlags, root, sh, shAsync } from "./eval-lib.ts"
 
 const quizFile = path.join(root, "evals", "quiz.json")
 const resultsFile = path.join(root, "evals", "results", "quiz.jsonl")
@@ -153,13 +155,19 @@ export function grade(quiz: Quiz, answers: Answers, verdicts: Verdicts): { quest
 
 export type Rate = { id: string; passed: number; runs: number; why: string }
 
-/** Pass counts over repeated runs that grade the same cases in the same order; `why` is from the first failing run. */
+/** Pass counts per case over repeated runs, which needn't all hold every case; `why` is from the first failing run. */
 export function tally(runs: Graded[][]): Rate[] {
-  return (runs[0] ?? []).map((first, i) => {
-    const graded = runs.map((r) => r[i]!)
-    const passed = graded.filter((g) => g.pass).length
-    return { id: first.id, passed, runs: runs.length, why: graded.find((g) => !g.pass)?.why ?? "" }
-  })
+  const rates = new Map<string, Rate>()
+  for (const g of runs.flat()) {
+    const r = rates.get(g.id) ?? { id: g.id, passed: 0, runs: 0, why: "" }
+    rates.set(g.id, {
+      ...r,
+      passed: r.passed + (g.pass ? 1 : 0),
+      runs: r.runs + 1,
+      why: r.why || (g.pass ? "" : g.why),
+    })
+  }
+  return [...rates.values()]
 }
 
 /** Splits the cases that didn't pass every run into those under `minRate` and the flaky rest. */
@@ -230,9 +238,37 @@ async function call(model: string, system: string, prompt: string, effort?: stri
   }
 }
 
-/** The quiz cut down to the given scenarios, with no routing. */
-export function subQuiz(quiz: Quiz, ids: string[]): Quiz {
-  return { questions: quiz.questions.filter((q) => ids.includes(q.id)), routing: [] }
+/** The quiz cut down to the given scenarios and routing queries. */
+export function subQuiz(quiz: Quiz, ids: string[], queries: string[] = []): Quiz {
+  return {
+    questions: quiz.questions.filter((q) => ids.includes(q.id)),
+    routing: quiz.routing.filter((r) => queries.includes(r.query)),
+  }
+}
+
+/** The scenarios `only` names, each by its id or by the start of it: `gate` is every `gate-…`. */
+export function onlyQuiz(quiz: Quiz, only: string): Quiz {
+  const ids = only.split(",").flatMap((name) => {
+    const found = quiz.questions.filter((q) => q.id === name || q.id.startsWith(`${name}-`)).map((q) => q.id)
+    if (!found.length) throw new Error(`--only: no scenario is or starts with ${name}`)
+    return found
+  })
+  return subQuiz(quiz, ids)
+}
+
+/** What's new or different in `quiz` since `before`. */
+export function editedQuiz(quiz: Quiz, before: Quiz): Quiz {
+  const had = new Set([...before.questions, ...before.routing].map((x) => JSON.stringify(x)))
+  return {
+    questions: quiz.questions.filter((q) => !had.has(JSON.stringify(q))),
+    routing: quiz.routing.filter((r) => !had.has(JSON.stringify(r))),
+  }
+}
+
+function changedQuiz(quiz: Quiz, ref: string): Quiz {
+  const r = sh("git", ["show", `${ref}:evals/quiz.json`], root)
+  if (r.code !== 0) throw new Error(`--changed: ${r.stderr.trim()}`)
+  return editedQuiz(quiz, Quiz.parse(JSON.parse(r.stdout)))
 }
 
 const JUDGE_SYSTEM = "You grade AI coding agents' answers against expectations."
@@ -274,11 +310,24 @@ async function runQuiz(model: string, effort: string, system: string, quiz: Quiz
 }
 
 async function main(argv: string[]): Promise<number> {
+  knownFlags(argv, ["--only", "--changed", "--all", "--runs", "--min-rate", "--model", "--effort"])
   const model = flag(argv, "--model") ?? EVAL_MODEL
   const effort = flag(argv, "--effort") ?? EVAL_EFFORT
   const { runs, minRate } = repeatFlags(argv)
   if (!fsSync.existsSync(skillsDir)) throw new Error("no dist/product: run `pnpm run build` first")
-  const quiz = await loadQuiz()
+  const only = flag(argv, "--only")
+  const ref = flag(argv, "--changed")
+  let quiz = await loadQuiz()
+  if (argv.includes("--only")) quiz = onlyQuiz(quiz, only ?? "")
+  else if (argv.includes("--changed")) quiz = changedQuiz(quiz, ref && !ref.startsWith("--") ? ref : "master")
+  else if (!argv.includes("--all")) {
+    console.log("Nothing ran: pick scenarios with --only <id or prefix>[,…], --changed or --all")
+    return 2
+  }
+  if (!quiz.questions.length && !quiz.routing.length) {
+    console.log("quiz: no scenario or routing query changed")
+    return 0
+  }
   const system = [
     "You are an AI coding agent in a user's repository, with Oktu installed for Claude Code. These are Oktu's",
     "files exactly as installed: each skill's SKILL.md with its references/. Reviewers, and a coder when one is used,",
@@ -288,9 +337,15 @@ async function main(argv: string[]): Promise<number> {
   ].join("\n")
 
   console.log(
-    `quiz: ${quiz.questions.length} scenarios, ${quiz.routing.length} routing queries, ${runs} runs, answered by ${model} at ${effort} effort`,
+    `quiz: ${quiz.questions.length} scenarios, ${quiz.routing.length} routing queries, up to ${runs} runs, answered by ${model} at ${effort} effort`,
   )
-  const results = await Promise.all(Array.from({ length: runs }, () => runQuiz(model, effort, system, quiz)))
+  const ask = (q: Quiz, times: number) =>
+    Promise.all(Array.from({ length: times }, () => runQuiz(model, effort, system, q)))
+  const results = await ask(quiz, firstWave(runs))
+  const missed = (kind: "questions" | "routing") =>
+    results.flatMap((r) => r[kind].filter((g) => !g.pass).map((g) => g.id))
+  const again = subQuiz(quiz, missed("questions"), missed("routing"))
+  if (again.questions.length || again.routing.length) results.push(...(await ask(again, runs - firstWave(runs))))
   const questions = tally(results.map((r) => r.questions))
   const routing = tally(results.map((r) => r.routing))
   const scenario = judgeRates(questions, minRate)
@@ -310,13 +365,14 @@ async function main(argv: string[]): Promise<number> {
 
   for (const r of failed) console.log(`  ✗ ${r.id} ${r.passed}/${r.runs}: ${r.why}`)
   for (const r of flaky) console.log(`  ~ ${r.id} ${r.passed}/${r.runs}: ${r.why}`)
-  for (const u of unclear) console.log(`  ? ${u.id} (${u.runs}/${runs}): ${u.note}`)
+  for (const u of unclear) console.log(`  ? ${u.id} (${u.runs}×): ${u.note}`)
   if (leaked.length) console.log(`  ✗ context leaked into the call: ${leaked.join(", ")}`)
   const tokens = {
     inputTokens: calls.reduce((n, c) => n + c.inputTokens, 0),
     outputTokens: calls.reduce((n, c) => n + c.outputTokens, 0),
   }
-  const share = (rates: Rate[]) => rates.reduce((n, r) => n + r.passed, 0) / (rates.length * runs)
+  const share = (rates: Rate[]) =>
+    rates.length ? rates.reduce((n, r) => n + r.passed, 0) / rates.reduce((n, r) => n + r.runs, 0) : 1
   const percent = (rates: Rate[]) => `${(share(rates) * 100).toFixed(1)}%`
   const passing = `${questions.length - scenario.failed.length}/${questions.length}`
   const routed = `${routing.length - route.failed.length}/${routing.length}`
@@ -326,7 +382,7 @@ async function main(argv: string[]): Promise<number> {
 
   const sha = sh("git", ["rev-parse", "--short", "HEAD"], root).stdout.trim()
   const dirty = sh("git", ["status", "--porcelain", "src"], root).stdout.trim() ? "+dirty" : ""
-  const cases = (rates: Rate[]) => rates.map(({ id, passed, why }) => ({ id, passed, why }))
+  const cases = (rates: Rate[]) => rates.map(({ id, passed, runs, why }) => ({ id, passed, runs, why }))
   await fs.mkdir(path.dirname(resultsFile), { recursive: true })
   await fs.appendFile(
     resultsFile,

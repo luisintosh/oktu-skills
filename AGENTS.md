@@ -73,9 +73,10 @@ Oktu targets top-tier models on Claude Code, Codex and Cursor. Keep it that way:
   `tools/check.ts` (and `STAGES` or `HANDOFF` when it's a stage), the list in `test/e2e-install.sh`, the old name in
   `LEGACY_SKILLS` in `tools/eval-lib.ts`, `README.md` (check fails when it doesn't name the skill), and its scenarios
   and routing queries in `evals/quiz.json`.
-- Changing a prompt or a skill `description`: `pnpm run eval:quiz`; changing the workflow (stages, handoffs, the task
-  file, how subagents start) also needs `pnpm run eval:stage`, and so does a release (`pnpm run release`, the only
-  writer of `skills/`).
+- Evals spend the user's Claude usage, so run the fewest that answer the question, and none for a commit, a wording fix
+  or a change outside `src/prompts/`. Once a prompt change is finished: `pnpm run eval:quiz --only <its scenarios>`, and
+  for the workflow (stages, handoffs, the task file, how subagents start) the one stage nearest to it, once. The full
+  suites run only before a release, when the user asks.
 - Changing what a prompt decides: add or edit its scenario in `evals/quiz.json` in the same commit, one decision per
   question. An `unclear` note is a prompt gap only when the model's answer was also wrong: then fix the prompt.
 - Changing oktu-wireframe's `references/template.md`: `pnpm test`, which draws the samples in `evals/wireframes/` in

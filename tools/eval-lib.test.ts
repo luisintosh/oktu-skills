@@ -2,7 +2,7 @@ import * as fs from "node:fs/promises"
 import * as os from "node:os"
 import * as path from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { moveUserSkillsAside, usage } from "./eval-lib.ts"
+import { Budget, knownFlags, loginUsage, moveUserSkillsAside, settled, usage } from "./eval-lib.ts"
 
 describe("moveUserSkillsAside", () => {
   let home: string
@@ -99,5 +99,57 @@ describe("usage", () => {
       usage: { input_tokens: 10, cache_creation_input_tokens: 200, cache_read_input_tokens: 3000, output_tokens: 40 },
     })
     expect(usage(`{"type":"system"}\n${result}\n`)).toEqual({ costUsd: 0.5, inputTokens: 3210, outputTokens: 40 })
+  })
+})
+
+describe("settled", () => {
+  it("stops once the first half of the runs is clean", () => {
+    expect(settled([], 5, 0.8)).toBe(false)
+    expect(settled([true, true], 5, 0.8)).toBe(false)
+    expect(settled([true, true, true], 5, 0.8)).toBe(true)
+    expect(settled([true], 1, 0.8)).toBe(true)
+  })
+  it("goes on after one failure, and stops when too many failed to pass", () => {
+    expect(settled([true, false, true], 5, 0.8)).toBe(false)
+    expect(settled([true, false, false], 5, 0.8)).toBe(true)
+    expect(settled([false], 1, 0.8)).toBe(true)
+  })
+})
+
+describe("Budget", () => {
+  it("caps each run and never promises more than the limit to runs side by side", () => {
+    const b = new Budget(10)
+    expect(b.reserve(2, 1)).toBe(3)
+    expect(b.reserve(2, 1)).toBe(2)
+    expect(b.reserve(1, 1)).toBeUndefined()
+    b.settle(2, 3, 2.5)
+    b.settle(2, 2, 2)
+    expect(b.spent).toBe(4.5)
+    expect(b.reserve(1, 5.5)).toBe(5.5)
+  })
+  it("refuses a limit that isn't an amount", () => {
+    expect(() => new Budget(Number.NaN)).toThrow("--budget")
+    expect(() => new Budget(0)).toThrow("--budget")
+  })
+})
+
+describe("loginUsage", () => {
+  const window = (utilization: number) =>
+    JSON.stringify({ type: "rate_limit_event", rate_limit_info: { unifiedWindows: { five_hour: { utilization } } } })
+  const result = (o: object) => JSON.stringify({ type: "result", api_error_status: null, is_error: false, ...o })
+  it("reads the newest 5-hour figure and tells a call the limit cut off", () => {
+    expect(loginUsage([window(0.2), window(0.3), result({})].join("\n"))).toEqual({ cutOff: false, fiveHour: 0.3 })
+    expect(loginUsage([window(1), result({ is_error: true, api_error_status: 429 })].join("\n"))).toEqual({
+      cutOff: true,
+      fiveHour: 1,
+    })
+    expect(loginUsage(result({ is_error: true, api_error_status: 500 }))).toEqual({ cutOff: false, fiveHour: null })
+  })
+})
+
+describe("knownFlags", () => {
+  it("refuses a flag it doesn't know, so a typo starts nothing", () => {
+    expect(() => knownFlags(["--stage", "auto-run", "--"], ["--stage"])).not.toThrow()
+    expect(() => knownFlags(["--stages", "auto-run"], ["--stage"])).toThrow("--stages")
   })
 })

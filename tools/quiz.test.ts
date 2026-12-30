@@ -18,6 +18,8 @@ import {
   type Quiz,
   subQuiz,
   tally,
+  editedQuiz,
+  onlyQuiz,
 } from "./quiz.ts"
 
 const quiz: Quiz = {
@@ -152,5 +154,32 @@ describe("parseJson", () => {
     expect(parseJson('Here:\n```json\n{"a": [1]}\n```')).toEqual({ a: [1] })
     expect(parseJson('[{"id": "a"}] done')).toEqual([{ id: "a" }])
     expect(() => parseJson("no json")).toThrow("no JSON")
+  })
+})
+
+describe("a smaller quiz", () => {
+  const q = (id: string, ask = "?") => ({ id, situation: "s", ask, expect: "e" })
+  const quiz = {
+    questions: [q("gate-ask"), q("gate-yes"), q("gates"), q("ship-pr")],
+    routing: [{ query: "ship it", skill: "oktu-ship" }],
+  }
+  it("holds the scenarios named, by id or by the start of it", () => {
+    expect(onlyQuiz(quiz, "gate,ship-pr").questions.map((x) => x.id)).toEqual(["gate-ask", "gate-yes", "ship-pr"])
+    expect(onlyQuiz(quiz, "gate").routing).toEqual([])
+    expect(() => onlyQuiz(quiz, "gate,nope")).toThrow("nope")
+  })
+  it("holds what was edited or added", () => {
+    const before = { questions: [q("gate-ask"), q("gate-yes", "old"), q("gates")], routing: quiz.routing }
+    expect(editedQuiz(quiz, before)).toEqual({ questions: [q("gate-yes"), q("ship-pr")], routing: [] })
+  })
+})
+
+describe("tally over runs that ask only what failed", () => {
+  it("counts each case over the runs that held it", () => {
+    const g = (id: string, pass: boolean) => ({ id, pass, why: pass ? "" : "missed" })
+    expect(tally([[g("a", true), g("b", false)], [g("b", true)]])).toEqual([
+      { id: "a", passed: 1, runs: 1, why: "" },
+      { id: "b", passed: 1, runs: 2, why: "missed" },
+    ])
   })
 })

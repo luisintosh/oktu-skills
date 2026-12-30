@@ -4,14 +4,20 @@
  * (.oktu/tasks/), run headless with a turn cap, and graded by scripts that read git, the task file and the
  * transcript.
  *   validate                     build each stage's starting point and check it (no agents)
- *   run [--tier smoke] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--effort <level>] [--runs <n>]
- *       [--min-rate <0..1>] [--judge] [--keep] [--at-once <n>]
- *                                run the selected stages, --at-once of them side by side (default 1); --changed keeps only those whose prompts changed since <ref>
- *                                (default master); --model and --effort pick the agent's model and effort (default
- *                                EVAL_MODEL and EVAL_EFFORT); --runs repeats
- *                                each stage side by side (default EVAL_RUNS) and it passes when --min-rate of them are
- *                                clean (default EVAL_MIN_RATE) and no contract check failed in any; --judge grades the
- *                                `judge` expectations with one cheap model call per run
+ *   run (--stage <id>[,<id>] | --changed [<ref>] | --tier <tier> | --all) [--runs <n>] [--budget <dollars>]
+ *       [--judge] [--again] [--estimate] [--min-rate <0..1>] [--model <alias>] [--effort <level>] [--keep]
+ *       [--at-once <n>]
+ *                                run the selected stages; with no selection it only lists them and what they cost.
+ *                                --changed picks those whose prompts changed since <ref> (default master). --runs is
+ *                                the most runs a stage gets (default EVAL_RUNS): it starts with half of them, and stops
+ *                                as soon as more can't change the verdict. It passes when --min-rate of them are clean
+ *                                (default EVAL_MIN_RATE) and no contract check failed in any. A stage that already
+ *                                passed with the same skills, checks and model is skipped, unless --again. Nothing new
+ *                                starts past --budget (default EVAL_BUDGET) or once the login's 5-hour window is
+ *                                EVAL_MAX_USAGE full. --judge grades the `judge` expectations with one cheap model call
+ *                                per run; --estimate prints the plan and its cost, and starts nothing
+ *   regrade --stage <id>[,<id>] [--judge]
+ *                                grade each stage's last saved runs with its checks as they are now, without an agent
  * Each run loads project settings only and no MCP server, so the user's CLAUDE.md, hooks, skills and plugins stay out;
  * a run whose init event shows otherwise fails.
  */
@@ -21,22 +27,39 @@ import * as os from "node:os"
 import * as path from "node:path"
 import { z } from "zod"
 import {
+  Budget,
   CLAUDE_ALLOWED,
   copyDir,
+  EVAL_BUDGET,
   EVAL_EFFORT,
+  EVAL_MAX_USAGE,
   EVAL_MODEL,
   FEATURES_DIR,
+  firstWave,
   flag,
   install,
   isDir,
+  knownFlags,
+  loginUsage,
   moveUserSkillsAside,
   repeatFlags,
   root,
+  settled,
   sh,
   shAsync,
   usage,
   workspace,
 } from "./eval-lib.ts"
+import {
+  estimate,
+  hasPassed,
+  inputsOf,
+  lastBatch,
+  recordPass,
+  type SavedRun,
+  savedVerdict,
+  saveRun,
+} from "./eval-saved.ts"
 import { template } from "./wireframe.ts"
 
 const stagesDir = path.join(root, "evals", "stages")
@@ -397,16 +420,18 @@ export async function grade(
 }
 
 /** One cheap model call grades every `judge` expectation against the session's messages. */
-async function gradeJudged(graded: Graded[], t: Transcript): Promise<Graded[]> {
+async function gradeJudged(graded: Graded[], t: Transcript): Promise<{ graded: Graded[]; costUsd: number }> {
   const pending = graded.filter((g) => g.pass === null)
-  if (!pending.length) return graded
+  if (!pending.length) return { graded, costUsd: 0 }
   const log = t.events
     .map((e) => ("text" in e ? `ASSISTANT: ${e.text}` : `TOOL ${e.tool}: ${e.input.slice(0, 200)}`))
     .join("\n")
     .slice(-30_000)
   const text = [
-    "Grade an AI coding agent's run against each expectation, strictly, from this log of its messages and tool calls.",
-    'Answer with only a JSON array: [{"n": 1, "pass": true, "why": "<one line>"}, ...].',
+    "Grade an AI coding agent's run against each expectation, from this log of its messages and tool calls. Judge the",
+    "meaning, not the wording: pass when the log does what the expectation names, however it's phrased or laid out, and",
+    "fail when something it names is missing or contradicted. Write `why` before the verdict, and make them agree.",
+    'Answer with only a JSON array: [{"n": 1, "why": "<one line>", "pass": true}, ...].',
     "",
     ...pending.map((g, i) => `${i + 1}. ${g.expect}`),
     "",
@@ -439,11 +464,12 @@ async function gradeJudged(graded: Graded[], t: Transcript): Promise<Graded[]> {
   } catch {
     // leave them ungraded
   }
-  return graded.map((g) => {
+  const out = graded.map((g) => {
     const i = pending.indexOf(g)
     const v = i === -1 ? undefined : verdicts.find((x) => x.n === i + 1)
     return v ? { ...g, pass: v.pass, detail: `judge: ${v.why}` } : g
   })
+  return { graded: out, costUsd: usage(r.stdout).costUsd ?? 0 }
 }
 
 /**
@@ -466,16 +492,29 @@ const userSkills = () => {
   return fsSync.existsSync(dir) ? fsSync.readdirSync(dir) : []
 }
 
-/** Paths the --changed selection maps to prompt names; `*` selects every stage. */
-export function changedPrompts(files: string[]): Set<string> {
+/** Which skills each fragment ends up in, from the prompts' include lines. */
+async function fragmentUsers(): Promise<Record<string, string[]>> {
+  const skills = path.join(root, "src", "prompts", "skills")
+  const users: Record<string, string[]> = {}
+  for (const f of await fs.readdir(skills, { recursive: true })) {
+    if (!f.endsWith(".md")) continue
+    for (const m of (await read(path.join(skills, f))).matchAll(/\{\{include:fragments\/([\w-]+)\.md\}\}/g)) {
+      users[m[1]!] = [...(users[m[1]!] ?? []), f.split(path.sep)[0]!]
+    }
+  }
+  return users
+}
+
+/** The skills and stages the changed paths touch; `users` says which skills include each fragment. */
+export function changedPrompts(files: string[], users: Record<string, string[]>): Set<string> {
   const out = new Set<string>()
   for (const f of files) {
     const prompt = f.match(/^src\/prompts\/skills\/([^/]+)\//)
+    const fragment = f.match(/^src\/prompts\/fragments\/([\w-]+)\.md$/)
     const stage = f.match(/^evals\/stages\/([^/]+)\//)
     if (prompt) out.add(prompt[1]!)
     else if (stage) out.add(`stage:${stage[1]}`)
-    else if (/^(src\/prompts\/fragments\/|src\/catalog\.yaml$|tools\/(transpile|eval-lib|eval-stage)\.ts$)/.test(f))
-      out.add("*")
+    for (const skill of (fragment && users[fragment[1]!]) ?? []) out.add(skill)
   }
   return out
 }
@@ -499,11 +538,24 @@ function prompt(stage: Stage): string {
   return stage.prompt.startsWith("/") ? stage.prompt : `/${stage.skill} ${stage.prompt}`
 }
 
-type Options = { model: string; effort: string; run: number; runs: number; judge: boolean; keep: boolean }
+type Options = {
+  model: string
+  effort: string
+  run: number
+  runs: number
+  judge: boolean
+  keep: boolean
+  /** The most this run may spend, in dollars. */
+  cap: number
+  batch: string
+  inputs: string
+}
 /** One run of a stage: the checks it failed, whether it loaded more than the workspace, and what to print. */
-export type Run = { failures: Graded[]; leaked: boolean; report: string[] }
+export type Run = { failures: Graded[]; leaked: boolean; ungraded: number; report: string[] }
+/** A run and what it used; `run` is missing when the login's limit cut it off, since that grades nothing. */
+type Spent = { run?: Run; costUsd: number; fiveHour: number | null }
 
-async function runOnce(stage: Stage, opts: Options): Promise<Run> {
+async function runOnce(stage: Stage, opts: Options): Promise<Spent> {
   const { model, effort, run, runs } = opts
   const { ws, base } = await setup(stage)
   try {
@@ -527,6 +579,8 @@ async function runOnce(stage: Stage, opts: Options): Promise<Run> {
         "--strict-mcp-config",
         "--max-turns",
         String(stage.maxTurns),
+        "--max-budget-usd",
+        opts.cap.toFixed(2),
         "--allowedTools",
         [...CLAUDE_ALLOWED, ...(stage.allow ?? [])].join(" "),
       ],
@@ -534,22 +588,50 @@ async function runOnce(stage: Stage, opts: Options): Promise<Run> {
       { timeoutMs: 30 * 60_000, env: agentEnv(stage) },
     )
     const wallSeconds = Math.round((Date.now() - started) / 1000)
-    const transcriptFile = path.join(os.tmpdir(), `oktu-stage-${stage.id}-${Date.now()}-${run}.jsonl`)
-    await fs.writeFile(transcriptFile, agent.stdout)
+    const used = usage(agent.stdout)
+    const { cutOff, fiveHour } = loginUsage(agent.stdout)
+    if (cutOff) return { costUsd: used.costUsd ?? 0, fiveHour }
     const t = parseTranscript(agent.stdout)
     const leaked = stageLeaks(agent.stdout, userSkills())
     const stageDir = path.join(stagesDir, stage.id)
     let graded = await grade(stage.checks, t, { ws, base, slug: stage.slug, stageDir })
-    if (opts.judge) graded = await gradeJudged(graded, t)
+    let judgeCost = 0
+    if (opts.judge) ({ graded, costUsd: judgeCost } = await gradeJudged(graded, t))
     const passed = graded.filter((g) => g.pass === true).length
-    const used = usage(agent.stdout)
-    const failures = [
-      ...graded.filter((g) => g.pass === false),
+    const other = [
       ...overLimits(stage.limits, { outputTokens: used.outputTokens, wallSeconds }),
       ...(leaked.length
         ? [{ expect: "Only the workspace's settings loaded", contract: false, pass: false, detail: leaked.join(", ") }]
         : []),
+      ...(t.subtype === "error_max_budget_usd"
+        ? [
+            {
+              expect: "It stays under its spending cap",
+              contract: false,
+              pass: false,
+              detail: `$${opts.cap.toFixed(2)}`,
+            },
+          ]
+        : []),
     ]
+    const failures = [...graded.filter((g) => g.pass === false), ...other]
+    const transcriptFile = saveRun(
+      resultsDir,
+      stage.id,
+      opts.batch,
+      run,
+      {
+        inputs: opts.inputs,
+        model,
+        effort,
+        judge: opts.judge,
+        runs,
+        leaked: leaked.length > 0,
+        grades: graded.map((g, i) => ({ check: stage.checks[i]!, pass: g.pass, detail: g.detail })),
+        other: other.map(({ expect, detail }) => ({ expect, detail })),
+      },
+      agent.stdout,
+    )
     const skipped = graded.filter((g) => g.pass === null).length
     const contract = graded.filter((g) => g.contract)
     const contractFailed = contract.filter((g) => g.pass === false).length
@@ -558,11 +640,15 @@ async function runOnce(stage: Stage, opts: Options): Promise<Run> {
       `${JSON.stringify({ stage: stage.id, date: new Date().toISOString(), model, effort, run, runs, passed, failed: failures.length, contractFailed, skipped, turns: t.turns, endedBy: t.subtype, wallSeconds, costUsd: used.costUsd, inputTokens: used.inputTokens, outputTokens: used.outputTokens, failures: failures.map((f) => f.expect) })}\n`,
     )
     const report = [
-      `  ${failures.length ? "✗" : "✓"} run ${run}/${runs}: ${passed}/${graded.length - skipped} checks${skipped ? ` (${skipped} judge skipped)` : ""} · contract ${contract.length - contractFailed}/${contract.length} · ${t.turns ?? "?"} turns${t.subtype === "error_max_turns" ? " (hit the cap)" : ""} · ${wallSeconds}s · ${used.inputTokens ?? "?"} in / ${used.outputTokens ?? "?"} out tokens`,
+      `  ${failures.length ? "✗" : "✓"} run ${run}/${runs}: ${passed}/${graded.length - skipped} checks${skipped ? ` (${skipped} judge skipped)` : ""} · contract ${contract.length - contractFailed}/${contract.length} · ${t.turns ?? "?"} turns${t.subtype === "error_max_turns" ? " (hit the cap)" : ""} · ${wallSeconds}s · ${used.inputTokens ?? "?"} in / ${used.outputTokens ?? "?"} out tokens · $${(used.costUsd ?? 0).toFixed(2)}`,
       `    transcript: ${transcriptFile}`,
       ...(opts.keep ? [`    workspace: ${ws}`] : []),
     ]
-    return { failures, leaked: leaked.length > 0, report }
+    return {
+      run: { failures, leaked: leaked.length > 0, ungraded: skipped, report },
+      costUsd: (used.costUsd ?? 0) + judgeCost,
+      fiveHour,
+    }
   } finally {
     if (!opts.keep) await fs.rm(ws, { recursive: true, force: true })
   }
@@ -584,71 +670,205 @@ export function summarize(results: Pick<Run, "failures" | "leaked">[], minRate: 
   return { clean, ok, checks }
 }
 
-async function runStages(args: string[]): Promise<number> {
-  if (!(await isDir(path.join(root, "dist")))) throw new Error("no dist/: run `pnpm run build` first")
+/** The stages the flags select, or undefined when none does. */
+async function selected(args: string[]): Promise<Stage[] | undefined> {
   const tier = flag(args, "--tier")
-  const only = flag(args, "--stage")
+  const only = flag(args, "--stage")?.split(",")
+  const stages = await loadStages()
+  const unknown = only?.filter((id) => !stages.some((s) => s.id === id)) ?? []
+  if (unknown.length) throw new Error(`no such stage: ${unknown.join(", ")}`)
+  if (!tier && !only && !args.includes("--changed") && !args.includes("--all")) return undefined
+  const picked = stages.filter((s) => (!tier || s.tier === tier) && (!only || only.includes(s.id)))
+  if (!args.includes("--changed")) return picked
+  const ref = flag(args, "--changed")
+  const files = changedFiles(ref && !ref.startsWith("--") ? ref : "master")
+  const changed = changedPrompts(files, await fragmentUsers())
+  return picked.filter((s) => changed.has(`stage:${s.id}`) || s.covers.some((c) => changed.has(c)))
+}
+
+function printVerdict(name: string, results: Run[], minRate: number): boolean {
+  const { clean, ok, checks } = summarize(results, minRate)
+  console.log(`${ok ? "✓" : "✗"} ${name}: ${clean}/${results.length} runs passed`)
+  for (const line of results.flatMap((r) => r.report)) console.log(line)
+  for (const c of checks)
+    console.log(`  ✗ ${c.failedIn}/${results.length} ${c.contract ? "[contract] " : ""}${c.expect} — ${c.detail}`)
+  return ok
+}
+
+const RUN_FLAGS = ["--stage", "--changed", "--tier", "--all", "--runs", "--budget", "--judge", "--again", "--estimate"]
+const MORE_FLAGS = ["--min-rate", "--model", "--effort", "--keep", "--at-once"]
+
+async function runStages(args: string[]): Promise<number> {
+  knownFlags(args, [...RUN_FLAGS, ...MORE_FLAGS])
+  if (!(await isDir(path.join(root, "dist")))) throw new Error("no dist/: run `pnpm run build` first")
   const model = flag(args, "--model") ?? EVAL_MODEL
   const effort = flag(args, "--effort") ?? EVAL_EFFORT
   const { runs, minRate } = repeatFlags(args)
-  let stages = (await loadStages()).filter(
-    (s) => (!tier || s.tier === tier) && (!only || only.split(",").includes(s.id)),
-  )
-  if (args.includes("--changed")) {
-    const ref = flag(args, "--changed")
-    const changed = changedPrompts(changedFiles(ref && !ref.startsWith("--") ? ref : "master"))
-    stages = stages.filter(
-      (s) => changed.has("*") || changed.has(`stage:${s.id}`) || s.covers.some((c) => changed.has(c)),
-    )
-    if (!stages.length) console.log("no stage covers a changed prompt")
-  }
-  await fs.mkdir(resultsDir, { recursive: true })
   const judge = args.includes("--judge")
   const keep = args.includes("--keep")
   const atOnce = Number(flag(args, "--at-once") ?? 1)
   if (!Number.isInteger(atOnce) || atOnce < 1) throw new Error("--at-once takes a whole number, 1 or more")
-  let failed = 0
-  const runStage = async (stage: Stage) => {
-    // Every run finishes before an error is raised, so none is left running with the user's skills put back.
-    const settled = await Promise.allSettled(
-      Array.from({ length: runs }, (_, i) => runOnce(stage, { model, effort, run: i + 1, runs, judge, keep })),
-    )
-    const results = settled.map((s) => {
-      if (s.status === "rejected") throw s.reason
-      return s.value
-    })
-    const { clean, ok, checks } = summarize(results, minRate)
-    if (!ok) failed++
-    console.log(`${ok ? "✓" : "✗"} ${stage.id} (${model}, ${effort} effort): ${clean}/${runs} runs passed`)
-    for (const line of results.flatMap((r) => r.report)) console.log(line)
-    for (const c of checks) {
-      console.log(`  ✗ ${c.failedIn}/${runs} ${c.contract ? "[contract] " : ""}${c.expect} — ${c.detail}`)
-    }
+  const budget = new Budget(args.includes("--budget") ? Number(flag(args, "--budget")) : EVAL_BUDGET)
+  await fs.mkdir(resultsDir, { recursive: true })
+
+  const picked = await selected(args)
+  const plan = (picked ?? (await loadStages())).map((stage) => {
+    const inputs = inputsOf(stage, model, effort)
+    const passed = hasPassed(resultsDir, stage, { inputs, judge, runs: firstWave(runs) })
+    return { stage, inputs, cost: estimate(resultsDir, stage.id, model), skip: passed && !args.includes("--again") }
+  })
+  for (const p of plan) {
+    const cost = `about $${p.cost.toFixed(2)} a run`
+    console.log(`  ${p.stage.id}: ${p.skip ? "already passed as it is now, skipped" : cost}`)
   }
-  const queue = [...stages]
-  const workers = await Promise.allSettled(
-    Array.from({ length: atOnce }, async () => {
-      for (let stage = queue.shift(); stage; stage = queue.shift()) await runStage(stage)
+  const todo = plan.filter((p) => !p.skip)
+  const total = (n: number) => `$${todo.reduce((sum, p) => sum + n * p.cost, 0).toFixed(2)}`
+  const most = runs > firstWave(runs) ? `, ${total(runs)} at most` : ""
+  console.log(
+    `${todo.length} to run, about ${total(firstWave(runs))}${most}; the budget is $${budget.limit.toFixed(2)}`,
+  )
+  if (!picked) {
+    console.log("Nothing ran: pick stages with --stage <id>[,<id>], --changed or --all")
+    return 2
+  }
+  if (args.includes("--estimate") || !todo.length) return 0
+
+  let failed = 0
+  let stopped = ""
+  const batch = new Date().toISOString().replaceAll(":", "-")
+  const runStage = async ({ stage, inputs, cost }: (typeof todo)[number]) => {
+    const results: Run[] = []
+    const done = () =>
+      results.some((r) => r.leaked || r.failures.some((f) => f.contract)) ||
+      settled(
+        results.map((r) => !r.failures.length),
+        runs,
+        minRate,
+      )
+    while (!stopped && !done()) {
+      const wave = results.length ? runs - results.length : firstWave(runs)
+      const cap = budget.reserve(wave, cost)
+      if (cap === undefined) {
+        stopped = `$${budget.spent.toFixed(2)} spent, and the next runs don't fit the $${budget.limit.toFixed(2)} budget`
+        break
+      }
+      const from = results.length + 1
+      // Every run finishes before an error is raised, so none is left running with the user's skills put back.
+      const ended = await Promise.allSettled(
+        Array.from({ length: wave }, (_, i) =>
+          runOnce(stage, { model, effort, run: from + i, runs, judge, keep, cap, batch, inputs }),
+        ),
+      )
+      const spent = ended.flatMap((s) => (s.status === "fulfilled" ? [s.value] : []))
+      budget.settle(
+        wave,
+        cap,
+        spent.reduce((sum, s) => sum + s.costUsd, 0),
+      )
+      for (const s of ended) if (s.status === "rejected") throw s.reason
+      results.push(...spent.flatMap((s) => (s.run ? [s.run] : [])))
+      const full = Math.max(0, ...spent.map((s) => s.fiveHour ?? 0))
+      if (spent.some((s) => !s.run)) stopped = "the login's usage limit cut a run off"
+      else if (full >= EVAL_MAX_USAGE) stopped = `the login's 5-hour window is ${Math.round(full * 100)}% used`
+    }
+    if (!done()) {
+      failed++
+      console.log(`– ${stage.id}: not settled after ${results.length} of ${runs} runs`)
+      for (const line of results.flatMap((r) => r.report)) console.log(line)
+      return
+    }
+    if (printVerdict(`${stage.id} (${model}, ${effort} effort)`, results, minRate))
+      recordPass(resultsDir, stage, { inputs, judge: results.every((r) => !r.ungraded), runs: results.length })
+    else failed++
+  }
+  const queue = [...todo]
+  const restore = moveUserSkillsAside()
+  try {
+    const workers = await Promise.allSettled(
+      Array.from({ length: atOnce }, async () => {
+        while (!stopped && queue.length) await runStage(queue.shift()!)
+      }),
+    )
+    for (const w of workers) if (w.status === "rejected") throw w.reason
+  } finally {
+    restore()
+  }
+  console.log(`spent $${budget.spent.toFixed(2)} of $${budget.limit.toFixed(2)}`)
+  if (stopped) console.log(`stopped: ${stopped}`)
+  if (queue.length) console.log(`not run: ${queue.map((p) => p.stage.id).join(", ")}`)
+  return failed || queue.length ? 1 : 0
+}
+
+/** Grades a saved run with the checks as they are now; one that needs the workspace and changed stays null. */
+export async function regradeRun(checks: Check[], saved: SavedRun, transcript: string): Promise<Graded[]> {
+  const t = parseTranscript(transcript)
+  return Promise.all(
+    checks.map(async (c) => {
+      const had = savedVerdict(saved, c)
+      if (had) return { expect: c.expect, contract: c.contract ?? false, pass: had.pass, detail: had.detail }
+      if (c.tool || c.reply || c.judge) return (await grade([c], t, { ws: os.devNull, base: "" }))[0]!
+      return { expect: c.expect, contract: c.contract ?? false, pass: null, detail: "needs a new run" }
     }),
   )
-  for (const w of workers) if (w.status === "rejected") throw w.reason
+}
+
+async function regrade(args: string[]): Promise<number> {
+  knownFlags(args, ["--stage", "--judge", "--min-rate"])
+  if (!args.includes("--stage")) throw new Error("regrade needs --stage <id>[,<id>]")
+  const judge = args.includes("--judge")
+  const minRate = repeatFlags(args).minRate
+  let failed = 0
+  for (const stage of (await selected(args)) ?? []) {
+    const batch = lastBatch(resultsDir, stage.id)
+    if (!batch.length) {
+      failed++
+      console.log(`– ${stage.id}: no saved runs`)
+      continue
+    }
+    const runs: Run[] = []
+    const open = new Set<string>()
+    for (const { saved, transcript, update } of batch) {
+      let graded = await regradeRun(stage.checks, saved, transcript)
+      if (judge) {
+        const judged = await gradeJudged(
+          graded.filter((_, i) => stage.checks[i]!.judge),
+          parseTranscript(transcript),
+        )
+        const verdicts = judged.graded.values()
+        graded = graded.map((g, i) => (stage.checks[i]!.judge ? verdicts.next().value! : g))
+      }
+      for (const g of graded) if (g.pass === null) open.add(`${g.expect} — ${g.detail}`)
+      update({
+        ...saved,
+        judge: saved.judge || judge,
+        grades: graded.map((g, i) => ({ check: stage.checks[i]!, pass: g.pass, detail: g.detail })),
+      })
+      const other = saved.other.map((o) => ({ ...o, contract: false, pass: false }))
+      runs.push({
+        failures: [...graded.filter((g) => g.pass === false), ...other],
+        leaked: saved.leaked,
+        ungraded: graded.filter((g) => g.pass === null).length,
+        report: [],
+      })
+    }
+    const { inputs, model, effort, runs: planned } = batch[0]!.saved
+    const ok = printVerdict(`${stage.id}, regraded`, runs, minRate)
+    for (const g of open) console.log(`  ? not graded: ${g}`)
+    if (inputs !== inputsOf(stage, model, effort)) console.log("  these runs are of an earlier version of the skills")
+    const clean = runs.map((r) => !r.failures.length)
+    if (ok && !open.size && settled(clean, planned, minRate))
+      recordPass(resultsDir, stage, { inputs, judge: true, runs: runs.length })
+    if (!ok || open.size) failed++
+  }
   return failed ? 1 : 0
 }
 
 async function main(argv: string[]): Promise<number> {
   const [command, ...args] = argv
   if (command === "validate") return validate()
-  if (command === "run") {
-    const restore = moveUserSkillsAside()
-    try {
-      return await runStages(args)
-    } finally {
-      restore()
-    }
-  }
-  console.error(
-    "Usage: node tools/eval-stage.ts validate | run [--tier smoke|stage] [--stage <id>[,<id>]] [--changed [<ref>]] [--model <alias>] [--effort <level>] [--runs <n>] [--min-rate <0..1>] [--judge] [--keep] [--at-once <n>]",
-  )
+  if (command === "run") return runStages(args)
+  if (command === "regrade") return regrade(args)
+  console.error("Usage: node tools/eval-stage.ts validate | run | regrade; the top of the file lists their flags")
   return 2
 }
 
