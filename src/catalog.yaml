@@ -14,7 +14,7 @@ skills:
       unclear requirements. Interviews the user and writes the spec and plan for a gate they approve. Not for small,
       well-defined changes or roadmaps.
   oktu-code:
-    budget: 890
+    budget: 880
     argument_hint: "[<slug>] | continue"
     description: >-
       Use when a plan is approved and it's time to build it, to fix a review's findings, or to continue a feature in
@@ -26,7 +26,7 @@ skills:
       Use when the user wants a plan, a branch or a diff reviewed, or once a feature's code is written. Fresh-context
       reviewers find what to fix.
   oktu-ship:
-    budget: 780
+    budget: 800
     argument_hint: "[<slug>]"
     description: >-
       Use when a reviewed feature is ready for its pull request, or the user asks to open one for a branch. Checks it,
@@ -38,7 +38,7 @@ skills:
       Use when the user wants the comments on an open pull request, or a written code review of it, addressed. Fixes
       what they approve and replies to each reviewer.
   oktu-guardrails:
-    budget: 840
+    budget: 530
     argument_hint: "[audit]"
     description: >-
       Use when the user asks about linters, static analysis, test setup or coverage, CI, code quality, AGENTS.md or
@@ -59,7 +59,7 @@ skills:
       the chat, the user picking where to go next, and a code change in one reply. Not for a quick question with a short
       answer.
   oktu-demo:
-    budget: 550
+    budget: 560
     argument_hint: "[<feature, branch or PR>] | <what to show>"
     description: >-
       Use when the user wants a video of finished work: a demo or screen recording of a feature, page, API or command

@@ -13,7 +13,8 @@ look back.
 ## Steps
 
 1. **Check.** Run the checklist in [references/checklist.md](references/checklist.md) against the task file and git.
-   Nothing ships past a failed item.
+   Nothing ships past a failed item. With `- demo yes`, then record the demo as [references/demo.md](references/demo.md)
+   says.
 2. **Before and after**, once any demo is recorded. The change shows in a UI, without a `- captures none` → take
    screenshots of the base and this branch, as [references/screenshots.md](references/screenshots.md) says.
 3. **Look back.** Run oktu-guardrails' session review (its `SKILL.md` sits next to this skill's) before the task file is
@@ -48,8 +49,8 @@ at Check.
 ## Report
 
 Show the full report in auto too. Your own sections: **The change, explained**, as oktu-explain's `references/change.md`
-says (its folder sits next to this skill's; not installed → leave it out, unmentioned); **Decisions taken**: every
-`- decision` line since the gate, quoting any text a user will read, each with what to say to change it; the PR body's
-How to try it; the PR link (or the local branch), the path of the video and of screenshots no PR holds, the tickets
-filed and any draft left to paste; and the guardrails proposed, which a "yes" applies. Next is **oktu-guardrails** when
-a row is marked `picked`, else **stop**.
+says (its folder sits next to this skill's; not installed → leave it out, unmentioned), always with why it was built
+this way; **Decisions taken**: every `- decision` line since the gate, quoting any text a user will read, each with what
+to say to change it; the PR body's How to try it; the PR link (or the local branch), the path of the video and of
+screenshots no PR holds, the tickets filed and any draft left to paste; and the guardrails proposed, which a "yes"
+applies. Next is **oktu-guardrails** when a row is marked `picked`, else **stop**.

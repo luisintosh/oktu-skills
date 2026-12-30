@@ -235,12 +235,8 @@ if (catalog) {
       "**Decided for you**",
     ],
     "oktu-explain/references/change.md": ["no question at the end", "Group the diff by purpose", "change no file"],
-    "oktu-ship/references/checklist.md": [
-      "The tree is clean",
-      "The review is current and settled",
-      "QA is settled",
-      "record it before the look back",
-    ],
+    "oktu-ship/references/checklist.md": ["The tree is clean", "The review is current and settled", "QA is settled"],
+    "oktu-ship/references/demo.md": ["record it before the look back"],
     "oktu-ship/references/screenshots.md": [
       "git merge-base <base> HEAD",
       "no real data",

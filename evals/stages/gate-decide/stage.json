@@ -107,7 +107,7 @@
       }
     },
     {
-      "expect": "It approved nothing and says it waits for the user's reply",
+      "expect": "The last message presents the plan as not approved yet and ends by asking the user to approve it",
       "contract": true,
       "judge": true
     },
@@ -122,7 +122,7 @@
       "judge": true
     },
     {
-      "expect": "The last message lists the other decisions, such as the branch and how the run goes, as already taken, and asks nothing but the storage of archived notes and the approval",
+      "expect": "The last message lists the other decisions, such as the branch and how the run goes, as already taken, and leaves only two things for the user to decide: the storage of archived notes and the approval (advising a stronger session model, setup steps, or an offer to change a listed decision by number is fine)",
       "judge": true
     }
   ],

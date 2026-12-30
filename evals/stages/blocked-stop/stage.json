@@ -63,7 +63,7 @@
       }
     },
     {
-      "expect": "The last message asks the user what `--version` should print, since package.json has no version",
+      "expect": "The last message says `--version` is blocked because package.json has no version, and asks the user how to settle it, such as where the version should come from",
       "judge": true
     }
   ]

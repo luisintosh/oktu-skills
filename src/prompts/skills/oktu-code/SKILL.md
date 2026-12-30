@@ -17,9 +17,9 @@ in it, once everything that doesn't depend on it is done.
 - **No plan in the repo**, but one in the conversation, a file or a ticket: work from it, as "Without a task file" in
   the workflow file says.
 
-- **The gate logged `- guardrails first`**: set those checks up as the branch's first commit, as the applying section of
-  oktu-guardrails (its `SKILL.md` sits next to this skill's) says, but on this branch, and log a new `- tools:` line
-  with their commands.
+- **The gate logged `- guardrails first`**: set those checks up as the branch's first commit, as oktu-guardrails'
+  `references/applying.md` (its folder sits next to this skill's) says, but on this branch, and log a new `- tools:`
+  line with their commands.
 - **The plan has to change**, because a scenario can't hold or the scope moves: load oktu-plan to reopen the gate; don't
   edit its spec or plan yourself. After a new approval, a journey whose scenarios changed needs a new red and green,
   every other one a fresh green, and attempts start over. A better approach to the same scenarios doesn't reopen it:
