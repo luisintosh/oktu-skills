@@ -27,7 +27,7 @@ once; tests use Vitest.
 src/
   catalog.yaml          the skills, budgets, descriptions              ← source of truth
   prompts/skills/       the skills and their references                ← source of truth
-  prompts/fragments/    shared includes (orient, report, feature folder, subagents…)
+  prompts/fragments/    shared includes (orient, report, task file, subagents…)
 tools/                  transpile, hygiene check, release, evals
 evals/                  prompt quiz, stage evals, sample wireframes for the template tests
 test/                   e2e-install.sh, fixture repo
@@ -88,12 +88,12 @@ Two tiers, cheapest first:
   files didn't settle a scenario) and the tokens spent, and appends a line to `evals/results/quiz.jsonl`. Write `expect`
   as "Pass if …; fail if …". A question tests one decision: put the rest in another question, since a short answer that
   skips a sub-point fails.
-- `evals/stages/` holds stage evals: one step of a skill, started from a prepared repo and feature folder, capped in
-  turns and graded by scripts. They see what the quiz can't: the tools the agent really calls and what reaches git. Each
-  runs on the same default (`--model` to change it) with project settings only and no MCP server, so your CLAUDE.md,
-  hooks, skills and plugins stay out; a run whose init event shows otherwise fails. `pnpm run eval:validate` (also in
-  CI) checks each stage's starting point holds (it needs a prior `pnpm run build`). A stage runs `--runs` times and
-  passes when `--min-rate` of them are clean and no contract check failed in any. See
+- `evals/stages/` holds stage evals: one step of a skill, started from a prepared repo and task file, capped in turns
+  and graded by scripts. They see what the quiz can't: the tools the agent really calls and what reaches git. Each runs
+  on the same default (`--model` to change it) with project settings only and no MCP server, so your CLAUDE.md, hooks,
+  skills and plugins stay out; a run whose init event shows otherwise fails. `pnpm run eval:validate` (also in CI)
+  checks each stage's starting point holds (it needs a prior `pnpm run build`). A stage runs `--runs` times and passes
+  when `--min-rate` of them are clean and no contract check failed in any. See
   [evals/stages/README.md](evals/stages/README.md).
 
 ## Tooling (TypeScript on Node)

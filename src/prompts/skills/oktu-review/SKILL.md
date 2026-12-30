@@ -9,12 +9,12 @@ reviewers: do the mode and lens it names, start no subagents, and reply with the
 
 ## Modes
 
-- **Plan mode**, before any code: `plan.md` against `progress.md`'s request, or any plan the user hands you (another
-  tool's plan, one in the conversation). Read [references/plan.md](references/plan.md).
+- **Plan mode**, before any code: the task file's spec and plan against its request, or any plan the user hands you
+  (another tool's plan, one in the conversation). Read [references/plan.md](references/plan.md).
 - **Code mode**: what the branch changed, `git diff <base>...HEAD` (three dots, so commits the base gained since stay
   out), or the diff your brief names, against the plan and its scenarios, except those under `### Blocked`. Read the
   lens file your brief names and stay inside it; other reviewers cover the rest. With `lens: single`, read every lens
-  the brief lists. Whatever your lens, check the `- decision` lines in `progress.md` against the spec: one that
+  the brief lists. Whatever your lens, check the `- decision` lines in the task file against the spec: one that
   contradicts it is a finding; the rest are settled. A large diff: review the riskiest files first and name in `notes`
   what you didn't reach.
 - **Re-review**: a fix round's diff and the rows your brief gives you. Read
@@ -27,8 +27,9 @@ Lens files: [evidence](references/lens-evidence.md), [outside](references/lens-o
 ## Findings
 
 Report an issue only when you're confident it's real and will be hit in practice. Drop nitpicks and anything the repo's
-own linter or type check already catches. Each finding names `file:line` (`plan.md:<line>` in plan mode) and a concrete
-fix; one that says the code gives a wrong result also names the input that makes it, and without one it's `minor`.
+own linter or type check already catches. Each finding names `file:line` (the task file's line in plan mode) and a
+concrete fix; one that says the code gives a wrong result also names the input that makes it, and without one it's
+`minor`.
 
 - `blocker`: a scenario is violated, or the change risks data loss, a security hole or a broken build.
 - `major`: wrong under a realistic input, a changed code path no test asserts, or what your lens calls major.

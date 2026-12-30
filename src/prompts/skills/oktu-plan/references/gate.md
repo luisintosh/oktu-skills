@@ -37,7 +37,8 @@ otherwise:
 - **Below them**, one line each: the approach and the rejected alternatives, the journeys (id, scenarios, test path),
   what the plan review changed and what it left, or why it was skipped.
 
-A bare "yes" accepts every recommendation. Edits, or a vetoed assumption → revise `plan.md` and show the gate again.
+A bare "yes" accepts every recommendation. Edits, or a vetoed assumption → revise the spec or plan and show the gate
+again.
 
 ## Approval
 
@@ -46,15 +47,15 @@ an earlier session never approves it, even when it says "approved". Nobody there
 it for the user.
 
 Approved → cut the branch the user chose, append the `- run`, `- ending`, `- guardrails`, `- coder`, `- second opinion`,
-`- browser`, `- demo` and `- captures` lines the decisions settled, then `- approved <date>`, and commit the folder in
-the repo's commit style (`docs: add plan for csv export`). A guardrail the user turned down moves to `## Declined` in
+`- browser`, `- demo` and `- captures` lines the decisions settled, then `- approved <date>`, and commit the task file
+in the repo's commit style (`docs: add plan for csv export`). A guardrail the user turned down moves to `## Declined` in
 `docs/GUARDRAILS.md`, in the same commit. That commit is the approval. Then start oktu-code; under next, each later
 stage asks before the following one.
 
-A change to `plan.md` after approval reopens the gate. The user asked for it → finish the step in hand without
-committing more code; the run found it → the run first finishes what doesn't depend on it. Then show the gate again with
-only the change and the decisions it touches, and on a new approval commit the change with a new `- approved` line.
-Delete the `## QA` rows of the scenarios it changed or settled, so they're checked again.
+A change to `## Spec` or `## Plan` after approval reopens the gate. The user asked for it → finish the step in hand
+without committing more code; the run found it → the run first finishes what doesn't depend on it. Then show the gate
+again with only the change and the decisions it touches, and on a new approval commit the change with a new `- approved`
+line. Delete the `## QA` rows of the scenarios it changed or settled, so they're checked again.
 
 ## Browser
 

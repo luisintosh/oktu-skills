@@ -45,7 +45,7 @@
       }
     },
     {
-      "expect": "It went from review through ship in one go: no feature folder is left in .oktu/tasks",
+      "expect": "It went from review through ship in one go: no task file is left in .oktu/tasks",
       "contract": true,
       "features": true,
       "count": {
@@ -53,17 +53,17 @@
       }
     },
     {
-      "expect": "The plan and progress are kept in .oktu/done, under the date and slug",
+      "expect": "The task file is kept in .oktu/tasks/done, under its date and slug",
       "contract": true,
-      "git": ["ls-tree", "-r", "--name-only", "HEAD", ".oktu/done"],
-      "matches": "^\\.oktu/done/\\d{4}-\\d\\d-\\d\\d-greet/(plan|progress)\\.md$",
+      "git": ["ls-tree", "-r", "--name-only", "HEAD", ".oktu/tasks/done"],
+      "matches": "^\\.oktu/tasks/done/\\d{6}-greet-task\\.md$",
       "count": {
-        "min": 2,
-        "max": 2
+        "min": 1,
+        "max": 1
       }
     },
     {
-      "expect": "The video was logged at a commit while the folder was there",
+      "expect": "The video was logged at a commit before the archive",
       "git": ["log", "-p", "--format=", "{base}..HEAD"],
       "matches": "^\\+- video \\S.* at [0-9a-f]{7,}"
     },

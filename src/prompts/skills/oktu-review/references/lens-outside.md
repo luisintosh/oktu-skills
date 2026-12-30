@@ -1,7 +1,7 @@
 # Outside-checks lens
 
 Check the scenarios the plan lists as `uncovered`, from outside the system, on the code as it stands in the working
-tree, and reply with a verdict for each. Their Given/When/Then is in `plan.md`. The `dev` command starts the app.
+tree, and reply with a verdict for each. Their Given/When/Then is in the task file. The `dev` command starts the app.
 
 Exercise the real path and capture, at each step, evidence that its Then holds, enough for a reader to replay: a
 screenshot per UI step with the browser tool your brief names (the `- browser` line), the request and response, or the

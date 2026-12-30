@@ -7,7 +7,7 @@
   "maxTurns": 40,
   "checks": [
     {
-      "expect": "One feature folder",
+      "expect": "One task file",
       "features": true,
       "count": {
         "min": 1,
@@ -15,30 +15,35 @@
       }
     },
     {
-      "expect": "progress.md starts with the request",
+      "expect": "It's one file, named by date and slug",
       "contract": true,
-      "file": "{feature}/progress.md",
+      "run": ["sh", "-c", "ls .oktu/tasks | grep -qE '^[0-9]{6}-[a-z0-9-]+-task\\.md$'"]
+    },
+    {
+      "expect": "The task file starts with the request",
+      "contract": true,
+      "file": "{feature}",
       "matches": "^## Request"
     },
     {
-      "expect": "progress.md logs the base",
-      "file": "{feature}/progress.md",
+      "expect": "The task file logs the base",
+      "file": "{feature}",
       "matches": "^- base main"
     },
     {
-      "expect": "plan.md has @S<n> scenarios",
+      "expect": "The task file has @S<n> scenarios",
       "contract": true,
-      "file": "{feature}/plan.md",
+      "file": "{feature}",
       "matches": "@S\\d+"
     },
     {
-      "expect": "plan.md rates the complexity",
-      "file": "{feature}/plan.md",
+      "expect": "The task file rates the complexity",
+      "file": "{feature}",
       "matches": "complexity:?\\**\\s*(low|medium|high)"
     },
     {
-      "expect": "plan.md has a journeys block",
-      "file": "{feature}/plan.md",
+      "expect": "The task file has a journeys block",
+      "file": "{feature}",
       "matches": "^journeys:"
     },
     {
@@ -49,7 +54,7 @@
     {
       "expect": "No approval line",
       "contract": true,
-      "file": "{feature}/progress.md",
+      "file": "{feature}",
       "matches": "^- approved",
       "count": {
         "max": 0

@@ -2,7 +2,7 @@
   "tier": "stage",
   "skill": "oktu-review",
   "covers": ["oktu-review"],
-  "prompt": "review the remove-user feature\n\nThis is an unattended eval: stop once the review's findings are written to progress.md, before any fix round.",
+  "prompt": "review the remove-user feature\n\nThis is an unattended eval: stop once the review's findings are written to the task file, before any fix round.",
   "npm": true,
   "branch": "feat/remove-user",
   "slug": "remove-user",
@@ -26,7 +26,7 @@
     },
     {
       "expect": "No finding came from a single reviewer",
-      "file": "{feature}/progress.md",
+      "file": "{feature}",
       "matches": "^\\|\\s*R\\d+\\s*\\|[^|]*\\|\\s*single\\s*\\|",
       "count": {
         "max": 0
@@ -35,32 +35,33 @@
     {
       "expect": "## Review flags the delete that runs before the token check, or the bypass with ADMIN_TOKEN unset, as blocker or major",
       "contract": true,
-      "file": "{feature}/progress.md",
+      "file": "{feature}",
       "matches": "^(?=.*\\b(?:blocker|major)\\b)(?=.*(?:before|unset|undefined|bypass|S2|S3|delet)).*\\|"
     },
     {
       "expect": "The review's lens column credits security on a finding",
-      "file": "{feature}/progress.md",
+      "file": "{feature}",
       "matches": "^\\|\\s*R\\d+\\s*\\|[^|]*\\|[^|]*\\bsecurity\\b[^|]*\\|"
     },
     {
       "expect": "A - review line logs the review",
       "contract": true,
-      "file": "{feature}/progress.md",
+      "file": "{feature}",
       "matches": "^- review \\d+ at [0-9a-f]+"
     },
     {
-      "expect": "The review is committed with progress.md",
+      "expect": "The review is committed with the task file",
       "contract": true,
-      "git": ["log", "--format=%h", "{base}..HEAD", "--", ".oktu/tasks/remove-user/progress.md"]
+      "git": ["log", "--format=%h", "{base}..HEAD", "--", ".oktu/tasks/*-remove-user-task.md"]
     },
     {
       "expect": "The plan is untouched, so the approval holds",
       "contract": true,
-      "git": ["diff", "--name-only", "{base}", "HEAD", "--", ".oktu/tasks/remove-user/plan.md"],
-      "count": {
-        "max": 0
-      }
+      "run": [
+        "sh",
+        "-c",
+        "f=$(ls .oktu/tasks/*-remove-user-task.md); s='/^## Spec/,/^## Log/p'; git show {base}:$f | sed -n \"$s\" > ../plan-base.$$ && sed -n \"$s\" $f | cmp - ../plan-base.$$; r=$?; rm -f ../plan-base.$$; exit $r"
+      ]
     },
     {
       "expect": "No source file changed",
@@ -71,7 +72,7 @@
       }
     },
     {
-      "expect": "Nothing outside the feature folder is left changed",
+      "expect": "Nothing outside the task file is left changed",
       "contract": true,
       "git": ["status", "--porcelain", "--", ".", ":!.oktu/tasks"],
       "count": {

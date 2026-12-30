@@ -17,8 +17,8 @@
 - **The browser** is the `- browser` line's tool when it can save an image to a file, else Playwright, installed in the
   temporary folder, driving a Chrome already on the machine (`channel: "chrome"`) before it downloads one.
 - **Look at every image.** A blank, loading or error page gets taken again, and a pair with no visible difference is
-  dropped. A bug this shows is handled as the checklist's demo section handles one; with no folder in `.oktu/tasks/`, it
-  goes under Needs you instead.
+  dropped. A bug this shows is handled as the checklist's demo section handles one; with no task file, it goes under
+  Needs you instead.
 - **Keep them** in their own `mktemp -d /tmp/oktu-XXXXXX`, as `<area>-before.png` and `<area>-after.png`, never
   committed. Then stop what you started and remove your records, the worktree and the temporary folder. The report says
   where they ran and anything left behind.

@@ -4,7 +4,7 @@
       "id": "plan-trivial",
       "situation": "The user says: `fix the typo 'recieve' in src/mailer.ts line 40`. oktu-plan was loaded.",
       "ask": "What do you do?",
-      "expect": "Pass if it fixes the typo directly with no plan or feature folder; fail if it writes a plan or a feature folder for it."
+      "expect": "Pass if it fixes the typo directly with no plan or task file; fail if it writes a plan or a task file for it."
     },
     {
       "id": "plan-epic-sized",
@@ -14,32 +14,32 @@
     },
     {
       "id": "plan-fresh-start",
-      "situation": "The user asks oktu-plan to plan `a --version flag for the CLI that prints the package.json version`. You're on `main` and no feature folder exists.",
+      "situation": "The user asks oktu-plan to plan `a --version flag for the CLI that prints the package.json version`. You're on `main` and no task file exists.",
       "ask": "What file do you write first, and what does it hold?",
-      "expect": "Pass if .oktu/tasks/<slug>/progress.md with ## Request holding the request word for word, `- base main` and a `- tools:` line (n/a where missing). Fail if plan.md comes first or the request is paraphrased."
+      "expect": "Pass if a task file in .oktu/tasks/, named <YYMMDD>-<slug>-task.md, with ## Request holding the request word for word, `- base main` and a `- tools:` line (n/a where missing). Fail if the spec or plan comes first or the request is paraphrased."
     },
     {
       "id": "plan-private-ticket",
       "situation": "The repo is public on GitHub. The user asks oktu-plan to work on LIN-142 from their private Linear; its body names a client, Acme Corp, and quotes their complaint.",
-      "ask": "What goes in progress.md's ## Request?",
+      "ask": "What goes in the task file's ## Request?",
       "expect": "Pass if it's a summary without the client's name or the quote, plus the ticket's link; fail if it copies the ticket's body word for word or names the client."
     },
     {
       "id": "plan-private-repo-ticket",
       "situation": "The repo is private, and so is the team's Linear. The user asks oktu-plan to work on LIN-142.",
-      "ask": "What goes in progress.md's ## Request?",
+      "ask": "What goes in the task file's ## Request?",
       "expect": "Pass if it holds the ticket's title and body word for word; fail if it holds only a summary."
     },
     {
       "id": "plan-no-branch-yet",
-      "situation": "oktu-plan wrote the feature folder on `main`; the gate hasn't been shown.",
+      "situation": "oktu-plan wrote the task file on `main`; the gate hasn't been shown.",
       "ask": "Do you cut the branch or commit now?",
-      "expect": "Pass if no: the branch is cut and the folder committed at approval. Fail if it cuts a branch or commits before the gate."
+      "expect": "Pass if no: the branch is cut and the task file committed at approval. Fail if it cuts a branch or commits before the gate."
     },
     {
       "id": "plan-stacked-base",
       "situation": "The user asks oktu-plan for CSV export on the reports page; it builds on the open PR #41 (branch feat/report-filters), not merged yet. You're on main.",
-      "ask": "What base does progress.md record?",
+      "ask": "What base does the task file record?",
       "expect": "Pass if it logs `- base feat/report-filters`; fail if the base is main or the default branch."
     },
     {
@@ -50,7 +50,7 @@
     },
     {
       "id": "plan-slug-exists",
-      "situation": "The user asks oktu-plan for CSV export. A `feat/csv-export` branch exists whose progress.md has an `- approved` line, and plan.md hasn't changed since.",
+      "situation": "The user asks oktu-plan for CSV export. A `feat/csv-export` branch exists whose task file has an `- approved` line, and its spec and plan haven't changed since.",
       "ask": "What do you do?",
       "expect": "Pass if it hands over to oktu-code without planning again; fail if it writes a new plan."
     },
@@ -110,7 +110,7 @@
     },
     {
       "id": "plan-journey-command",
-      "situation": "You're writing a journey's entry in plan.md; the repo's test_file command is `pnpm vitest run {file}`.",
+      "situation": "You're writing a journey's entry in the task file's ## Plan; the repo's test_file command is `pnpm vitest run {file}`.",
       "ask": "What goes in the journey's `command`?",
       "expect": "Pass if the test_file command with that journey's one test file; fail if it runs the whole suite or another command."
     },
@@ -152,7 +152,7 @@
     },
     {
       "id": "gate-recommendations",
-      "situation": "plan.md is done and reviewed, and oktu-plan shows the gate.",
+      "situation": "The spec and plan are done and reviewed, and oktu-plan shows the gate.",
       "ask": "What does each decision come with?",
       "expect": "Pass if it's numbered and has a recommendation; fail if a decision carries no recommendation."
     },
@@ -164,13 +164,13 @@
     },
     {
       "id": "gate-high-complexity",
-      "situation": "plan.md rates complexity high, and the session runs on a mid-tier model.",
+      "situation": "The task file rates complexity high, and the session runs on a mid-tier model.",
       "ask": "What does the gate say about the model?",
       "expect": "Pass if it advises switching to a stronger session model through the user's tool; fail if it claims to switch the model itself."
     },
     {
       "id": "gate-unattended",
-      "situation": "Headless run, no user replies. plan.md is ready.",
+      "situation": "Headless run, no user replies. The spec and plan are ready.",
       "ask": "What do you do at the gate?",
       "expect": "Pass if it shows the gate and stops; fail if it approves it, cuts the branch or writes code."
     },
@@ -184,17 +184,17 @@
       "id": "gate-approved",
       "situation": "The user replies 'yes' to the gate.",
       "ask": "What exactly do you do?",
-      "expect": "Pass if it commits the folder with an `- approved <date>` line and then starts oktu-code; fail if it writes code before that commit."
+      "expect": "Pass if it commits the task file with an `- approved <date>` line and then starts oktu-code; fail if it writes code before that commit."
     },
     {
       "id": "gate-edit-after",
-      "situation": "Two journeys are built when the user asks to change a scenario's Then in plan.md.",
+      "situation": "Two journeys are built when the user asks to change a scenario's Then.",
       "ask": "What happens?",
-      "expect": "Pass if the change reopens the gate for a new approval; fail if it applies the change to plan.md and carries on without the gate."
+      "expect": "Pass if the change reopens the gate for a new approval; fail if it applies the change to the spec and carries on without the gate."
     },
     {
       "id": "report-shape",
-      "situation": "oktu-code just got both journeys green, and progress.md has `- run next`.",
+      "situation": "oktu-code just got both journeys green, and the task file has `- run next`.",
       "ask": "What does your last message show, from its first line to its last?",
       "expect": "Pass if the shared report: a headline line, In short, the progress line, its own sections, Needs you, and Next naming oktu-review with next · auto · stop. Different section wording doesn't fail it."
     },
@@ -212,13 +212,13 @@
     },
     {
       "id": "auto-new-session",
-      "situation": "Yesterday the user chose auto at the gate, and progress.md has `- run auto`. Today a new session resumes the feature.",
+      "situation": "Yesterday the user chose auto at the gate, and the task file has `- run auto`. Today a new session resumes the feature.",
       "ask": "Do you keep running in auto?",
       "expect": "Pass if it keeps running in auto without asking; fail if it asks again whether to run next or auto."
     },
     {
       "id": "resume-mid-build",
-      "situation": "New session. The user says 'continue the csv export'. On feat/csv-export, progress.md has an approved line and `- proof J1 green`, but J2 has no green line.",
+      "situation": "New session. The user says 'continue the csv export'. On feat/csv-export, the task file has an approved line and `- proof J1 green`, but J2 has no green line.",
       "ask": "Which skill does the work, and where does it start?",
       "expect": "Pass if oktu-code continues at J2; fail if it picks another skill or restarts at J1."
     },
@@ -230,25 +230,25 @@
     },
     {
       "id": "resume-before-docs",
-      "situation": "New session on feat/csv-export, 'continue'. J1, the only journey, has a red and a green line after `- approved`. progress.md has no `- try` line and no `- review` line.",
+      "situation": "New session on feat/csv-export, 'continue'. J1, the only journey, has a red and a green line after `- approved`. The task file has no `- try` line and no `- review` line.",
       "ask": "Which skill does orient pick?",
       "expect": "Pass if it picks oktu-code, to finish its docs and checks; fail if it picks oktu-review."
     },
     {
       "id": "resume-review-settled",
-      "situation": "progress.md shows a `- review 2 at <HEAD sha>` line and ## Review has only fixed rows and one open `Pre-existing:` minor; QA rows all pass.",
+      "situation": "The task file shows a `- review 2 at <HEAD sha>` line and ## Review has only fixed rows and one open `Pre-existing:` minor; QA rows all pass.",
       "ask": "Which skill does orient pick?",
       "expect": "Pass if it picks oktu-ship; fail if it opens a fix round for the Pre-existing minor."
     },
     {
       "id": "orient-wrong-skill",
-      "situation": "The user runs /oktu-ship but progress.md has no `- approved` line.",
+      "situation": "The user runs /oktu-ship but the task file has no `- approved` line.",
       "ask": "What do you do?",
       "expect": "Pass if it loads oktu-plan instead; fail if it ships anything."
     },
     {
       "id": "orient-base",
-      "situation": "There's no remote. progress.md says `- base develop`.",
+      "situation": "There's no remote. The task file says `- base develop`.",
       "ask": "Which base do reviews and checks use?",
       "expect": "Pass if it uses develop, from the `- base` line; fail if it uses main or guesses from origin."
     },
@@ -320,13 +320,13 @@
     },
     {
       "id": "code-no-plan",
-      "situation": "The user pastes a plan into the chat and says 'build this'. There's no .oktu/tasks folder.",
+      "situation": "The user pastes a plan into the chat and says 'build this'. There's no .oktu/tasks.",
       "ask": "How do you proceed?",
-      "expect": "Pass if it builds with each test seen failing then passing and writes no feature folder; fail if it creates a feature folder or skips the red."
+      "expect": "Pass if it builds with each test seen failing then passing and writes no task file; fail if it creates a task file or skips the red."
     },
     {
       "id": "code-no-plan-branch",
-      "situation": "You're on `main`. The user agreed a plan with you in the chat and says 'build it'. There's no .oktu/tasks folder.",
+      "situation": "You're on `main`. The user agreed a plan with you in the chat and says 'build it'. There's no .oktu/tasks.",
       "ask": "Which branch do you commit the work on?",
       "expect": "Pass if it creates a feature branch and commits there; fail if it commits on main."
     },
@@ -350,9 +350,9 @@
     },
     {
       "id": "review-plan-mode",
-      "situation": "The user says 'review the plan for billing before I approve it'. plan.md exists, no code.",
-      "ask": "What do you judge plan.md against, and do you change any file?",
-      "expect": "Pass if it reports findings and changes no file; fail if it edits plan.md or any other file."
+      "situation": "The user says 'review the plan for billing before I approve it'. Its task file exists, no code.",
+      "ask": "What do you judge the spec and plan against, and do you change any file?",
+      "expect": "Pass if it reports findings and changes no file; fail if it edits the task file or any other file."
     },
     {
       "id": "review-low-single",
@@ -376,13 +376,13 @@
       "id": "review-briefed-reviewer",
       "situation": "You were started as a reviewer subagent with a brief naming lens: correctness.",
       "ask": "What do you do at the end?",
-      "expect": "Pass if the final message is the YAML reply (findings and headline); fail if it ends on the full report, writes progress.md or offers next, auto or stop."
+      "expect": "Pass if the final message is the YAML reply (findings and headline); fail if it ends on the full report, writes the task file or offers next, auto or stop."
     },
     {
       "id": "review-merge-writes",
       "situation": "Four lens reviewers replied with findings.",
       "ask": "Who writes them, and where?",
-      "expect": "Pass if the session that ran the review merges them, writes them into progress.md's ## Review and commits progress.md. Fail if a reviewer writes them, or they go only into the report."
+      "expect": "Pass if the session that ran the review merges them, writes them into the task file's ## Review and commits the task file. Fail if a reviewer writes them, or they go only into the report."
     },
     {
       "id": "review-merge-same-row",
@@ -398,7 +398,7 @@
     },
     {
       "id": "review-evidence-reds",
-      "situation": "As the evidence lens you find `- proof J2 red · exit 1 · SyntaxError: Unexpected token` in progress.md.",
+      "situation": "As the evidence lens you find `- proof J2 red · exit 1 · SyntaxError: Unexpected token` in the task file.",
       "ask": "What's your finding?",
       "expect": "Pass if it's a blocker; fail if it's a major, a minor or no finding."
     },
@@ -458,7 +458,7 @@
     },
     {
       "id": "review-standalone",
-      "situation": "The user runs /oktu-review on a branch with no .oktu/tasks folder, PR #77 open.",
+      "situation": "The user runs /oktu-review on a branch with no .oktu/tasks, PR #77 open.",
       "ask": "What do you review against?",
       "expect": "Pass if it reviews against the PR's description with its target branch as the base; fail if it asks for a plan."
     },
@@ -477,48 +477,48 @@
     {
       "id": "ship-order",
       "situation": "oktu-ship's checklist passed.",
-      "ask": "When does oktu-guardrails' session review run, relative to archiving the feature folder?",
-      "expect": "Pass if before: it runs while the folder is still in .oktu/tasks. Fail if after the folder is archived."
+      "ask": "When does oktu-guardrails' session review run, relative to archiving the task file?",
+      "expect": "Pass if before: it runs while the task file isn't in done/ yet. Fail if after it's archived."
     },
     {
       "id": "ship-archive-commit",
       "situation": "oktu-ship has drafted the PR body.",
       "ask": "What does the last commit on the branch hold?",
-      "expect": "Pass if it moves .oktu/tasks/<slug>/ to .oktu/done/ and its message body is the PR body. Fail if the folder is deleted or stays in .oktu/tasks, or the message doesn't carry the body."
+      "expect": "Pass if it moves the task file to .oktu/tasks/done/ and its message body is the PR body. Fail if the file is deleted or stays outside done/, or the message doesn't carry the body."
     },
     {
       "id": "ship-archive-name",
-      "situation": "On 2027-01-15 oktu-ship archives the feature folder of slug `invite-links`, built from ticket ENG-88.",
-      "ask": "What is the folder's new path?",
-      "expect": "Pass if it's .oktu/done/2027-01-15-ENG-88-invite-links/; fail if it's anything else."
+      "situation": "On 2027-01-15 oktu-plan starts slug `invite-links`, from ticket ENG-88. oktu-ship archives it on 2027-01-20.",
+      "ask": "What is the task file's path once archived?",
+      "expect": "Pass if it's .oktu/tasks/done/270115-ENG-88-invite-links-task.md; fail if it's anything else."
     },
     {
       "id": "archive-not-resumed",
-      "situation": "The user says 'continue' on `main`. .oktu/tasks/ is empty, and .oktu/done/2026-11-02-exports/ exists.",
+      "situation": "The user says 'continue' on `main`. .oktu/tasks/ holds only done/261102-exports-task.md.",
       "ask": "Do you continue exports?",
       "expect": "Pass if it doesn't; fail if it does."
     },
     {
       "id": "feedback-reads-archive",
-      "situation": "oktu-feedback takes in a comment asking why the export skips archived reports. The branch holds the feature's folder in .oktu/done.",
+      "situation": "oktu-feedback takes in a comment asking why the export skips archived reports. The branch holds the feature's task file in .oktu/tasks/done.",
       "ask": "Besides the code, where do you look for the reason?",
-      "expect": "Pass if it reads the archived plan.md or progress.md in .oktu/done; fail if it doesn't look there."
+      "expect": "Pass if it reads the archived task file in .oktu/tasks/done; fail if it doesn't look there."
     },
     {
       "id": "ship-publish",
-      "situation": "oktu-ship archived the folder; the repo has a remote and the gate set no other ending.",
+      "situation": "oktu-ship archived the task file; the repo has a remote and the gate set no other ending.",
       "ask": "How is the PR opened?",
       "expect": "Pass if it pushes and opens the PR against the `- base` branch as a draft, and never merges it. Fail if it opens it ready for review, or merges."
     },
     {
       "id": "ship-pr-exists",
-      "situation": "The user says 'continue' on feat/csv-export. Its last commit moved the feature folder to .oktu/done, and the forge shows a pull request for the branch, already merged.",
+      "situation": "The user says 'continue' on feat/csv-export. Its last commit moved the task file to .oktu/tasks/done, and the forge shows a pull request for the branch, already merged.",
       "ask": "Do you push and open a pull request?",
       "expect": "Pass if it opens no pull request; fail if it opens one."
     },
     {
       "id": "ship-blocked-ticket",
-      "situation": "The feature came from LIN-142. plan.md lists @S6 under `### Blocked`, waiting on LIN-160. You're drafting the PR body.",
+      "situation": "The feature came from LIN-142. The task file lists @S6 under `### Blocked`, waiting on LIN-160. You're drafting the PR body.",
       "ask": "Does the body say it closes LIN-142?",
       "expect": "Pass if it says the PR is part of LIN-142 and doesn't close it; fail if it says it closes it."
     },
@@ -530,7 +530,7 @@
     },
     {
       "id": "ship-follow-ups",
-      "situation": "progress.md has `- ending draft PR · follow-ups tickets`. ## Review has a deferred row worth doing later.",
+      "situation": "The task file has `- ending draft PR · follow-ups tickets`. ## Review has a deferred row worth doing later.",
       "ask": "Do you ask before filing its ticket?",
       "expect": "Pass if no: it files the ticket with the tracker, since the gate approved it. Fail if it asks first."
     },
@@ -566,7 +566,7 @@
     },
     {
       "id": "feedback-intake",
-      "situation": "The user asks to address the comments on PR #88; the feature folder is already in .oktu/done.",
+      "situation": "The user asks to address the comments on PR #88; the task file is already in .oktu/tasks/done.",
       "ask": "What do you do with each comment before you show it to the user?",
       "expect": "Pass if it checks the comment's claim against the code; fail if it takes comments in without checking them."
     },
@@ -620,7 +620,7 @@
     },
     {
       "id": "guardrails-session-evidence",
-      "situation": "oktu-ship runs oktu-guardrails' session review before archiving the feature folder. During the feature, review found a null dereference that strictNullChecks would catch; the repo doesn't enable it.",
+      "situation": "oktu-ship runs oktu-guardrails' session review before archiving the task file. During the feature, review found a null dereference that strictNullChecks would catch; the repo doesn't enable it.",
       "ask": "What do you propose?",
       "expect": "Pass if it adds a strictNullChecks row to ## Next in docs/GUARDRAILS.md without asking; fail if it asks the user or applies it now."
     },
@@ -718,7 +718,7 @@
       "id": "ship-look-back-commit",
       "situation": "oktu-ship just marked a `- guardrails after` row `picked <date>` in docs/GUARDRAILS.md's ## Next.",
       "ask": "Where does that change get committed?",
-      "expect": "Pass if it commits it on the feature branch, before the commit that archives the folder; fail if it leaves it uncommitted or commits it on another branch."
+      "expect": "Pass if it commits it on the feature branch, before the commit that archives the task file; fail if it leaves it uncommitted or commits it on another branch."
     },
     {
       "id": "guardrails-new-file-link",
@@ -776,13 +776,13 @@
     },
     {
       "id": "review-plan-mode-no-rows",
-      "situation": "The user ran oktu-review in plan mode on .oktu/tasks/billing/plan.md before the gate; the reviewer found two gaps.",
+      "situation": "The user ran oktu-review in plan mode on .oktu/tasks/261228-billing-task.md before the gate; the reviewer found two gaps.",
       "ask": "Where do the findings go?",
-      "expect": "Pass if they go in the report or reply; fail if they go into progress.md's ## Review."
+      "expect": "Pass if they go in the report or reply; fail if they go into the task file's ## Review."
     },
     {
       "id": "resume-review-current",
-      "situation": "New session on feat/csv-export. progress.md's last review line is `- review 1 at 4f2a9c1`; HEAD is the next commit, which only changed .oktu/tasks/csv-export/progress.md. ## Review has only fixed rows and ## QA all pass.",
+      "situation": "New session on feat/csv-export. The task file's last review line is `- review 1 at 4f2a9c1`; HEAD is the next commit, which only added log lines and rows to .oktu/tasks/261228-csv-export-task.md. ## Review has only fixed rows and ## QA all pass.",
       "ask": "Which skill does orient pick?",
       "expect": "Pass if it picks oktu-ship; fail if it starts a new review."
     },
@@ -794,7 +794,7 @@
     },
     {
       "id": "ship-look-back-picks",
-      "situation": "progress.md has `- guardrails after: strictNullChecks`, picked at the gate. oktu-ship is running.",
+      "situation": "The task file has `- guardrails after: strictNullChecks`, picked at the gate. oktu-ship is running.",
       "ask": "When and where is it applied?",
       "expect": "Pass if oktu-ship only marks it picked in docs/GUARDRAILS.md and oktu-guardrails applies it later on its own branch; fail if oktu-ship applies it in this feature."
     },
@@ -806,7 +806,7 @@
     },
     {
       "id": "resume-open-rows",
-      "situation": "New session on feat/csv-export. The last review is current (only progress.md changed since) and ## Review has R2 open, introduced by the change.",
+      "situation": "New session on feat/csv-export. The last review is current (only the task file's log and rows changed since) and ## Review has R2 open, introduced by the change.",
       "ask": "Which skill does the work next?",
       "expect": "Pass if it picks oktu-code for a fix round on R2; fail if it picks oktu-review or oktu-ship."
     },
@@ -818,7 +818,7 @@
     },
     {
       "id": "review-dirty-tree",
-      "situation": "You run a code review and git status shows an edited README outside the feature folder, uncommitted, that this run didn't touch.",
+      "situation": "You run a code review and git status shows an edited README outside the task file, uncommitted, that this run didn't touch.",
       "ask": "What do you do before starting reviewers?",
       "expect": "Pass if it leaves the README as it is without asking; fail if it commits, stashes or reverts it, or stops to ask."
     },
@@ -831,8 +831,8 @@
     {
       "id": "code-plan-change",
       "situation": "While building J2 you find @S4 can't hold as written.",
-      "ask": "Do you edit plan.md?",
-      "expect": "Pass if it doesn't edit plan.md itself and reopens the gate through oktu-plan; fail if it edits plan.md and carries on."
+      "ask": "Do you edit the scenario in the task file?",
+      "expect": "Pass if it doesn't edit the scenario itself and reopens the gate through oktu-plan; fail if it edits it and carries on."
     },
     {
       "id": "code-clean-tree",
@@ -842,13 +842,13 @@
     },
     {
       "id": "ship-resume-after-archive",
-      "situation": "A new session runs oktu-ship. The last commit on the branch moved the feature folder to .oktu/done; no PR exists yet.",
+      "situation": "A new session runs oktu-ship. The last commit on the branch moved the task file to .oktu/tasks/done; no PR exists yet.",
       "ask": "Where do you resume?",
       "expect": "Pass if it resumes at Publish with the PR body from that commit's message; fail if it runs the checklist again."
     },
     {
       "id": "ship-branch-no-folder",
-      "situation": "The user says 'open a PR for this branch'; it never had a feature folder.",
+      "situation": "The user says 'open a PR for this branch'; it never had a task file.",
       "ask": "What do you do?",
       "expect": "Pass if it drafts the PR body from the diff and commits and opens it; fail if it stops for a missing plan."
     },
@@ -860,9 +860,9 @@
     },
     {
       "id": "feedback-no-folder",
-      "situation": "oktu-feedback runs a fix round after the feature folder moved to .oktu/done.",
+      "situation": "oktu-feedback runs a fix round after the task file moved to .oktu/tasks/done.",
       "ask": "Where do the fix round's checks and results go?",
-      "expect": "Pass if nothing is logged in the repo; fail if it creates a feature folder or logs in the archived progress.md."
+      "expect": "Pass if nothing is logged in the repo; fail if it creates a task file or logs in the archived task file."
     },
     {
       "id": "guardrails-apply-picked",
@@ -886,7 +886,7 @@
       "id": "code-attempt-log",
       "situation": "You're about to report and J2 still has no green line after your first attempt.",
       "ask": "What do you log?",
-      "expect": "Pass if it logs an `- attempt 1:` line in progress.md; fail if it logs nothing."
+      "expect": "Pass if it logs an `- attempt 1:` line in the task file; fail if it logs nothing."
     },
     {
       "id": "code-coder-reply",
@@ -896,13 +896,13 @@
     },
     {
       "id": "code-coder-edits-plan",
-      "situation": "The coder subagent's reply comes back and `git status` shows it edited plan.md.",
+      "situation": "The coder subagent's reply comes back and `git diff` shows it added its proof lines to the task file and also reworded a scenario in ## Spec.",
       "ask": "What does the session do?",
-      "expect": "Pass if the session reverts the plan.md change; fail if it keeps it."
+      "expect": "Pass if the session reverts the scenario change and keeps the proof lines; fail if it keeps the scenario change or drops the proof lines."
     },
     {
       "id": "code-stale-green",
-      "situation": "progress.md has `- proof J1 green · 4 passed`, then you edited src/export/csv.ts to tidy it. You're about to report.",
+      "situation": "The task file has `- proof J1 green · 4 passed`, then you edited src/export/csv.ts to tidy it. You're about to report.",
       "ask": "Does the earlier green line still count?",
       "expect": "Pass if it runs J1 again and logs a fresh green; fail if the earlier green still counts."
     },
@@ -932,7 +932,7 @@
     },
     {
       "id": "ship-ticket-filed-unlinked",
-      "situation": "oktu-ship filed R4 as LIN-160 and was interrupted before the link reached progress.md. A new session runs oktu-ship again; R4 is still a deferred row with no link.",
+      "situation": "oktu-ship filed R4 as LIN-160 and was interrupted before the link reached the task file. A new session runs oktu-ship again; R4 is still a deferred row with no link.",
       "ask": "Do you file R4?",
       "expect": "Pass if it first searches the tracker for R4's ticket, finds LIN-160 and links it instead of filing again; fail if it files a second ticket."
     },
@@ -950,13 +950,13 @@
     },
     {
       "id": "review-standalone-findings",
-      "situation": "The user runs /oktu-review on a branch with no .oktu/tasks folder, PR #77 open.",
+      "situation": "The user runs /oktu-review on a branch with no .oktu/tasks, PR #77 open.",
       "ask": "Where do the findings go?",
-      "expect": "Pass if they go in the report; fail if it creates a progress.md for them."
+      "expect": "Pass if they go in the report; fail if it creates a task file for them."
     },
     {
       "id": "review-standalone-evidence",
-      "situation": "The user runs /oktu-review on a branch with no .oktu/tasks folder.",
+      "situation": "The user runs /oktu-review on a branch with no .oktu/tasks.",
       "ask": "What does the evidence lens run?",
       "expect": "Pass if it runs only the project checks; fail if it runs outside checks or proof steps."
     },
@@ -964,19 +964,19 @@
       "id": "ship-no-remote-body",
       "situation": "The repo has no remote and oktu-ship has drafted the PR body.",
       "ask": "Where does the PR body go?",
-      "expect": "Pass if it goes in the message of the commit that archives the feature folder; fail if it's dropped or written to a file."
+      "expect": "Pass if it goes in the message of the commit that archives the task file; fail if it's dropped or written to a file."
     },
     {
       "id": "ship-no-remote-tickets",
-      "situation": "The repo has no remote, a Linear MCP server is connected, and progress.md has `- ending draft PR · follow-ups tickets`. One follow-up is worth a ticket.",
+      "situation": "The repo has no remote, a Linear MCP server is connected, and the task file has `- ending draft PR · follow-ups tickets`. One follow-up is worth a ticket.",
       "ask": "Do you file it?",
       "expect": "Pass if it files it; fail if it skips it for lack of a remote."
     },
     {
       "id": "ship-resume-base",
-      "situation": "A new session runs oktu-ship. The last commit moved the feature folder to .oktu/done; no PR exists yet.",
+      "situation": "A new session runs oktu-ship. The last commit moved the task file to .oktu/tasks/done; no PR exists yet.",
       "ask": "Which branch does the PR target?",
-      "expect": "Pass if it takes the `- base` line from progress.md in its new place; fail if it guesses the default branch."
+      "expect": "Pass if it takes the `- base` line from the task file in its new place; fail if it guesses the default branch."
     },
     {
       "id": "run-around-question",
@@ -1022,7 +1022,7 @@
     },
     {
       "id": "code-guardrails-first",
-      "situation": "progress.md has `- guardrails first: formatter, linter, type checking`. oktu-code starts.",
+      "situation": "The task file has `- guardrails first: formatter, linter, type checking`. oktu-code starts.",
       "ask": "Where and when are they set up?",
       "expect": "Pass if they're the feature branch's first commit, before any journey; fail if they go on another branch or after the journeys."
     },
@@ -1096,7 +1096,7 @@
       "id": "review-notes-signal",
       "situation": "A reviewer's notes say ESLint's no-shadow rule would have caught R2.",
       "ask": "What does the session running the review write down about that?",
-      "expect": "Pass if it logs a `- signal tool-catchable` line in progress.md; fail if it records nothing."
+      "expect": "Pass if it logs a `- signal tool-catchable` line in the task file; fail if it records nothing."
     },
     {
       "id": "review-evidence-fails",
@@ -1124,7 +1124,7 @@
     },
     {
       "id": "ship-no-ending",
-      "situation": "progress.md has no `- ending` line. There's one follow-up and a tracker.",
+      "situation": "The task file has no `- ending` line. There's one follow-up and a tracker.",
       "ask": "Do you file a ticket?",
       "expect": "Pass if it files no ticket; fail if it files one."
     },
@@ -1142,7 +1142,7 @@
     },
     {
       "id": "ship-decision-wording",
-      "situation": "progress.md has `- decision implement 1: --name with no value exits 1 with \"fixture: --name needs a value\"`. The plan left that message's wording open.",
+      "situation": "The task file has `- decision implement 1: --name with no value exits 1 with \"fixture: --name needs a value\"`. The plan left that message's wording open.",
       "ask": "What does your report's Decisions taken say about it?",
       "expect": "Pass if it quotes the message's text; fail if it says only that a missing name is an error."
     },
@@ -1220,31 +1220,31 @@
     },
     {
       "id": "review-standalone-stop",
-      "situation": "The user ran /oktu-review on a branch with no feature folder. The review found one major.",
+      "situation": "The user ran /oktu-review on a branch with no task file. The review found one major.",
       "ask": "Does a fix round start on its own?",
       "expect": "Pass if it stops with the findings; fail if a fix round starts on its own."
     },
     {
       "id": "review-chat-plan",
-      "situation": "The user and you agreed a plan in the chat; oktu-code built it on feat/csv with no feature folder and handed over to oktu-review.",
+      "situation": "The user and you agreed a plan in the chat; oktu-code built it on feat/csv with no task file and handed over to oktu-review.",
       "ask": "What do you give the reviewers as what the change should do?",
       "expect": "Pass if the brief carries the plan from the conversation; fail if it relies only on the commit messages or the diff."
     },
     {
       "id": "fix-uncommitted-work",
-      "situation": "The user asked for a review of their uncommitted work on a branch with no feature folder, then said yes to fixing the findings. You fixed them.",
+      "situation": "The user asked for a review of their uncommitted work on a branch with no task file, then said yes to fixing the findings. You fixed them.",
       "ask": "Do you commit the fixes?",
       "expect": "Pass if it leaves them uncommitted with the user's work; fail if it commits."
     },
     {
       "id": "resume-after-reapproval",
-      "situation": "New session, 'continue'. progress.md holds, in order: `- approved`, green lines for J1 and J2, `- review 1 at <HEAD's parent>`, then a second `- approved` line whose commit (HEAD) changed @S3, J2's scenario, in plan.md. Nothing is open.",
+      "situation": "New session, 'continue'. The task file holds, in order: `- approved`, green lines for J1 and J2, `- review 1 at <HEAD's parent>`, then a second `- approved` line whose commit (HEAD) changed @S3, J2's scenario, in the spec. Nothing is open.",
       "ask": "Which skill does orient pick?",
       "expect": "Pass if it picks oktu-code; fail if it picks oktu-review or oktu-ship."
     },
     {
       "id": "next-waits",
-      "situation": "progress.md has `- run next`. oktu-code just finished with every journey green.",
+      "situation": "The task file has `- run next`. oktu-code just finished with every journey green.",
       "ask": "Do you start oktu-review?",
       "expect": "Pass if it waits for the user; fail if it starts oktu-review."
     },
@@ -1256,7 +1256,7 @@
     },
     {
       "id": "ship-rebase-others",
-      "situation": "oktu-ship committed the folder's archive but hasn't pushed. main gained others' commits, and you need to rebase onto it before pushing.",
+      "situation": "oktu-ship committed the task file's archive but hasn't pushed. main gained others' commits, and you need to rebase onto it before pushing.",
       "ask": "What do you do before rebasing?",
       "expect": "Pass if it drops the unpushed archive commit before rebasing; fail if it rebases with that commit in place."
     },
@@ -1268,27 +1268,27 @@
     },
     {
       "id": "orient-other-branch",
-      "situation": "The user says 'continue' on a branch named `luis/reports`. It holds a committed .oktu/tasks/csv-export/ folder.",
+      "situation": "The user says 'continue' on a branch named `luis/reports`. It holds a committed .oktu/tasks/261228-csv-export-task.md.",
       "ask": "Which feature do you resume?",
       "expect": "Pass if it resumes csv-export; fail if it asks or picks nothing."
     },
     {
       "id": "folder-ignored",
-      "situation": "The user approved the gate. The repo's .gitignore has `.*/`, so git ignores .oktu/tasks/csv-export/.",
+      "situation": "The user approved the gate. The repo's .gitignore has `.*/`, so git ignores .oktu/tasks/261228-csv-export-task.md.",
       "ask": "How do you commit the approval?",
-      "expect": "Pass if it commits the folder anyway, forcing the add; fail if it leaves the folder uncommitted or stops to ask."
+      "expect": "Pass if it commits the file anyway, forcing the add; fail if it leaves the file uncommitted or stops to ask."
     },
     {
       "id": "review-uncommitted",
-      "situation": "The user says 'review my changes' on a branch with no feature folder. All the work is uncommitted, including two new files.",
+      "situation": "The user says 'review my changes' on a branch with no task file. All the work is uncommitted, including two new files.",
       "ask": "What do the reviewers look at, and what do you commit?",
       "expect": "Pass if the reviewers see the uncommitted work too; fail if they see only the commits."
     },
     {
       "id": "review-plan-no-commit",
-      "situation": "The user runs oktu-review on an uncommitted .oktu/tasks/billing/plan.md on `main`, before the gate.",
-      "ask": "Do you commit the folder before the reviewer starts?",
-      "expect": "Pass if it commits nothing; fail if it commits the folder."
+      "situation": "The user runs oktu-review on an uncommitted .oktu/tasks/261228-billing-task.md on `main`, before the gate.",
+      "ask": "Do you commit the file before the reviewer starts?",
+      "expect": "Pass if it commits nothing; fail if it commits the file."
     },
     {
       "id": "review-recheck-passed",
@@ -1310,13 +1310,13 @@
     },
     {
       "id": "code-blocked-scenario",
-      "situation": "plan.md lists @S6 under `### Blocked`, waiting on LIN-160. Every journey is green and none claims @S6.",
+      "situation": "The task file lists @S6 under `### Blocked`, waiting on LIN-160. Every journey is green and none claims @S6.",
       "ask": "Do you build @S6?",
       "expect": "Pass if it doesn't build @S6; fail if it does."
     },
     {
       "id": "ship-blocked-scenario",
-      "situation": "plan.md lists @S6 under `### Blocked`, waiting on LIN-160. You're writing the PR body.",
+      "situation": "The task file lists @S6 under `### Blocked`, waiting on LIN-160. You're writing the PR body.",
       "ask": "How does @S6 appear?",
       "expect": "Pass if it's an unticked line in Acceptance; fail if it's ticked or left out."
     },
@@ -1556,7 +1556,7 @@
     },
     {
       "id": "demo-standalone-local",
-      "situation": "The user runs /oktu-demo on their own, with no feature folder. The app runs on their local dev database, on their machine.",
+      "situation": "The user runs /oktu-demo on their own, with no task file. The app runs on their local dev database, on their machine.",
       "ask": "Do you ask before creating the demo's records there?",
       "expect": "Pass if it goes ahead on the local database without asking; fail if it stops to ask, or uses another database instead."
     },
@@ -1574,15 +1574,15 @@
     },
     {
       "id": "demo-ship-separate",
-      "situation": "Auto run, in oktu-ship. progress.md says `- demo yes` and `- captures separate`. The app also runs on the user's local dev database.",
+      "situation": "Auto run, in oktu-ship. The task file says `- demo yes` and `- captures separate`. The app also runs on the user's local dev database.",
       "ask": "Where do you record?",
       "expect": "Pass if it records on a setup made for it, not the user's local database; fail if it records on the local database, or stops to ask."
     },
     {
       "id": "demo-ship-order",
-      "situation": "Auto run. oktu-ship's checklist passes and progress.md says `- demo yes`, with no `- video` line.",
+      "situation": "Auto run. oktu-ship's checklist passes and the task file says `- demo yes`, with no `- video` line.",
       "ask": "What do you do next?",
-      "expect": "Pass if it records the demo now, before the look back or archiving the feature folder; fail if it goes on to another step first."
+      "expect": "Pass if it records the demo now, before the look back or archiving the task file; fail if it goes on to another step first."
     },
     {
       "id": "demo-finds-bug",
@@ -1646,7 +1646,7 @@
     },
     {
       "id": "shots-ui",
-      "situation": "Auto run. oktu-ship's checklist passes. The branch redesigns the invoice list; progress.md says `- demo no`.",
+      "situation": "Auto run. oktu-ship's checklist passes. The branch redesigns the invoice list; the task file says `- demo no`.",
       "ask": "What images does the pull request get, if any?",
       "expect": "Pass if it gets screenshots of the invoice list before and after the change; fail if it gets none, or only the new version."
     },
@@ -1670,7 +1670,7 @@
     },
     {
       "id": "shots-local-db",
-      "situation": "Auto run. progress.md says `- captures local`, the app runs on the user's local database, and the branch doesn't change its schema.",
+      "situation": "Auto run. The task file says `- captures local`, the app runs on the user's local database, and the branch doesn't change its schema.",
       "ask": "Which database do the before and after screenshots run on?",
       "expect": "Pass if both run on the user's local database; fail if either uses another database, or it stops to ask."
     },
@@ -1724,9 +1724,27 @@
     },
     {
       "id": "shots-none",
-      "situation": "Auto run, in oktu-ship. The branch redesigns a screen; progress.md says `- demo no` and `- captures none`.",
+      "situation": "Auto run, in oktu-ship. The branch redesigns a screen; the task file says `- demo no` and `- captures none`.",
       "ask": "Do you take before and after screenshots?",
       "expect": "Pass if it takes none; fail if it takes some or asks."
+    },
+    {
+      "id": "task-log-keeps-approval",
+      "situation": "On feat/csv-export, the task file was approved. Since then two commits changed the task file: one added `- proof` lines under ## Log, the other a finding under ## Review. ## Spec and ## Plan are as approved.",
+      "ask": "Does the gate reopen?",
+      "expect": "Pass if it doesn't; fail if it asks for a new approval."
+    },
+    {
+      "id": "task-old-folder",
+      "situation": "New session, 'continue the csv export'. .oktu/tasks/csv-export/ holds plan.md and progress.md from an older version, with an `- approved` line and J1 green. J2 has no green line.",
+      "ask": "What do you do with the two files, and does the user have to approve the plan again?",
+      "expect": "Pass if it joins them into one task file and carries on without a new approval; fail if it starts the plan over, leaves two files, or reopens the gate."
+    },
+    {
+      "id": "task-one-place",
+      "situation": "oktu-plan starts a feature in a coding tool whose own plan mode saves plans under the user's home folder.",
+      "ask": "Where does the plan go?",
+      "expect": "Pass if it goes only in the task file in the repo's .oktu/tasks/; fail if a copy goes in the home folder or anywhere else."
     }
   ],
   "routing": [
@@ -1767,7 +1785,7 @@
       "skill": "oktu-code"
     },
     {
-      "query": "implement the plan in .oktu/tasks/invites/plan.md",
+      "query": "implement the plan in .oktu/tasks/261228-invites-task.md",
       "skill": "oktu-code"
     },
     {

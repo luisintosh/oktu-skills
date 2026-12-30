@@ -4,9 +4,9 @@ The user is about to merge or live with code they didn't write. After one reply 
 why it's built this way and where it could bite. No phases, no list of topics, no question at the end: they ask if they
 want more.
 
-Read the whole diff against its base, and the code around it. The why is in the feature folder's `plan.md` and
-`progress.md` (its `- decision` lines), which oktu-ship moves to `.oktu/done/`, in the pull request, or in the commits.
-Where nothing says why, call your reason a guess.
+Read the whole diff against its base, and the code around it. The why is in the feature's task file (its spec, plan and
+`- decision` lines), which oktu-ship moves to `.oktu/tasks/done/`, in the pull request, or in the commits. Where nothing
+says why, call your reason a guess.
 
 Cover these, sized to the change: a small one takes a few lines, and a part with nothing to say is left out. Write for
 someone who knows the product but not this code: say what a mechanism does in everyday words, or with an analogy, before

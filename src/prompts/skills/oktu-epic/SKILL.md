@@ -88,5 +88,5 @@ worth building ends earlier, with the reason and what would change the answer.
 
 ## Limits
 
-You write only to the tracker, and wireframes outside the repo: no repo files, no code, no feature folders. The
-reviewers are your only delegation.
+You write only to the tracker, and wireframes outside the repo: no repo files, no code, no task files. The reviewers are
+your only delegation.

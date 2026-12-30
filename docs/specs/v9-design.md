@@ -9,18 +9,36 @@ the latest winning, and win over any older wording in this document.
 Decided on 2026-12-28. These win over the sections below where they differ, above all where one says the folder is
 deleted, removed or temporary.
 
-- **Shipped plans are kept.** oktu-ship's last commit moves `.oktu/tasks/<slug>/` to
-  `.oktu/done/<date>-<ticket id>-<slug>/` instead of deleting it, since a squash merge lost it. The ticket id is left
-  out when there's none; the date keeps the archive in order and lets a slug be used again.
-- **Moved, not left in place**, so `.oktu/tasks/` holds only what's being built and Orient can't pick a shipped feature.
-  No index: the folder names are one, and parallel branches would conflict on it.
-- **It stays out of the way.** On GitHub, oktu-ship adds a `.gitattributes` line that collapses `.oktu/done/` in a diff,
-  and it formats the files when the repo's checks cover Markdown, since they now reach its CI.
-- **History, never state.** No skill continues or edits an archived folder. oktu-feedback reads it to judge comments.
+- **Shipped plans are kept.** oktu-ship's last commit moves the feature's task file to `.oktu/tasks/done/` instead of
+  deleting it, since a squash merge lost it. The date in its name keeps the archive in order and lets a slug be used
+  again.
+- **Moved, not left in place**, so `.oktu/tasks/` itself holds only what's being built and Orient can't pick a shipped
+  feature. No index: the file names are one, and parallel branches would conflict on it.
+- **It stays out of the way.** On GitHub, oktu-ship adds a `.gitattributes` line that collapses `.oktu/tasks/done/` in a
+  diff, and it formats the files when the repo's checks cover Markdown, since they now reach its CI.
+- **History, never state.** No skill continues or edits an archived task file. oktu-feedback reads it to judge comments.
 - **The commit still carries the PR body**, so a lost session resumes at Publish as before, and an unpushed one is
   dropped the same way when others' commits come in.
 - **It reaches the default branch**, with the request word for word. The rule for a private ticket in a public repo (a
   link and a summary) matters more for it.
+
+## Revision: one file per feature
+
+Designed on 2026-12-29. `plan.md` and `progress.md` are now one file, `.oktu/tasks/<YYMMDD>-<ticket id>-<slug>-task.md`,
+with no folder around it, so a feature is one file to open, commit and archive. Older revisions below still name the
+folder and its two files.
+
+- **One name for life.** The date is the day the feature starts, and the ticket id is left out when there's none.
+  Shipping moves the file to `done/` without renaming it, so its history and links to it are easy to follow.
+
+- **The approval follows sections, not a file.** The gate approves `## Spec` and `## Plan`, and only a change to those
+  reopens it. `git log -L` lists the commits that touched them, so the evidence lens still checks it from git.
+- **One place, always.** The file is in the repo's `.oktu/`, never at user level, and AGENTS.md can no longer name
+  another path: a second copy leaves nobody sure which one is current.
+- **What it costs.** Two files made the approved part impossible to edit by accident while logging. Now it rests on the
+  rule that only oktu-plan changes those sections, and on the evidence lens.
+- **Older folders** are joined into a task file when a skill next reads them, in a commit of their own that needs no new
+  approval. What v9.3 left in `.oktu/done/` stays there.
 
 ## Revisions from the prose review
 
@@ -329,11 +347,12 @@ leaves with a final commit.
 - Merging. The user merges every PR.
 - Supporting a fixed list of providers. Any agent CLI or plugin that can run headless works.
 
-## The feature folder
+## The task file
 
-`.oktu/tasks/<slug>/` (base path overridable from the repo's AGENTS.md) holds two files while a feature is built.
+`.oktu/tasks/<YYMMDD>-<ticket id>-<slug>-task.md`, at the root of the repo, holds a feature's state while it's built, in
+this order: `## Request`, `## Spec`, `## Plan`, `## Log`, `## Review`, `## QA`.
 
-**`plan.md`**, written by `oktu-plan`:
+**The spec and plan**, written by `oktu-plan`:
 
 - `## Spec`: the problem and who has it, testable requirements, `@S<n>` Given/When/Then scenarios, assumptions, open
   questions, and the **complexity** rating with its reasons.
@@ -341,7 +360,7 @@ leaves with a final commit.
   sketch per scenario, the scenarios no test covers, and from the `released` phase on, a rollout section (flag,
   migration rollback, what to monitor).
 
-**`progress.md`**, the run's log, appended by whichever skill is running:
+**The rest**, the request and the run's log, appended by whichever skill is running:
 
 ```markdown
 # csv-export
@@ -383,11 +402,11 @@ LIN-142 Export reports as CSV: "Finance copies report tables into spreadsheets b
 Other lines as needed: `- attempt <n>: <why the last one failed>`, `- skipped plan review: <why>`,
 `- user: <a call the user made>`.
 
-- **Commits.** The files are committed at each milestone, in the repo's commit style: the approval, each passing journey
+- **Commits.** The file is committed at each milestone, in the repo's commit style: the approval, each passing journey
   (with its code), each review, each fix round. A lost session then loses nothing.
-- **Approval.** The commit that adds both files, with `- approved <date> · base <branch>` in `progress.md`, is the
-  approval. A later commit that touches `plan.md` reopens the gate until a new `- approved` line lands; the reviewer
-  checks it with `git log -- .oktu/tasks/<slug>/plan.md`.
+- **Approval.** The commit that adds the file, with `- approved <date> · base <branch>` in `task.md`, is the approval. A
+  later commit that touches `## Spec` or `## Plan` reopens the gate until a new `- approved` line lands; the reviewer
+  checks it with `git log -L '/^## Spec/,/^## Log/:<task file>'`.
 - **Findings.** The reviewer replies; the main session writes its findings into `## Review`. The reviewer changes no
   file.
 - **Lifetime.** `oktu-ship` deletes the folder in a final commit. On a squash merge it never reaches the default branch;
@@ -398,8 +417,8 @@ Other lines as needed: `- attempt <n>: <why the last one failed>`, `- skipped pl
 | Skill             | Use when the user…                                                   | Leaves behind                                                     |
 | ----------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | `oktu-plan`       | wants to work on a ticket, task or larger job; needs a spec          | the gate's decisions; on approval, the branch and the folder      |
-| `oktu-code`       | has an approved plan or any plan; says "build it"; resumes a feature | tests and code committed, proof in `progress.md`                  |
-| `oktu-review`     | wants a spec, plan, branch or diff reviewed                          | findings, which the session writes into `progress.md`             |
+| `oktu-code`       | has an approved plan or any plan; says "build it"; resumes a feature | tests and code committed, proof in `task.md`                      |
+| `oktu-review`     | wants a spec, plan, branch or diff reviewed                          | findings, which the session writes into `task.md`                 |
 | `oktu-ship`       | is ready to open the PR or wrap up                                   | the gate checklist passed, folder deleted, a ready PR             |
 | `oktu-guardrails` | asks about linters, CI, quality, conventions; or a feature finished  | verdicts and proposals; picked ones applied; `docs/GUARDRAILS.md` |
 | `oktu-feedback`   | wants PR comments or a written review addressed                      | fixes committed, replies to the reviewers                         |
@@ -415,7 +434,7 @@ CLI.
   suggest `/oktu-epic`.
 - **Explore and interview.** As v8: answer "can this be built as asked?" from the code, then rounds of at most five
   numbered decisions, each with a recommendation, "yes" accepting all. Reads `docs/GUARDRAILS.md` for the phase.
-- **Writes** `plan.md` and `progress.md` (`## Request`, `- base`, `- tools`) in the working tree while it interviews.
+- **Writes** `task.md` (`## Request`, `- base`, `- tools`) in the working tree while it interviews.
 - **Complexity.** `low | medium | high`, from the number of journeys, a schema change or migration, auth or security, a
   public API or wire format, a new dependency. Everything downstream reads this one rating.
 - **Plan review.** For medium or high complexity, or the v8 risk triggers, `oktu-plan` starts `oktu-review` in plan mode
@@ -432,7 +451,7 @@ CLI.
 - Before starting, when the repo has no test, lint or typecheck command, suggests `/oktu-guardrails` in one line; on a
   no it carries on and notes the gap under "Needs you".
 - Writes each journey's test and code together. Before calling a journey done it sets the non-test changes aside, runs
-  the journey's command, sees it fail on an assertion, restores them and sees it pass. Both runs go in `progress.md` as
+  the journey's command, sees it fail on an assertion, restores them and sees it pass. Both runs go in `task.md` as
   `- proof` lines, the green one with the sha of the commit that holds it.
 - Test names describe the behavior; no `@S` tags in code. The report's Proof table maps scenarios to tests.
 - Runs every guardrail `docs/GUARDRAILS.md` lists as in place, along with the project's checks, before it reports done.
@@ -445,12 +464,12 @@ CLI.
 
 Two modes, both in fresh adversarial subagents that change no file.
 
-- **Plan mode**, before any code: `plan.md` against `progress.md`'s request. Is every requirement testable, does each
+- **Plan mode**, before any code: the spec and plan against the request. Is every requirement testable, does each
   scenario observe what the request asks, does the approach fit the code as it is today, what's missing (error paths,
   migrations, callers that rely on changed behavior), is each journey's test at the right boundary. `oktu-plan` starts
-  it before the gate; a user can run it alone on any plan: a `plan.md`, a plan another tool wrote, or one in the
+  it before the gate; a user can run it alone on any plan: a `task.md`, a plan another tool wrote, or one in the
   conversation.
-- **Code mode**, on the diff since the base in `progress.md`:
+- **Code mode**, on the diff since the base in `task.md`:
   - One reviewer for low complexity; lens reviewers, started together, for medium and high: evidence, correctness,
     security, design, UI, outside checks. Security is required whenever the diff touches what a risk condition in the
     guardrails catalog names (auth, payments, personal data).
@@ -460,12 +479,13 @@ Two modes, both in fresh adversarial subagents that change no file.
        import;
     3. each test's assertions target what its scenario promises;
     4. no test got looser between review rounds (`git diff` of the test files since the last `- review` line's sha);
-    5. the gate held: no code commit before the approval commit, and no change to `plan.md` after the last approval.
+    5. the gate held: no code commit before the approval commit, and no change to the spec or plan after the last
+       approval.
 
     A worktree replay of a failure runs only when 2 or 3 looks wrong.
 
   - **Outside-checks lens** (was `solo-verify`): scenarios no test covers, exercised from outside the system with
-    replayable evidence; `manual` when it can't be automated. Its verdicts go in `progress.md`'s `## QA`.
+    replayable evidence; `manual` when it can't be automated. Its verdicts go in `task.md`'s `## QA`.
   - Findings, severity rules and the "only what the change introduces" rule as v8.
 - Run alone on a branch with no feature folder, it reviews against the commit messages and skips the scenario checks.
 
@@ -704,7 +724,7 @@ As in v8, with drafts in the conversation instead of the state folder, and the r
 
 ```text
 oktu-plan ──▶ GATE ──▶ oktu-code ⇄ oktu-review ──▶ oktu-ship ──▶ oktu-guardrails
- (plan.md)  (decisions,  (tests+code)  (subagents)   (checklist,    (applies the picks)
+ (task.md)  (decisions,  (tests+code)  (subagents)   (checklist,    (applies the picks)
             branch,           ▲                       look back,
             folder commit)    │                       folder gone,
                               │                       PR ready)
@@ -715,16 +735,16 @@ oktu-plan ──▶ GATE ──▶ oktu-code ⇄ oktu-review ──▶ oktu-ship
   asking) or **stop**.
 - After the gate, next and auto alike decide for themselves and log it; only the four stops of the autonomy review wait
   for the user.
-- The mode is the `- run` line in `progress.md`; a resumed session follows it.
-- The host's todo tool holds the current skill's steps and, in auto, the rest of the chain; `progress.md` holds what
-  must survive the session.
+- The mode is the `- run` line in `task.md`; a resumed session follows it.
+- The host's todo tool holds the current skill's steps and, in auto, the rest of the chain; `task.md` holds what must
+  survive the session.
 
 ### Orient: resuming
 
-Every skill starts with a shared orient step (a fragment) that reads the feature's `progress.md` on the current branch
-and hands over when another skill owns the stage:
+Every skill starts with a shared orient step (a fragment) that reads the feature's `task.md` on the current branch and
+hands over when another skill owns the stage:
 
-| `progress.md` shows                                | Next          |
+| `task.md` shows                                    | Next          |
 | -------------------------------------------------- | ------------- |
 | no folder on a `feat/` branch, or no approval line | `oktu-plan`   |
 | a journey without a green line                     | `oktu-code`   |
@@ -798,7 +818,7 @@ body's Acceptance list; journey and finding ids (`J<n>`, `R<n>`) stay in the rep
 
 ## Without a remote
 
-- **Base:** from `progress.md`'s `- base` line, never guessed from `origin`.
+- **Base:** from `task.md`'s `- base` line, never guessed from `origin`.
 - **`oktu-review`:** works fully; everything it reads is local.
 - **`oktu-feedback`:** with no PR comments to read, it asks for the review text, and its answers stay in its report.
 - **`oktu-ship`, local mode:** the checklist, QA, follow-ups and walkthrough run as usual. The commit that deletes the
@@ -812,9 +832,9 @@ body's Acceptance list; journey and finding ids (`J<n>`, `R<n>`) stay in the rep
 | v8                        | v9                                                                                  |
 | ------------------------- | ----------------------------------------------------------------------------------- |
 | `probe`                   | the orient step: `command -v` for agent CLIs, the host it runs on                   |
-| `status`                  | the orient step reading `progress.md`                                               |
+| `status`                  | the orient step reading `task.md`                                                   |
 | `approve`                 | the user's reply at the gate, then the approval commit                              |
-| `proof`                   | `- proof` lines `oktu-code` writes into `progress.md`                               |
+| `proof`                   | `- proof` lines `oktu-code` writes into `task.md`                                   |
 | `check` C1–C6             | `oktu-ship`'s gate checklist, plus the evidence lens checking proof and gate itself |
 | `init`, `coder`           | gone, with the shadow                                                               |
 | state folder outside repo | `.oktu/tasks/<slug>/` in the repo, deleted at ship                                  |
@@ -880,7 +900,7 @@ with `pnpm run eval:quiz`, and with the stage evals once step 3 has rebuilt them
 - **Checklists instead of code.** A model can skip a checklist line the CLI never skipped. The evidence lens repeats the
   proof and gate checks independently, and the stage evals grade both.
 - **Context size.** One session holds the interview, the code and the fix rounds. The coder subagent suggestion,
-  compaction, and resuming from `progress.md` cover it; very large features go to `oktu-epic`.
+  compaction, and resuming from `task.md` cover it; very large features go to `oktu-epic`.
 - **Overtriggering.** "Use when…" descriptions may pull a one-line fix into the workflow. `oktu-plan`'s sizing step and
   the routing quiz guard it.
 - **The folder in the user's repo.** It shows in the PR's commits until the final one deletes it, and stays in history

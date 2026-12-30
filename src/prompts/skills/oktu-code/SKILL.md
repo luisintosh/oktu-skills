@@ -11,11 +11,11 @@ in it, once everything that doesn't depend on it is done.
 
 ## Before you start
 
-- **The plan.** `plan.md`'s `## Spec` holds the scenarios, which are the bar (except those under `### Blocked`), and
+- **The plan.** The task file's `## Spec` holds the scenarios, which are the bar (except those under `### Blocked`), and
   `## Plan` the approach, each journey's test path and command, and a test sketch per scenario. Explore only where those
   fall short.
 - **No plan in the repo**, but one in the conversation, a file or a ticket: work from it with the same bar, on a new
-  `feat/<slug>` branch when you're on the default one. Write no folder, keep the proof in your report, and say in it
+  `feat/<slug>` branch when you're on the default one. Write no task file, keep the proof in your report, and say in it
   that no gate ran.
 - **Who codes:** the `- coder` line the gate logged. A coder subagent is started as
   [references/subagents.md](references/subagents.md) says.
@@ -23,9 +23,9 @@ in it, once everything that doesn't depend on it is done.
   oktu-guardrails (its `SKILL.md` sits next to this skill's) says, but on this branch, and log a new `- tools:` line
   with their commands.
 - **The plan has to change**, because a scenario can't hold or the scope moves: load oktu-plan to reopen the gate; don't
-  edit `plan.md` yourself. After a new approval, a journey whose scenarios changed needs a new red and green, every
-  other one a fresh green, and attempts start over. A better approach to the same scenarios doesn't reopen it: take it
-  and log the decision.
+  edit its spec or plan yourself. After a new approval, a journey whose scenarios changed needs a new red and green,
+  every other one a fresh green, and attempts start over. A better approach to the same scenarios doesn't reopen it:
+  take it and log the decision.
 
 ## The bar
 
@@ -43,10 +43,10 @@ that still passes doesn't pin its scenarios yet: fix it. Write to the lists in
 [references/practices.md](references/practices.md) as you go. Every changed line traces to a scenario or to a finding
 you were sent, except the cleanup below.
 
-Commit each journey once it's green, with the `progress.md` lines it added
-([references/folder.md](references/folder.md)), in the repo's commit style. Log each choice the plan left open, such as
-a message's wording or a default, as a `- decision` line, with what the user sees. Log a check that failed late or
-flaked, or a convention you had to guess, as a `- signal` line.
+Commit each journey once it's green, with the the task file lines it added
+([references/task-file.md](references/task-file.md)), in the repo's commit style. Log each choice the plan left open,
+such as a message's wording or a default, as a `- decision` line, with what the user sees. Log a check that failed late
+or flaked, or a convention you had to guess, as a `- signal` line.
 
 ## Leave the code better
 
@@ -69,7 +69,7 @@ as it is; the user decides.
 
 ## Fix rounds
 
-Findings are the open rows in `progress.md`'s `## Review` (`R<n>`) and the `fail (code)` rows in `## QA` (`S<n>`). Fix
+Findings are the open rows in the task file's `## Review` (`R<n>`) and the `fail (code)` rows in `## QA` (`S<n>`). Fix
 each at its cause, wherever that cause is, or rebut it with a one-line reason citing `file:line`. Test, log and commit
 as [references/fix-rounds.md](references/fix-rounds.md) says.
 

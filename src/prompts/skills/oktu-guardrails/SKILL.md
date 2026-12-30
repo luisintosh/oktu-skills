@@ -10,14 +10,14 @@ guardrail's verdict, and the signals that justify them. Its format: [references/
 - **Picked rows waiting**: `## Next` has rows marked `picked <date>` (picked at oktu-plan's gate), or the user says yes
   to a row there. Apply those, as the last section says, except one that an open guardrails branch or PR already holds,
   and skip the audit unless the user asked for one.
-- **Session review**: oktu-ship runs it before it archives the feature's folder, or the user asks "what should we add
-  after this?". Look back at this feature only.
+- **Session review**: oktu-ship runs it before it archives the task file, or the user asks "what should we add after
+  this?". Look back at this feature only.
 - **Full audit**: when the user asks about linters, test setup or coverage, CI, code quality or conventions, or runs
   `/oktu-guardrails` with no feature behind it. Follow [references/audit.md](references/audit.md).
 
 ## Session review
 
-Read what the feature went through, this session and its `progress.md` with its `- signal` lines, for evidence:
+Read what the feature went through, this session and its task file with its `- signal` lines, for evidence:
 
 - a finding a tool would have caught (the reviewers name these), a check that failed late, a flaky test;
 - a convention the coder had to guess; a fix round a type check or a test layer would have prevented;
@@ -45,7 +45,7 @@ it, ask once, and apply what the user picks.
 
 On its own branch (`chore/guardrails-<date>`) and its own draft PR. Cut it from the base once the feature it came from
 has merged; until then, cut it from that feature's branch and target the PR at it. With no remote, a branch ready to
-merge locally. The one exception is `- guardrails first` in a feature's `progress.md`: oktu-code commits those on the
+merge locally. The one exception is `- guardrails first` in a feature's task file: oktu-code commits those on the
 feature's branch.
 
 - **Where it runs:** the earliest point it fits: an AI-tool hook after an edit (under 5 seconds), one before the agent

@@ -32,6 +32,6 @@ report. A section with nothing in it is left out, except Needs you:
 ### Next — **<skill>**: what it will do → **next** · **auto** · **stop**
 ```
 
-`next` runs the next skill, `auto` every remaining one, `stop` ends here. The `- run` line in `progress.md` holds the
+`next` runs the next skill, `auto` every remaining one, `stop` ends here. The `- run` line in the task file holds the
 gate's choice, for a new session too: `next` ends each stage on this report and waits for the user. With no such line,
 ask. Log a change of mind as a new line. A fix round and its re-review always hand over without asking.

@@ -5,9 +5,9 @@ nothing; every fix is oktu-code's.
 
 {{include:fragments/orient.md}}
 
-A branch with no feature folder: read [standalone.md](standalone.md) first. A plan review: start one reviewer in plan
-mode and report its findings, to the user or to oktu-plan when it started the review. Commit nothing and keep them out
-of `## Review`; changing `plan.md` is oktu-plan's job.
+A branch with no task file: read [standalone.md](standalone.md) first. A plan review: start one reviewer in plan mode
+and report its findings, to the user or to oktu-plan when it started the review. Commit nothing and keep them out of
+`## Review`; changing the spec or plan is oktu-plan's job.
 
 In a feature's code review, reviewers read commits, so commit what the run left uncommitted first. Changes that aren't
 the run's stay as they are: review without them, tell the reviewers that run things, and name them under Needs you.
@@ -31,9 +31,9 @@ Read `git diff --stat <base>...HEAD`, the plan's journeys and its complexity.
 - **A second opinion**, when the `- second opinion` line names a provider: one more reviewer there, with the correctness
   and security lenses.
 
-Each brief, in its spawn call ([subagents.md](subagents.md)): oktu-review's absolute `SKILL.md` path, the slug and
-folder, the base, `lens: <name>`, and on re-review the rows it rechecks and the sha of the last `- review` line. Tell
-the user the choice in one line:
+Each brief, in its spawn call ([subagents.md](subagents.md)): oktu-review's absolute `SKILL.md` path, the slug and task
+file, the base, `lens: <name>`, and on re-review the rows it rechecks and the sha of the last `- review` line. Tell the
+user the choice in one line:
 `→ review: 4 lenses in parallel (evidence, correctness, design, security) on standard/high: 14 files, 3 journeys`.
 
 ## Merge and record
@@ -44,8 +44,8 @@ the user the choice in one line:
 - Two findings at the same location with the same cause are one row: the higher severity, both lenses in its `lens` cell
   (`evidence, correctness`), and its text starts `Weakened test:` when any of them did. A finding that matches a row
   already in `## Review` updates that row.
-- Write the rows into `progress.md`'s `## Review` ([folder.md](folder.md)), the outside verdicts into `## QA` (a fail
-  with its cause, `fail (code)` or `fail (spec)`), log the review, and commit `progress.md`. Each tool named in the
+- Write the rows into the task file's `## Review` ([task-file.md](task-file.md)), the outside verdicts into `## QA` (a
+  fail with its cause, `fail (code)` or `fail (spec)`), log the review, and commit the file. Each tool named in the
   notes becomes a `- signal tool-catchable` line. A plan or spec gap goes under Needs you, and stops the run only when
   it makes a scenario wrong.
 

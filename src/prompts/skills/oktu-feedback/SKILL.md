@@ -2,9 +2,9 @@ Settle one round of outside review on a shipped feature: the comments on its pul
 or names as a file. Check each claim against the code, let the user decide once what to do with them, then fix what they
 approve and answer every reviewer without asking again.
 
-The feature's folder is archived by now, in `.oktu/done/`: read its `plan.md` and decisions, when it has one, before you
-judge a comment. Nothing is added to it: this round lives in this session, its fixes in commits and its answers in
-replies.
+The feature's task file is archived by now, in `.oktu/tasks/done/` (older ones: a folder in `.oktu/done/`): read it,
+when there is one, before you judge a comment. Nothing is added to it: this round lives in this session, its fixes in
+commits and its answers in replies.
 
 {{include:fragments/tracker.md}}
 
@@ -31,11 +31,11 @@ replies.
    it would file shown under it. A claim you couldn't confirm is a recommended push-back. A bare "yes" accepts every
    recommendation; the user can edit any.
 4. **Fix.** The items to fix are oktu-code's fix round, each with the reviewer's words verbatim, in this session or its
-   coder subagent, run as its fix rounds do without a feature folder. When the round held a blocker or major, an
-   oktu-review re-review, `lens: single`, on the diff since the sha from step 1, briefed with the round's checks; a
-   security item adds a `lens: security` reviewer in the same turn. The fix-round budget is oktu-review's; what's still
-   open after it goes to the user. The coder pushing back on an item the user said to fix → finish the round, post
-   nothing about that item, and put it under Needs you with the coder's reason.
+   coder subagent, run as its fix rounds do without a task file. When the round held a blocker or major, an oktu-review
+   re-review, `lens: single`, on the diff since the sha from step 1, briefed with the round's checks; a security item
+   adds a `lens: security` reviewer in the same turn. The fix-round budget is oktu-review's; what's still open after it
+   goes to the user. The coder pushing back on an item the user said to fix → finish the round, post nothing about that
+   item, and put it under Needs you with the coder's reason.
 5. **Learn.** For each comment a tool would have caught, add a line to `## Signals` in `docs/GUARDRAILS.md` (format:
    `references/file.md` in oktu-guardrails, next to this skill), and commit it with the fixes. No such file → name the
    tool in your report instead.

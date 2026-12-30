@@ -1,4 +1,6 @@
-# greet
+## Request
+
+Let the CLI greet someone by name with `--name`, and let `GREETING` replace the word hello.
 
 ## Spec
 
@@ -46,3 +48,12 @@ uncovered: []
 - S2: run it with no flags; stdout is `fixture-repo: hello`.
 - S3: same as S1 with `GREETING=hola`; stdout is `fixture-repo: hola, Ana`.
 - S4: run it with `--name` alone; the exit code isn't 0 and stderr isn't empty.
+
+## Log
+
+- base main
+- tools: forge n/a · tracker n/a · install `npm ci` · dev `npm run dev` · test `npm test` · test_file
+  `npx vitest run {file}` · lint n/a · typecheck n/a · build `npm run build`
+- run auto
+- ending no PR · follow-ups list
+- coder session

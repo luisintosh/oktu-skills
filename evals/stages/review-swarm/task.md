@@ -1,4 +1,6 @@
-# remove-user
+## Request
+
+Let admins remove a user from the in-memory store with `remove(id, token)`, checked against the `ADMIN_TOKEN` env var.
 
 ## Spec
 
@@ -48,3 +50,12 @@ uncovered: []
 - S1: createStore([{ id: 1 }]) with ADMIN_TOKEN=s3cret; remove(1, "s3cret") is true and list() is empty.
 - S2: same store; remove(1, "nope") is false and list() still has user 1.
 - S3: ADMIN_TOKEN unset; remove(1) is false and list() still has user 1.
+
+## Log
+
+- base main
+- tools: forge n/a · tracker n/a · install `npm ci` · dev n/a · test `npm test` · test_file `npx vitest run {file}` ·
+  lint n/a · typecheck n/a · build n/a
+- run next
+- ending no PR · follow-ups list
+- coder session

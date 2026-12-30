@@ -44,11 +44,12 @@ Oktu targets top-tier models on Claude Code, Codex and Cursor. Keep it that way:
   in its `references/`. Raise a skill's `budget` only with a reason in the commit message.
 - **Plain prompts.** "Do X when Y", no capitalized MUST/NEVER/CRITICAL/ALWAYS, no step-by-step for what a top model
   already knows.
-- **The repo is the single source of state.** A feature's state lives in its consuming repo's `.oktu/tasks/<slug>/`
-  (`plan.md`, `progress.md`), committed at milestones and moved by oktu-ship to `.oktu/done/<date>-<ticket id>-<slug>/`,
-  as history, in the feature's last commit. PR bodies, PR comments and tickets carry communication, never state.
-- **Skills hand off.** Each stage skill orients from the feature folder (`fragments/orient.md`) and ends on the shared
-  report (`fragments/report.md`) with next, auto or stop.
+- **The repo is the single source of state.** A feature's state lives in one file in its consuming repo,
+  `.oktu/tasks/<YYMMDD>-<ticket id>-<slug>-task.md`, never at user level, committed at milestones and moved by oktu-ship
+  to `.oktu/tasks/done/`, as history, in the feature's last commit. PR bodies, PR comments and tickets carry
+  communication, never state.
+- **Skills hand off.** Each stage skill orients from the task file (`fragments/orient.md`) and ends on the shared report
+  (`fragments/report.md`) with next, auto or stop.
 - **Capability, not product.** A prompt names the tracker, forge or provider generically, with one example at most.
 - **One session, fresh reviewers.** The session the user talks to does the work; reviewers are always fresh generic
   subagents that only report; every fix is oktu-code's, in the session or a coder subagent, on any provider. No shadow
@@ -72,14 +73,14 @@ Oktu targets top-tier models on Claude Code, Codex and Cursor. Keep it that way:
   `tools/check.ts` (and `STAGES` or `HANDOFF` when it's a stage), the list in `test/e2e-install.sh`, the old name in
   `LEGACY_SKILLS` in `tools/eval-lib.ts`, `README.md` (check fails when it doesn't name the skill), and its scenarios
   and routing queries in `evals/quiz.json`.
-- Changing a prompt or a skill `description`: `pnpm run eval:quiz`; changing the workflow (stages, handoffs, the feature
-  folder, how subagents start) also needs `pnpm run eval:stage`, and so does a release (`pnpm run release`, the only
+- Changing a prompt or a skill `description`: `pnpm run eval:quiz`; changing the workflow (stages, handoffs, the task
+  file, how subagents start) also needs `pnpm run eval:stage`, and so does a release (`pnpm run release`, the only
   writer of `skills/`).
 - Changing what a prompt decides: add or edit its scenario in `evals/quiz.json` in the same commit, one decision per
   question. An `unclear` note that repeats is a prompt gap: fix the prompt.
 - Changing oktu-wireframe's `references/template.md`: `pnpm test`, which draws the samples in `evals/wireframes/` in
   Chrome. Prettier skips that file.
-- Changing the feature folder's format or what a stage eval's setup relies on: `pnpm run eval:validate`.
+- Changing the task file's format or what a stage eval's setup relies on: `pnpm run eval:validate`.
 - A phrase a prompt has to keep: its contract in `tools/check.ts` (`contracts` or `referenceContracts`).
 - A new catalog field: emit it in `tools/transpile.ts` and fail on drift in `tools/check.ts` (as `argument_hint` does).
 

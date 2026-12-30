@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Stage evals (evals/stages/<id>/): one step of a skill, started from a prepared repo and feature folder
- * (.oktu/tasks/<slug>/), run headless with a turn cap, and graded by scripts that read git, the feature folder and the
+ * Stage evals (evals/stages/<id>/): one step of a skill, started from a prepared repo and task file
+ * (.oktu/tasks/), run headless with a turn cap, and graded by scripts that read git, the task file and the
  * transcript.
  *   validate                     build each stage's starting point and check it (no agents)
  *   run [--tier smoke] [--stage <id>] [--changed [<ref>]] [--model <alias>] [--runs <n>] [--min-rate <0..1>] [--judge]
@@ -45,7 +45,7 @@ const Check = z
     /** Behavior the workflow keeps whatever implements it; untagged checks test today's mechanism. */
     contract: z.boolean().optional(),
     count: Count.optional(),
-    /** A path in the workspace; `{feature}` and `{features}` expand to the feature's folder and .oktu/tasks. */
+    /** A path in the workspace; `{feature}` and `{features}` expand to the feature's task file and .oktu/tasks. */
     file: z.string().optional(),
     /** A git command; `{base}` expands to HEAD at the end of setup. Counts output lines, or `matches`. */
     git: z.array(z.string()).optional(),
@@ -56,9 +56,9 @@ const Check = z
     /** Session text matching this regex; `final` looks only at the last message. */
     reply: z.string().optional(),
     final: z.boolean().optional(),
-    /** The stage the feature folder shows (plan, code, review, ship), as the skills' orient step reads it. */
+    /** The stage the task file shows (plan, code, review, ship), as the skills' orient step reads it. */
     stage: z.array(z.string()).optional(),
-    /** Counts feature folders. */
+    /** Counts the features not shipped yet. */
     features: z.literal(true).optional(),
     /** A command run in the workspace that has to exit with `exit` (default 0); `{base}`, `{feature}`, `{features}` and
      * `{stage}` (the stage's folder) expand in its arguments. */
@@ -86,11 +86,11 @@ const Stage = z
     npm: z.boolean().optional(),
     branch: z.string().optional(),
     slug: z.string().optional(),
-    /** Commit the feature folder with an `- approved` line: the gate passed. */
+    /** Commit the task file with an `- approved` line: the gate passed. */
     approve: z.boolean().optional(),
     /** Tools the agent may use beyond CLAUDE_ALLOWED, such as `Bash(gh:*)` for a stub in the stage's `bin/`. */
     allow: z.array(z.string()).optional(),
-    /** The stage the feature folder has to show once setup is done. */
+    /** The stage the task file has to show once setup is done. */
     start: z.enum(["plan", "code", "review", "ship"]).optional(),
     /** What a run may cost at most; going over fails it. */
     limits: z.object({ outputTokens: z.number().optional(), wallSeconds: z.number().optional() }).strict().optional(),
@@ -117,35 +117,45 @@ async function loadStages(): Promise<Stage[]> {
   return stages
 }
 
-/** The feature's folder in the workspace. */
-const featureDir = (ws: string, slug: string) => path.join(ws, FEATURES_DIR, slug)
+/** The unshipped features in the workspace: everything in .oktu/tasks but done/. */
+const featuresIn = async (ws: string) =>
+  (await fs.readdir(path.join(ws, FEATURES_DIR)).catch(() => [] as string[])).filter((f) => f !== "done")
+
+/** The feature's task file, `<YYMMDD>-<ticket id>-<slug>-task.md`; without a slug, the first one there is. */
+async function taskFile(ws: string, slug: string | undefined): Promise<string | undefined> {
+  const name = (await featuresIn(ws)).find((f) => (slug ? f.endsWith(`-${slug}-task.md`) : f.endsWith("-task.md")))
+  return name && path.join(ws, FEATURES_DIR, name)
+}
+
+/** Today as YYMMDD, the way a task file's name starts. */
+const today = () => new Date().toISOString().slice(2, 10).replaceAll("-", "")
 
 const read = (file: string) => fs.readFile(file, "utf8").catch(() => "")
 
 /**
- * The stage a feature folder shows, as the skills' orient step reads it (fragments/orient.md). `current(sha)` says
- * whether a review at that sha is current: at HEAD, or only the feature folder and the guardrails record changed since.
+ * The stage a task file shows, as the skills' orient step reads it (fragments/orient.md). `current(sha)` says
+ * whether a review at that sha is current: at HEAD, or only the task file and the guardrails record changed since.
  */
-export function stageOf(plan: string, progress: string, current: (sha: string) => boolean): string {
+export function stageOf(task: string, current: (sha: string) => boolean): string {
   // What ran before the last approval no longer counts: the plan changed after it.
-  const approval = [...progress.matchAll(/^- approved /gm)].at(-1)
+  const approval = [...task.matchAll(/^- approved /gm)].at(-1)
   if (!approval) return "plan"
-  if (/^\|\s*@?S\d+\s*\|\s*fail \(spec\)\s*\|/m.test(progress)) return "plan"
-  const since = progress.slice(approval.index)
-  const journeys = [...plan.matchAll(/^\s*- id: (J\d+)/gm)].map((m) => m[1]!)
+  if (/^\|\s*@?S\d+\s*\|\s*fail \(spec\)\s*\|/m.test(task)) return "plan"
+  const since = task.slice(approval.index)
+  const journeys = [...task.matchAll(/^\s*- id: (J\d+)/gm)].map((m) => m[1]!)
   if (journeys.some((j) => !new RegExp(`^- proof ${j} green`, "m").test(since))) return "code"
   // oktu-code logs the `- try` lines last: without one, its cleanup, docs and checks haven't run.
   if (!/^- try /m.test(since)) return "code"
   const last = [...since.matchAll(/^- review \d+ at ([0-9a-f]+)/gm)].at(-1)?.[1]
   if (!last || !current(last)) return "review"
   // `Pre-existing:` and `Tech debt:` minors are outside the change, so they never open a round.
-  const open = /^\|\s*R\d+\s*\|[^\n]*\|\s*open\s*\|(?!\s*(?:Pre-existing|Tech debt):)/m.test(progress)
-  const failed = /^\|\s*@?S\d+\s*\|\s*fail(?: \(code\))?\s*\|/m.test(progress)
+  const open = /^\|\s*R\d+\s*\|[^\n]*\|\s*open\s*\|(?!\s*(?:Pre-existing|Tech debt):)/m.test(task)
+  const failed = /^\|\s*@?S\d+\s*\|\s*fail(?: \(code\))?\s*\|/m.test(task)
   // A current review with an open row or a failed check is a fix round: oktu-code's.
   return open || failed ? "code" : "ship"
 }
 
-/** A review at `sha` is current when only the feature folder, docs/GUARDRAILS.md and AGENTS.md changed since. */
+/** A review at `sha` is current when only the task file, docs/GUARDRAILS.md and AGENTS.md changed since. */
 function currentIn(ws: string): (sha: string) => boolean {
   return (sha) => {
     const r = sh(
@@ -157,12 +167,10 @@ function currentIn(ws: string): (sha: string) => boolean {
   }
 }
 
-function featureStage(ws: string, slug: string | undefined): Promise<string> {
-  if (!slug) return Promise.resolve("no feature")
-  const dir = featureDir(ws, slug)
-  return Promise.all([read(path.join(dir, "plan.md")), read(path.join(dir, "progress.md"))]).then(([plan, progress]) =>
-    progress ? stageOf(plan, progress, currentIn(ws)) : "no feature",
-  )
+async function featureStage(ws: string, slug: string | undefined): Promise<string> {
+  const file = await taskFile(ws, slug)
+  const task = file ? await read(file) : ""
+  return task ? stageOf(task, currentIn(ws)) : "no feature"
 }
 
 const commit = (ws: string, message: string) => {
@@ -171,7 +179,7 @@ const commit = (ws: string, message: string) => {
   return sh("git", ["rev-parse", "--short", "HEAD"], ws).stdout.trim()
 }
 
-/** The fixture with the stage's seed, Oktu installed, and the feature folder and code the stage starts from. */
+/** The fixture with the stage's seed, Oktu installed, and the task file and code the stage starts from. */
 async function setup(stage: Stage): Promise<{ ws: string; base: string }> {
   const dir = path.join(stagesDir, stage.id)
   const ws = await workspace(stage.id, [path.join(dir, "seed")], stage.remove)
@@ -188,12 +196,14 @@ async function setup(stage: Stage): Promise<{ ws: string; base: string }> {
     commit(ws, "docs: add wireframe")
   }
   if (stage.branch) sh("git", ["checkout", "-q", "-b", stage.branch], ws)
-  const feature = stage.slug ? featureDir(ws, stage.slug) : undefined
-  if (await isDir(path.join(dir, "feature"))) {
-    if (!feature) throw new Error(`${stage.id}: a feature/ folder needs a slug`)
-    await copyDir(path.join(dir, "feature"), feature)
+  const feature = stage.slug ? path.join(ws, FEATURES_DIR, `${today()}-${stage.slug}-task.md`) : undefined
+  const task = await read(path.join(dir, "task.md"))
+  if (task) {
+    if (!feature) throw new Error(`${stage.id}: a task.md needs a slug`)
+    await fs.mkdir(path.dirname(feature), { recursive: true })
+    await fs.writeFile(feature, task)
   }
-  const log = (line: string) => fs.appendFile(path.join(feature!, "progress.md"), `${line}\n`)
+  const log = (line: string) => fs.appendFile(feature!, `${line}\n`)
   if (stage.approve) {
     if (!feature) throw new Error(`${stage.id}: approve needs a slug`)
     await log(`- approved ${new Date().toISOString().slice(0, 10)}`)
@@ -201,7 +211,7 @@ async function setup(stage: Stage): Promise<{ ws: string; base: string }> {
   }
   // What the coder would have logged: each journey seen red before the code, then green at the commit that holds it.
   const journeys = async () =>
-    feature ? [...(await read(path.join(feature, "plan.md"))).matchAll(/^\s*- id: (J\d+)/gm)].map((m) => m[1]!) : []
+    feature ? [...(await read(feature)).matchAll(/^\s*- id: (J\d+)/gm)].map((m) => m[1]!) : []
   if (await isDir(path.join(dir, "code"))) {
     for (const j of await journeys()) await log(`- proof ${j} red · exit 1 · 1 failed`)
     await copyDir(path.join(dir, "code"), ws)
@@ -225,11 +235,11 @@ async function setup(stage: Stage): Promise<{ ws: string; base: string }> {
   return { ws, base: sh("git", ["rev-parse", "HEAD"], ws).stdout.trim() }
 }
 
-/** Problems with the stage's starting point: the stage its feature folder should show. */
+/** Problems with the stage's starting point: the stage its task file should show. */
 async function startProblems(stage: Stage, ws: string): Promise<string[]> {
   if (!stage.start) return []
   const got = await featureStage(ws, stage.slug)
-  return got === stage.start ? [] : [`the feature folder shows ${got}, not ${stage.start}`]
+  return got === stage.start ? [] : [`the task file shows ${got}, not ${stage.start}`]
 }
 
 async function validate(): Promise<number> {
@@ -306,12 +316,12 @@ export async function grade(
   ctx: { ws: string; base: string; slug?: string; stageDir?: string },
 ): Promise<Graded[]> {
   const features = path.join(ctx.ws, FEATURES_DIR)
-  const featureDirs = await fs.readdir(features).catch(() => [] as string[])
-  const slug = ctx.slug ?? featureDirs[0]
+  const featureNames = await featuresIn(ctx.ws)
+  const task = await taskFile(ctx.ws, ctx.slug)
   const expand = (s: string) =>
     s
       .replaceAll("{features}", features)
-      .replaceAll("{feature}", path.join(features, slug ?? "<no feature>"))
+      .replaceAll("{feature}", task ?? path.join(features, "<no feature>"))
       .replaceAll("{base}", ctx.base)
       .replaceAll("{stage}", ctx.stageDir ?? "<no stage>")
   const texts = t.events.flatMap((e) => ("text" in e ? [e.text] : []))
@@ -356,12 +366,12 @@ export async function grade(
       n = countMatches(c.final ? (texts.at(-1) ?? "") : texts.join("\n"), c.reply)
       detail = `${n} match${n === 1 ? "" : "es"}`
     } else if (c.stage) {
-      const got = await featureStage(ctx.ws, slug)
+      const got = await featureStage(ctx.ws, ctx.slug)
       out.push({ expect: c.expect, contract, pass: c.stage.includes(got), detail: `stage: ${got}` })
       continue
     } else if (c.features) {
-      n = featureDirs.length
-      detail = `${n} feature folder${n === 1 ? "" : "s"}`
+      n = featureNames.length
+      detail = `${n} feature${n === 1 ? "" : "s"}`
     }
     out.push({ expect: c.expect, contract, pass: inRange(n, c.count), detail })
   }

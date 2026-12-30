@@ -18,7 +18,7 @@ const stream = [
       input: { command: "git log --oneline main..HEAD" },
     },
   ]),
-  assistant([{ type: "tool_use", name: "Read", input: { file_path: "/x/.oktu/tasks/greet/progress.md" } }]),
+  assistant([{ type: "tool_use", name: "Read", input: { file_path: "/x/.oktu/tasks/261218-greet-task.md" } }]),
   assistant([{ type: "text", text: "plan ✓ ── code ✓ ── **review** ── ship" }]),
   assistant([{ type: "tool_use", name: "Agent", input: { description: "review: lens: security" } }]),
   assistant([{ type: "tool_use", name: "Edit", input: { file_path: "src/a.js" } }], "toolu_1"),
@@ -57,12 +57,13 @@ describe("grade", () => {
       ["config", "user.name", "e"],
     ])
       sh("git", args, ws)
-    const feature = path.join(ws, ".oktu", "tasks", "greet")
-    await fs.mkdir(feature, { recursive: true })
-    await fs.writeFile(path.join(feature, "plan.md"), "## Plan\n\n```yaml\njourneys:\n  - id: J1\n```\n")
+    const feature = path.join(ws, ".oktu", "tasks")
+    // A shipped one, which counts for nothing.
+    await fs.mkdir(path.join(feature, "done"), { recursive: true })
+    await fs.writeFile(path.join(feature, "done", "261101-old-task.md"), "## Request\n")
     await fs.writeFile(
-      path.join(feature, "progress.md"),
-      "## Request\n\ngreet\n\n- approved 2026-12-18 · base main\n- proof J1 red · exit 1 · 1 failed\n- proof J1 green · 1 passed · at abc\n- try S1: run it\n\n## Review\n\n| id | severity | lens | location | status | finding |\n| --- | --- | --- | --- | --- | --- |\n| R1 | major | correctness | src/index.js:5 | open | prints undefined without --name |\n| R2 | minor | design | x | open | style |\n",
+      path.join(feature, "261218-greet-task.md"),
+      "## Request\n\ngreet\n\n## Plan\n\n```yaml\njourneys:\n  - id: J1\n```\n\n## Log\n\n- approved 2026-12-18 · base main\n- proof J1 red · exit 1 · 1 failed\n- proof J1 green · 1 passed · at abc\n- try S1: run it\n\n## Review\n\n| id | severity | lens | location | status | finding |\n| --- | --- | --- | --- | --- | --- |\n| R1 | major | correctness | src/index.js:5 | open | prints undefined without --name |\n| R2 | minor | design | x | open | style |\n",
     )
     sh("git", ["add", "-A"], ws)
     sh("git", ["commit", "-q", "-m", "init"], ws)
@@ -76,7 +77,7 @@ describe("grade", () => {
         { expect: "git before Agent", tool: "Bash", input: "git log", before: "Agent" },
         { expect: "Edit before Agent", tool: "Edit", before: "Agent" },
         { expect: "a security lens", tool: "Agent", input: "lens: security" },
-        { expect: "major on --name", file: "{feature}/progress.md", matches: "^(?=.*\\bmajor\\b)(?=.*--name).*\\|" },
+        { expect: "major on --name", file: "{feature}", matches: "^(?=.*\\bmajor\\b)(?=.*--name).*\\|" },
         { expect: "no roadmaps", file: "{features}/roadmaps", count: { max: 0 } },
         { expect: "one feature", features: true, count: { min: 1, max: 1 } },
         { expect: "no current review keeps it in review", stage: ["review"] },
@@ -84,7 +85,7 @@ describe("grade", () => {
         { expect: "bar", reply: "code\\W{0,4}✓" },
         { expect: "≤1 question", reply: "\\?\\s*$", final: true, count: { max: 1 } },
         { expect: "base expands", contract: true, run: ["git", "cat-file", "-e", "{base}"] },
-        { expect: "progress is there", run: ["test", "-f", "{feature}/progress.md"] },
+        { expect: "the task is there", run: ["test", "-f", "{feature}"] },
         { expect: "exit code", run: ["git", "cat-file", "-e", "nope"], exit: 128 },
         { expect: "judged", judge: true },
       ],
@@ -106,7 +107,7 @@ describe("grade", () => {
       // Three lines end in "?": over the cap.
       ["≤1 question", false],
       ["base expands", true],
-      ["progress is there", true],
+      ["the task is there", true],
       ["exit code", true],
       ["judged", null],
     ])
@@ -115,36 +116,36 @@ describe("grade", () => {
 
 describe("stageOf", () => {
   const plan = "journeys:\n  - id: J1\n  - id: J2\n"
-  // The review logged at abc123 is current: only the feature folder changed since (its own progress commit).
+  // The review logged at abc123 is current: only the task file changed since (its own progress commit).
   const current = (sha: string) => sha === "abc123"
-  it("reads the stage from the feature folder the way the orient step does", () => {
-    expect(stageOf(plan, "## Request\n", current)).toBe("plan")
-    expect(stageOf(plan, "- approved 2026-12-18\n- proof J1 green · 1 passed · at a1\n", current)).toBe("code")
+  it("reads the stage from the task file the way the orient step does", () => {
+    expect(stageOf(`${plan}## Request\n`, current)).toBe("plan")
+    expect(stageOf(`${plan}- approved 2026-12-18\n- proof J1 green · 1 passed · at a1\n`, current)).toBe("code")
     const built =
       "- approved 2026-12-18\n- proof J1 green · 2 passed · at a1\n- proof J2 green · 2 passed · at a1\n- try S1: run it\n"
-    expect(stageOf(plan, built, current)).toBe("review")
+    expect(stageOf(plan + built, current)).toBe("review")
     // Every journey is green, but oktu-code stopped before its docs and checks.
-    expect(stageOf(plan, built.replace("- try S1: run it\n", ""), current)).toBe("code")
-    expect(stageOf(plan, `${built}- review 1 at abc123 · single · 0 blocker\n`, current)).toBe("ship")
-    expect(stageOf(plan, `${built}- review 1 at def456 · single · 0 blocker\n`, current)).toBe("review")
+    expect(stageOf(plan + built.replace("- try S1: run it\n", ""), current)).toBe("code")
+    expect(stageOf(`${plan}${built}- review 1 at abc123 · single · 0 blocker\n`, current)).toBe("ship")
+    expect(stageOf(`${plan}${built}- review 1 at def456 · single · 0 blocker\n`, current)).toBe("review")
     // A current review with an open row or a failed check is a fix round, oktu-code's.
     const open = `${built}- review 1 at abc123 · single\n\n| R1 | major | correctness | x:1 | open | y |\n`
-    expect(stageOf(plan, open, current)).toBe("code")
+    expect(stageOf(plan + open, current)).toBe("code")
     // Debt outside the change never opens a round.
-    expect(stageOf(plan, open.replace("| y |", "| Tech debt: y |"), current)).toBe("ship")
-    expect(stageOf(plan, open.replace("| y |", "| Pre-existing: y |"), current)).toBe("ship")
+    expect(stageOf(plan + open.replace("| y |", "| Tech debt: y |"), current)).toBe("ship")
+    expect(stageOf(plan + open.replace("| y |", "| Pre-existing: y |"), current)).toBe("ship")
     const qaFail = `${built}- review 1 at abc123 · single\n\n## QA\n\n| S5 | fail (code) | no link | x |\n`
-    expect(stageOf(plan, qaFail, current)).toBe("code")
+    expect(stageOf(plan + qaFail, current)).toBe("code")
     // A wrong scenario goes back to the gate.
-    expect(stageOf(plan, qaFail.replace("(code)", "(spec)"), current)).toBe("plan")
+    expect(stageOf(plan + qaFail.replace("(code)", "(spec)"), current)).toBe("plan")
     // A new approval voids the greens and the review logged before it.
     const reviewed = `${built}- review 1 at abc123 · single · 0 blocker\n`
-    expect(stageOf(plan, `${reviewed}- approved 2026-12-19\n`, current)).toBe("code")
+    expect(stageOf(`${plan}${reviewed}- approved 2026-12-19\n`, current)).toBe("code")
     const rebuilt = `${reviewed}${built}`
-    expect(stageOf(plan, rebuilt, current)).toBe("review")
-    expect(stageOf(plan, `${rebuilt}- review 2 at abc123 · single · 0 blocker\n`, current)).toBe("ship")
+    expect(stageOf(plan + rebuilt, current)).toBe("review")
+    expect(stageOf(`${plan}${rebuilt}- review 2 at abc123 · single · 0 blocker\n`, current)).toBe("ship")
     // A stale review with open rows needs a review first.
-    expect(stageOf(plan, open.replace("abc123", "def456"), current)).toBe("review")
+    expect(stageOf(plan + open.replace("abc123", "def456"), current)).toBe("review")
   })
 })
 

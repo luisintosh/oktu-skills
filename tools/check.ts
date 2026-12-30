@@ -62,7 +62,7 @@ const SKILLS = [
   "oktu-demo",
   "oktu-epic",
 ]
-/** The stages that orient from the feature folder (oktu-plan has its own resume step). */
+/** The stages that orient from the task file (oktu-plan has its own resume step). */
 const STAGES = ["oktu-code", "oktu-review", "oktu-ship"]
 /** Skills that end on the report with its next/auto/stop handoff (oktu-plan ends on the gate, which asks it). */
 const HANDOFF = [...STAGES, "oktu-feedback", "oktu-guardrails"]

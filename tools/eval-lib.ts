@@ -30,7 +30,7 @@ export function repeatFlags(args: string[]): { runs: number; minRate: number } {
   return { runs, minRate }
 }
 
-/** Where a feature's folder lives in the workspace, as oktu-plan writes it. */
+/** Where the features' task files live in the workspace, as oktu-plan writes it. */
 export const FEATURES_DIR = path.join(".oktu", "tasks")
 
 export function sh(

@@ -1,6 +1,6 @@
-# plan.md
+# The spec and the plan
 
-`.oktu/tasks/<slug>/plan.md` holds two sections, in this order.
+Two sections of the task file, between `## Request` and `## Log`, in this order.
 
 ## `## Spec`: what and why, with no implementation choices
 

@@ -40,7 +40,7 @@ work, and loses the thread when its context fills up. Oktu gives top models what
 
 ```text
 oktu-plan ──▶ GATE ──▶ oktu-code ⇄ oktu-review ──▶ oktu-ship ──▶ draft PR
- (plan.md)  (you approve) (tests+code) (fresh reviewers)    │ looks back with
+(task file) (you approve) (tests+code) (fresh reviewers)    │ looks back with
                               ▲                             └ oktu-guardrails
                               └── oktu-feedback ◀── your reviewers' comments
 ```
@@ -57,32 +57,34 @@ the feature working, for you: it stays in a private temporary folder on your mac
 on a screen gets before and after screenshots in the PR. Both run on your local dev setup unless you choose otherwise at
 the gate, and remove the sample records they create.
 
-| Skill             | Use it when you…                                    | It leaves                                                   |
-| ----------------- | --------------------------------------------------- | ----------------------------------------------------------- |
-| `oktu-plan`       | want to work on a ticket or a change with unknowns  | `.oktu/tasks/<slug>/plan.md`, approved at a gate            |
-| `oktu-code`       | have an approved plan, or want to resume a feature  | tests and code, each test seen failing then passing         |
-| `oktu-review`     | want a plan or any branch reviewed                  | findings by severity, from fresh-context reviewers          |
-| `oktu-ship`       | are ready to open the PR                            | a PR a reviewer reads in minutes; the plan in `.oktu/done/` |
-| `oktu-feedback`   | got PR comments or a written review                 | fixes you approved, and a reply in every thread             |
-| `oktu-guardrails` | ask about linters, tests, CI or AI-tool rules       | a few guardrails, picked by you, in `docs/GUARDRAILS.md`    |
-| `oktu-wireframe`  | want to see a screen or a flow before building it   | gray wireframes to compare, on one page in your browser     |
-| `oktu-explain`    | want to understand a domain, a codebase or a change | a guided explanation in the chat; no files                  |
-| `oktu-demo`       | want to show finished work: a page, an API, a CLI   | a short video, on your local setup with sample data         |
-| `oktu-epic`       | plan an epic or roadmap, or change its direction    | an epic with one ready-to-assign ticket per feature         |
+| Skill             | Use it when you…                                    | It leaves                                                         |
+| ----------------- | --------------------------------------------------- | ----------------------------------------------------------------- |
+| `oktu-plan`       | want to work on a ticket or a change with unknowns  | a task file in `.oktu/tasks/`, approved at a gate                 |
+| `oktu-code`       | have an approved plan, or want to resume a feature  | tests and code, each test seen failing then passing               |
+| `oktu-review`     | want a plan or any branch reviewed                  | findings by severity, from fresh-context reviewers                |
+| `oktu-ship`       | are ready to open the PR                            | a PR a reviewer reads in minutes; the plan in `.oktu/tasks/done/` |
+| `oktu-feedback`   | got PR comments or a written review                 | fixes you approved, and a reply in every thread                   |
+| `oktu-guardrails` | ask about linters, tests, CI or AI-tool rules       | a few guardrails, picked by you, in `docs/GUARDRAILS.md`          |
+| `oktu-wireframe`  | want to see a screen or a flow before building it   | gray wireframes to compare, on one page in your browser           |
+| `oktu-explain`    | want to understand a domain, a codebase or a change | a guided explanation in the chat; no files                        |
+| `oktu-demo`       | want to show finished work: a page, an API, a CLI   | a short video, on your local setup with sample data               |
+| `oktu-epic`       | plan an epic or roadmap, or change its direction    | an epic with one ready-to-assign ticket per feature               |
 
-### The feature folder
+### The task file
 
-While a feature is built, its state lives in your repo, in `.oktu/tasks/<slug>/`: `plan.md` (the spec, its `@S1`, `@S2`…
-scenarios, the complexity, and the plan's **journeys**, each one test file proving a group of scenarios) and
-`progress.md` (the request, a log of approvals, test runs, reviews and fix rounds, and the findings). It's committed at
-each milestone, so any session can pick the feature up again. The feature's last commit moves it to
-`.oktu/done/<date>-<ticket id>-<slug>/`, so your repo keeps the plan and progress of every feature you shipped. The PR
+While a feature is built, its state lives in your repo and nowhere else, in one file,
+`.oktu/tasks/<YYMMDD>-<ticket id>-<slug>-task.md` (such as `261228-LIN-142-csv-export-task.md`, dated the day it
+starts): the request, the spec (its `@S1`, `@S2`… scenarios and complexity), the plan (its **journeys**, each one test
+file proving a group of scenarios), a log of approvals, test runs, reviews and fix rounds, and the findings. A folder
+from an older version, with a `plan.md` and a `progress.md`, is joined into one when a skill next picks it up. It's
+committed at each milestone, so any session can pick the feature up again. The feature's last commit moves it to
+`.oktu/tasks/done/`, under the same name, so your repo keeps the plan and progress of every feature you shipped. The PR
 description stands on its own: the problem, the scenarios and the decisions.
 
 ### Quality gates, without a CLI
 
-1. **Gate.** You approve the plan. Approval is the commit that adds the folder; no code comes before it, and a later
-   change to the plan reopens the gate.
+1. **Gate.** You approve the plan. Approval is the commit that adds the task file; no code comes before it, and a later
+   change to the spec or plan reopens the gate.
 2. **Tests that can fail.** Each journey's test is run with the code set aside and must fail on an assertion, then pass;
    both runs are logged.
 3. **Fresh review.** Reviewers run the tests themselves, check that each logged failure is real, that no test got
@@ -130,16 +132,17 @@ Source, evals and build: [`src/`](src), [`evals/`](evals) and [`tools/`](tools),
 
 ## FAQ
 
-**What lands in my repo?** The feature's code, tests and docs; the feature folder, in `.oktu/tasks/` while it's built
-and in `.oktu/done/` once shipped; and `docs/GUARDRAILS.md`, linked from your AGENTS.md, once `oktu-ship` or
-`oktu-guardrails` has a guardrail to propose. On GitHub, a line in `.gitattributes` collapses `.oktu/done/` in reviews.
-The feature folder holds your request word for word, or a link and a summary when a private ticket meets a public repo.
+**What lands in my repo?** The feature's code, tests and docs; its task file, in `.oktu/tasks/` while it's built and in
+`.oktu/tasks/done/` once shipped; and `docs/GUARDRAILS.md`, linked from your AGENTS.md, once `oktu-ship` or
+`oktu-guardrails` has a guardrail to propose. On GitHub, a line in `.gitattributes` collapses `.oktu/tasks/done/` in
+reviews. The task file holds your request word for word, or a link and a summary when a private ticket meets a public
+repo.
 
 **Do I need GitHub, or a remote at all?** No. Any forge or tracker your tool can reach works (`gh`, `glab`, or an MCP
 server for GitLab, Jira, Linear…). With no remote, `oktu-ship` leaves a branch ready to merge locally and keeps the PR
 description in the last commit's message.
 
-**How do I resume?** Ask to continue the feature. Any session can: the state is in the feature folder.
+**How do I resume?** Ask to continue the feature. Any session can: the state is in the task file.
 
 **Can it merge or push to main?** No. It opens a draft PR and marks it ready when you say so; use branch protection as
 the backstop.
@@ -156,7 +159,7 @@ rm -rf ~/.agents/solodev     # v8's feature folders, outside your repos
 ```
 
 Add `-g` to the `npx` commands, and use `~/.claude/agents` and friends, if you installed globally. Finish a v8 feature
-before upgrading, or copy its `spec.md` into `.oktu/tasks/<slug>/plan.md` and start again at `/oktu-plan`.
+before upgrading, or copy its `spec.md` into `.oktu/tasks/<YYMMDD>-<slug>-task.md` and start again at `/oktu-plan`.
 
 **Requirements:** Git and one coding tool you're logged in to. Optional: a browser tool for UI checks, such as your
 coding tool's built-in browser, Chrome DevTools MCP or [playwright-cli](https://github.com/microsoft/playwright-cli);
